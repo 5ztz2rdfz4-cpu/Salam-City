@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Salam City 3D</title>
+<meta name="claude:search" content="Interactive 3D city model of Salam City, a planned city concept in Labu, Negeri Sembilan. Visitors orbit and zoom the live model, jump between places such as the gate, mosque, mall, hospital, airport, circuit and housing, switch between day, dusk and night, and open photoreal renders of each place. Deep emerald panels with gold accents over a full-screen view. Also called a city masterplan viewer or digital twin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--g:#0b3329;--g2:#124a3b;--em:#e2b765;--pu:#f5f4ee;--ma:#b9cbc3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b3329;color:var(--pu);font:500 16px/1.5 Montserrat,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:10px;touch-action:manipulation}
+button:focus-visible,.foto:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+#kanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#label{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;min-height:34px;padding:0 12px;border-radius:8px;background:var(--g);font-size:13px;font-weight:600;white-space:nowrap;visibility:hidden}
+.foto{position:fixed;inset:0;overflow-x:auto;overflow-y:hidden;background:#0b3329;scrollbar-width:none;transition:opacity .5s}
+.foto::-webkit-scrollbar{display:none}
+.foto img{display:block;height:100%;width:auto;min-width:100%;max-width:none;object-fit:cover}
+body.tiga .foto{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px;pointer-events:none}
+header>*{pointer-events:auto}
+.logo{background:var(--g);border-radius:12px;padding:8px 14px;height:64px;display:flex;align-items:center}
+.logo img{height:46px;display:block}
+.alat{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.set{display:flex;background:var(--g);border-radius:12px;padding:4px}
+.set button{font-size:14px;font-weight:600;padding:0 12px}
+[aria-pressed=true]{background:var(--em);color:#1c2a22}
+button:disabled{opacity:.45;cursor:default}
+body:not(.tiga) .hanya3d{display:none}
+footer{position:fixed;inset:auto 0 0;display:grid;gap:10px;padding:0 0 12px;pointer-events:none}
+footer>*{pointer-events:auto}
+.kad{margin-left:16px;width:min(420px,calc(100vw - 32px));background:var(--g);border-radius:14px;padding:16px 18px 14px}
+h1{font-size:23px;line-height:1.15;font-weight:700;margin:0 0 6px;text-wrap:balance}
+.kad p{margin:0;font-size:15px;color:#dfe8e3}
+.pilih{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pilih .set{background:var(--g2)}
+#lain:empty{display:none}
+.muat{margin-top:10px;font-size:13px;color:var(--ma)}
+.bar{height:5px;border-radius:3px;background:var(--g2);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:3%;background:var(--em);transition:width .3s}
+.cip{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+.cip::-webkit-scrollbar{display:none}
+.cip button{flex:none;background:var(--g);font-size:14px;font-weight:600;white-space:nowrap}
+.cip button[aria-current=true]{background:var(--pu);color:#0b3329}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#08261f;color:var(--pu);overflow-y:auto}
+.atas{position:sticky;top:0;background:#08261f;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(16px,3vw);z-index:1}
+.atas h2{margin:0;font-size:22px;line-height:1.2}
+.atas button{background:var(--em);color:#1c2a22;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding:4px max(16px,3vw) 32px}
+.grid button{padding:0;text-align:left;border-radius:12px;overflow:hidden;background:var(--g2)}
+.grid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.grid span{display:block;padding:9px 12px 11px;font-size:14px;font-weight:600}
+.nota{padding:0 max(16px,3vw) 28px;margin:0;font-size:14px;color:var(--ma);max-width:75ch}
+@media(max-width:640px){.logo{height:52px;padding:6px 10px}.logo img{height:38px}header{padding:10px}.set button{padding:0 10px}.kad{margin-left:10px;width:calc(100vw - 20px);padding:12px 14px}.kad p{font-size:14px;line-height:1.42}h1{font-size:20px}.cip{padding:4px 10px}.alat{max-width:236px}}
+@media(max-height:560px){.kad p{display:none}.kad{padding:10px 14px}.pilih{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body>
+<canvas id="kanvas" aria-label="Model 3D Salam City. Seret untuk pusing, cubit atau tatal untuk zoom."></canvas>
+<div id="label" hidden></div>
+<div class="foto" id="foto" tabindex="0" aria-label="Gambar render"><img id="gambar" src="img/render/bandar.jpg" alt="Render Salam City dari udara"></div>
+<header><div class="logo"><img src="img/logo-salam-city.svg" alt="Salam City"></div>
+<div class="alat">
+<div class="set hanya3d" role="group" aria-label="Masa"><button data-masa="siang" aria-pressed="true">Siang</button><button data-masa="senja" aria-pressed="false">Senja</button><button data-masa="malam" aria-pressed="false">Malam</button></div>
+<div class="set"><button id="nama" class="hanya3d" aria-pressed="false">Nama</button><button id="lawat" class="hanya3d" aria-pressed="false">Lawatan</button><button id="galeri">Galeri</button></div>
+</div></header>
+<footer><section class="kad" aria-live="polite"><h1 id="tajuk">Salam City</h1><p id="ket">Bandar moden di Labu, Negeri Sembilan. Pilih tempat di bawah untuk tengok dari dekat.</p>
+<div class="pilih"><div class="set" role="group" aria-label="Paparan"><button id="bRender" aria-pressed="true">Render</button><button id="b3d" aria-pressed="false" disabled>3D</button></div><div class="set" id="lain" role="group" aria-label="Sudut render"></div></div>
+<div class="muat" id="muat"><span id="mt">Menyiapkan model 3D</span><div class="bar"><i id="mb"></i></div></div></section>
+<nav class="cip" id="cip" aria-label="Tempat"></nav></footer>
+<dialog id="dg" aria-labelledby="gt"><div class="atas"><h2 id="gt">Galeri render</h2><button id="tutup">Tutup</button></div><div class="grid" id="grid"></div><p class="nota">Semua gambar dirender terus daripada model 3D bandar ini dengan Blender Cycles. Ini visual konsep, bukan pelan ukur atau pelan kelulusan.</p></dialog>
+<script type="module">
+const $=i=>document.getElementById(i),B=document.body;
+const [{TEMPAT},{RENDER}]=await Promise.all([import('./js/pelan.js'),import('./js/render.js')]);
+let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='';
+const senarai=id=>RENDER.filter(r=>r.t===id);
+const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children)b.setAttribute('aria-pressed',b.dataset.f===r.f)};
+const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':''};
+const papar=t=>{kini=t.id;$('tajuk').textContent=t.id==='bandar'?'Salam City':t.nama;$('ket').textContent=t.ket;const L=senarai(t.id);$('lain').replaceChildren(...(L.length>1?L.map(r=>{const b=document.createElement('button');b.textContent=r.s;b.dataset.f=r.f;b.onclick=()=>foto(r);return b}):[]));for(const b of $('cip').children){const on=b.dataset.id===t.id;b.setAttribute('aria-current',on);if(on)$('cip').scrollTo({left:b.offsetLeft-$('cip').clientWidth/2+b.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}foto(L[0]||senarai('bandar')[0]);history.replaceState(null,'','#'+t.id)};
+const pergi=id=>{if(A)A.pilih(id);else papar(TEMPAT.find(t=>t.id===id)||TEMPAT[0])};
+$('cip').append(...TEMPAT.map(t=>{const b=document.createElement('button');b.textContent=t.nama;b.dataset.id=t.id;b.onclick=()=>{henti();pergi(t.id)};return b}));
+const henti=()=>{A?.henti();$('lawat').setAttribute('aria-pressed',false)};
+document.addEventListener('tempat',e=>papar(e.detail));
+$('bRender').onclick=()=>{sentuh=true;henti();mod(false)};$('b3d').onclick=()=>{sentuh=true;mod(true)};
+for(const b of document.querySelectorAll('[data-masa]'))b.onclick=()=>{A?.set(b.dataset.masa);for(const c of document.querySelectorAll('[data-masa]'))c.setAttribute('aria-pressed',c===b)};
+$('nama').onclick=()=>$('nama').setAttribute('aria-pressed',B.classList.toggle('nama'));
+$('lawat').onclick=()=>{if(B.classList.contains('lawat'))henti();else{A?.lawat();$('lawat').setAttribute('aria-pressed',true)}};
+$('kanvas').addEventListener('pointerdown',()=>$('lawat').setAttribute('aria-pressed',false));
+$('grid').append(...RENDER.map(r=>{const b=document.createElement('button'),i=new Image(),s=document.createElement('span');i.loading='lazy';i.alt='';i.src=`img/render/kecil/${r.f}.jpg`;s.textContent=r.n;b.append(i,s);b.onclick=()=>{$('dg').close();sentuh=true;henti();mod(false);if(kini!==r.t)pergi(r.t);foto(r)};return b}));
+$('galeri').onclick=()=>$('dg').showModal();$('tutup').onclick=()=>$('dg').close();
+const h=location.hash.slice(1);papar(TEMPAT.find(t=>t.id===h)||TEMPAT[0]);
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==kini)pergi(t)});
+try{const c=document.createElement('canvas');if(!c.getContext('webgl2'))throw Error('webgl');
+  const{mula}=await import('./js/paparan.js');const mulaDi=kini;A=await mula((k,t)=>{$('mb').style.width=Math.round(k*100)+'%';$('mt').textContent=`${t}, ${Math.round(k*100)}%`});
+  window.A=A;$('muat').remove();$('b3d').disabled=false;A.pilih(kini,true);if(!sentuh)setTimeout(()=>{if(!sentuh)mod(true)},300)
+}catch(e){console.error(e);$('mb').parentElement.remove();$('mt').textContent='Peranti ini tak dapat buka model 3D. Semua gambar render masih boleh dilihat.';$('b3d').style.display='none'}
+</script>
+</body></html>

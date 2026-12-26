@@ -1,0 +1,36 @@
+# Sudut kamera untuk render. p, t dalam koordinat pelan (x timur, y tinggi, z selatan); mat = (tinggi, arah) matahari dalam darjah, arah dari utara ikut jam.
+import math
+def sp(a, b, y):  # koordinat tempatan airport ke pelan
+    c, q = math.cos(-.976), math.sin(-.976); return [3100 + a * c + b * q, y, 150 - a * q + b * c]
+PANDANGAN = [
+ dict(id='gerbang', p=[-2475,5.5,-15], t=[-2290,30,2], lens=30, rumput=70, mat=(38,232)),
+ dict(id='gerbang-malam', p=[-2440,4.2,-13], t=[-2290,33,1], lens=26, m='malam'),
+ dict(id='gerbang-keluar', p=[-2130,7,15], t=[-2290,30,0], lens=30, rumput=50, mat=(35,120)),
+ dict(id='bandar', p=[-1720,430,1330], t=[-450,40,-80], lens=32, mat=(24,250)),
+ dict(id='papan', p=[-1516,7,26], t=[-1418,15.5,69], lens=30, mat=(38,235), rumput=60),
+ dict(id='hq', p=[-60,26,330], t=[-505,150,-10], lens=24, mat=(34,150), tegak=1),
+ dict(id='central', mat=(38,200)),
+ dict(id='masjid', p=[-120,40,232], t=[20,38,0], lens=28, mat=(34,205)),
+ dict(id='masjid-malam', p=[96,16,205], t=[18,36,0], lens=26, m='malam'),
+ dict(id='masjid-laman', p=[20,7,74], t=[20,26,-24], lens=20, mat=(48,190)),
+ dict(id='konvensyen', mat=(36,140)),
+ dict(id='pentadbiran', mat=(38,210)),
+ dict(id='airport', p=sp(-998,-268,21), t=sp(-930,20,20), lens=24, mat=(38,290)),
+ dict(id='airport-atas', p=sp(-1300,20,92), t=sp(-890,0,14), lens=28, mat=(38,250)),
+ dict(id='atc', p=sp(-560,440,16), t=sp(-690,310,50), lens=30, mat=(34,120), tegak=1),
+ dict(id='landasan', p=sp(-1330,622,40), t=sp(-800,620,0), lens=32, mat=(34,250)),
+ dict(id='satelit', mat=(36,220), kapal=[('pesawat',-300,0.3,-620)]),
+ dict(id='spotter', lens=25, mat=(34,215), kapal=[('pesawat_hijau',-330,20,620,.13)]),
+ dict(id='kargo', mat=(38,215)),
+ dict(id='niaga', mat=(38,210)), dict(id='showroom', mat=(36,215)), dict(id='mall', mat=(34,215)), dict(id='selera', mat=(36,120)), dict(id='pasaraya', mat=(38,215)),
+ dict(id='keselamatan', mat=(38,230)), dict(id='hospital', lens=24, mat=(36,225)), dict(id='universiti', mat=(38,215)), dict(id='dakwah', mat=(36,215)), dict(id='dewan', mat=(38,215)),
+ dict(id='sekolah', mat=(38,190), rumput=50),
+ dict(id='kemudahan', p=[-634,17,118], t=[-586,3,86], lens=26, mat=(40,215), rumput=40),
+ dict(id='surau1', p=[-925,15,1350], t=[-958,5,1304], lens=30, mat=(38,215), rumput=40),
+ dict(id='surau2', p=[-270,14,1206], t=[-304,7,1166], lens=30, mat=(38,215), rumput=40),
+ dict(id='surau3', p=[1146,14,1205], t=[1113,7,1161], lens=30, mat=(38,215), rumput=40),
+ dict(id='apartment', p=[1000,70,120], t=[1180,14,-130], lens=30, mat=(38,215)),
+ dict(id='landed-jalan', p=[-1085,6.5,1110], t=[-940,2.5,1108], lens=28, mat=(40,160), rumput=30),
+ dict(id='tasik-malam', p=[150,60,420], t=[-420,60,-60], lens=26, m='malam'),
+ dict(id='landed', p=[-957,8,886], t=[-926,3,934], lens=25, mat=(40,330), rumput=30), dict(id='banglo', mat=(34,220)), dict(id='kondo', p=[-1352,24,272], t=[-1520,44,200], lens=22, mat=(36,120), tegak=1), dict(id='litar', mat=(40,200), ev=.45), dict(id='litar-grid', p=[-2036,5.5,-1352], t=[-2160,6.5,-1345], lens=28, mat=(36,140), rumput=20), dict(id='stadium', mat=(38,215)), dict(id='teknologi', mat=(36,215)), dict(id='taman', mat=(34,240), rumput=60),
+]

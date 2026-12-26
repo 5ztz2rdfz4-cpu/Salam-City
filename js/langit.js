@@ -1,0 +1,17 @@
+// Kubah langit: kecerunan, matahari, awan fbm. Dipakai juga sebagai cahaya persekitaran.
+import * as THREE from 'three';
+export const MASA={
+ siang:{sun:[.55,.72,.42],sc:[1,.955,.88],si:4.2,top:[.105,.25,.56],hor:[.60,.735,.86],bw:[.36,.40,.40],glow:[1,.93,.8],awan:[1,1,1],gelap:[.62,.67,.74],cov:.50,env:.85,fog:[.62,.745,.875],fd:.00005,ex:.92,m:0,star:0},
+ senja:{sun:[-.86,.155,.30],sc:[1,.62,.34],si:3.3,top:[.10,.165,.36],hor:[.98,.62,.40],bw:[.34,.27,.26],glow:[1,.55,.22],awan:[1,.66,.46],gelap:[.36,.30,.40],cov:.54,env:.9,fog:[.80,.60,.48],fd:.00009,ex:1.0,m:.8,star:0},
+ malam:{sun:[-.35,.6,-.5],sc:[.55,.68,1],si:.32,top:[.006,.011,.028],hor:[.055,.065,.105],bw:[.02,.022,.03],glow:[.05,.06,.1],awan:[.05,.055,.08],gelap:[.02,.022,.035],cov:.42,env:.55,fog:[.030,.036,.060],fd:.00012,ex:1.12,m:1.25,star:1}};
+export function langit(){const u={sun:{value:new THREE.Vector3()},top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bw:{value:new THREE.Color()},glow:{value:new THREE.Color()},awan:{value:new THREE.Color()},gelap:{value:new THREE.Color()},cov:{value:.5},star:{value:0},uT:{value:0},disk:{value:1}};
+ const m=new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+ fragmentShader:`varying vec3 d;uniform vec3 sun,top,hor,bw,glow,awan,gelap;uniform float cov,star,uT,disk;
+ float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float f(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+ void main(){vec3 r=normalize(d);float y=r.y;vec3 c=mix(hor,top,pow(clamp(y,0.,1.),.52));if(y<0.)c=mix(hor*.93,bw,clamp(-y*7.,0.,1.));float s=max(0.,dot(r,sun));c+=glow*(pow(s,7.)*.20+pow(s,90.)*.45)*(y>-.03?1.:0.);
+ if(y>.012){vec2 p=r.xz/(y+.13)*1.35+uT*.004;float q=f(p+f(p*1.7)*.35);float a=smoothstep(1.-cov,1.-cov+.26,q);float t=f(p+sun.xz*.16+f(p*1.7)*.35);float l=clamp((q-t)*3.2+.62,0.,1.);vec3 w=mix(gelap,awan,l)+glow*pow(s,12.)*.35;a*=smoothstep(.012,.16,y);c=mix(c,w,a*.9);if(star>0.){vec2 g=r.xz/(y+.4)*160.;float k=h(floor(g));c+=vec3(.8,.85,1.)*step(.9955,k)*smoothstep(.45,.1,length(fract(g)-.5))*(1.-a)*.8;}}
+ c+=glow*smoothstep(.99955,.99985,s)*22.*disk*(star>0.?.25:1.);gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});const o=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),m);o.frustumCulled=false;o.renderOrder=-5;o.scale.setScalar(50);o.set=t=>{u.sun.value.set(...t.sun).normalize();for(const k of['top','hor','bw','glow','awan','gelap'])u[k].value.setRGB(...t[k]);u.cov.value=t.cov;u.star.value=t.star};o.u=u;return o}
