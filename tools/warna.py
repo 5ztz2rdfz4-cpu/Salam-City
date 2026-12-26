@@ -1,6 +1,8 @@
 # Siapkan gambar akhir daripada EXR: kabus jarak, silau halus, dedahan automatik, lengkung filem AgX.
 #   PYTHONPATH=<bpy>:<OpenEXR> python3 tools/warna.py <folder exr> <folder keluar> [id ...]
-import bpy, OpenEXR, numpy as np, json, os, sys, glob
+import bpy, OpenEXR, numpy as np, json, os, sys, glob, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pandangan import PANDANGAN
 from PIL import Image, ImageFilter
 src, out = sys.argv[1:3]; ids = sys.argv[3:] or [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.exr')]; os.makedirs(out, exist_ok=True); S = bpy.context.scene
 def kabur(a, r):  # gaussian melalui fft-less: skala kecil, kabur, skala semula
@@ -13,6 +15,11 @@ for n in ids:
     J = json.load(open(f'{src}/{n}.json')); parts = OpenEXR.File(f'{src}/{n}.exr').parts; ch = {k: v for q in parts for k, v in q.channels.items()}; g = lambda s: next(ch[k].pixels for k in ch if s in k)
     a = np.array(g('Combined'))[:, :, :3].astype('f4'); mist = np.array(g('Mist')).astype('f4'); mist = mist[:, :, 0] if mist.ndim == 3 else mist; d = mist * 40000; mode = J['mode']; h, w = d.shape
     sky = d > 39500; L = a @ np.array([.2126, .7152, .0722])
+    # langit di bawah garis ufuk ikut warna ufuk, supaya tiada jalur gelap di belakang gunung
+    V = next((v for v in PANDANGAN if v['id'] == n), {}); P, T = J['p'], J['t']; yh = int(round(h / 2 + (T[1] - P[1]) / max(1e-6, math.hypot(T[0] - P[0], T[2] - P[2])) * V.get('lens', 35) / 36 * w))
+    if 16 < yh < h:
+        r0 = sky[yh - 14:yh - 3]
+        if r0.sum() > 50: c0 = a[yh - 14:yh - 3][r0].mean(0); m0 = sky.copy(); m0[:yh - 3] = False; a[m0] = c0
     # warna kabus = langit berhampiran ufuk
     hor = np.array(dict(siang=[.78, .90, 1.06], senja=[1.25, .78, .56], malam=[.075, .07, .085])[mode]) * (1 if mode == 'malam' else np.percentile(L[sky], 50) if sky.mean() > .02 else np.percentile(L, 75)); dens = dict(siang=1 / 21000, senja=1 / 9000, malam=1 / 14000)[mode] * J['haze']; f = 1 - np.exp(-np.minimum(d, 22000) * dens * np.array([.8, 1., 1.25])[None, None].T.reshape(3, 1, 1)).transpose(1, 2, 0); f = f * (~sky)[:, :, None]; a = a * (1 - f) + hor * f
     a = a * np.array(dict(siang=[1.045, 1., .925], senja=[1.0, 1., 1.0], malam=[1., 1., 1.])[mode])

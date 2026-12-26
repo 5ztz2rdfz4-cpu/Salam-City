@@ -7,7 +7,7 @@ PANDANGAN = [
  dict(id='gerbang-malam', p=[-2440,4.2,-13], t=[-2290,33,1], lens=26, m='malam'),
  dict(id='gerbang-keluar', p=[-2130,7,15], t=[-2290,30,0], lens=30, rumput=50, mat=(35,120)),
  dict(id='bandar', p=[-1720,430,1330], t=[-450,40,-80], lens=32, mat=(24,250)),
- dict(id='papan', p=[-1516,7,26], t=[-1418,15.5,69], lens=30, mat=(38,235), rumput=60),
+ dict(id='papan', p=[-1480,9,43], t=[-1418,14.5,72], lens=27, mat=(38,235), rumput=60),
  dict(id='hq', p=[-60,26,330], t=[-505,150,-10], lens=24, mat=(34,150), tegak=1),
  dict(id='central', mat=(38,200)),
  dict(id='masjid', p=[-120,40,232], t=[20,38,0], lens=28, mat=(34,205)),
