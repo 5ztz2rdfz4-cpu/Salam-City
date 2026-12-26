@@ -2,10 +2,10 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');const akar=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'eksport');fs.mkdirSync(out,{recursive:true});
 const jenis={'.js':'text/javascript','.html':'text/html','.json':'application/json','.svg':'image/svg+xml'};
 const html=`<!DOCTYPE html><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><script type="module">
-import{FontLoader}from'./vendor/FontLoader.js';import{bina,TEMPAT}from'./js/pelan.js';import{BAHAN,lukis}from'./js/bahan.js';
+import{FontLoader}from'./vendor/FontLoader.js';import{bina,TEMPAT}from'./js/pelan.js';import{BAHAN,lukis}from'./js/bahan.js';import{isi}from'./js/kit.js';
 const simpan=(n,d)=>fetch('/simpan/'+n,{method:'POST',body:d});const teks=u=>fetch(u).then(r=>r.text());
 try{const f=new FontLoader().parse(JSON.parse(await teks('vendor/montserrat_bold.typeface.json')));const g=bina(f,{hd:1});let r;while(!(r=g.next()).done);const w=r.value,M={jasad:[],templat:{},inst:{},bahan:{},tempat:TEMPAT,lampu:w.lamps,jalan:w.paths.map(p=>({p:p.p,t:p.t,W:p.W,sehala:p.sehala||0,n:p.n||0})),rel:w.rel};let id=0;
-const buf=async(b)=>{const n='g'+(id++);const P=new Float32Array(b.p),N=new Float32Array(b.n),Uv=new Float32Array(b.u),C=new Float32Array(b.c),I=new Uint32Array(b.i);const o=new Uint8Array(P.byteLength+N.byteLength+Uv.byteLength+C.byteLength+I.byteLength);let k=0;for(const a of[P,N,Uv,C,I]){o.set(new Uint8Array(a.buffer),k);k+=a.byteLength}await simpan(n+'.bin',o);return{f:n,v:P.length/3,t:I.length/3}};const pakai=new Set();
+const buf=async(b)=>{b=isi(b);const n='g'+(id++);const P=new Float32Array(b.p),N=new Float32Array(b.n),Uv=new Float32Array(b.u),C=new Float32Array(b.c),I=new Uint32Array(b.i);const o=new Uint8Array(P.byteLength+N.byteLength+Uv.byteLength+C.byteLength+I.byteLength);let k=0;for(const a of[P,N,Uv,C,I]){o.set(new Uint8Array(a.buffer),k);k+=a.byteLength}await simpan(n+'.bin',o);return{f:n,v:P.length/3,t:I.length/3}};const pakai=new Set();
 for(const[c,m]of w.chunks)for(const[k,b]of m)if(b.i.length){pakai.add(k);M.jasad.push({nama:c+'/'+k,m:k,...await buf(b)})}
 for(const[n,m]of w.tpl){if(n.endsWith('_jauh'))continue;M.templat[n]=[];for(const[k,b]of m)if(b.i.length){pakai.add(k);M.templat[n].push({m:k,...await buf(b)})}}
 for(const[n,a]of w.inst){const o=new Float32Array(a.length*19);a.forEach((x,i)=>{x.m.toArray(o,i*19);o.set(x.c,i*19+16)});await simpan('i_'+n+'.bin',o);M.inst[n]=a.length}

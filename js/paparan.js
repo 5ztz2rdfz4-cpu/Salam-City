@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {FontLoader} from '../vendor/FontLoader.js';
 import {bina,TEMPAT} from './pelan.js';
-import {pasang,malam,U,lupa} from './dunia.js';
+import {pasang,jasad,hadTekstur,malam,U,lupa} from './dunia.js';
 import {langit,MASA} from './langit.js';
 const $=s=>document.querySelector(s),V=(a)=>new THREE.Vector3(...a);
 const fon=matchMedia('(pointer:coarse)').matches,tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q=new URLSearchParams(location.search),uji=q.has('uji');
-const Q={jarak:fon?.75:1.35,bayang:fon?2048:4096,pr:Math.min(devicePixelRatio,fon?1.75:2),aniso:fon?4:12};
+const Q={jarak:fon?.75:1.35,bayang:fon?2048:4096,pr:Math.min(devicePixelRatio,fon?1.75:2),aniso:fon?4:12,tek:fon?1024:4096};
 const rehat=()=>new Promise(r=>uji?r():requestAnimationFrame(()=>setTimeout(r,0)));
-export async function mula(kemas){
+export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bayang:1024,pr:Math.min(devicePixelRatio,1.15),aniso:2,tek:512});hadTekstur(Q.tek);
   const kanvas=$('#kanvas');const R=new THREE.WebGLRenderer({canvas:kanvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:uji});
   R.setPixelRatio(uji?1:Q.pr);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,2,26000);S.fog=new THREE.FogExp2(0xffffff,.0001);
   kemas(.04,'Memuat fail');
-  const font=new FontLoader().parse(await fetch('vendor/montserrat_bold.typeface.json').then(r=>r.json()));const g=bina(font);let r,i=0;while(!(r=g.next()).done){kemas(.08+.04*i++,r.value);await rehat()}const w=r.value;
-  const p=pasang(w,S,Q);i=0;while(!(r=p.next()).done){i++;if(i%3===0){kemas(Math.min(.92,.42+i*.007),'Menyiapkan bahan dan cahaya');await rehat()}}const D=r.value;lupa();
+  const font=new FontLoader().parse(await fetch('vendor/montserrat_bold.typeface.json').then(r=>r.json()));const g=bina(font,{siap:jasad(S,Q)});let r,i=0;while(!(r=g.next()).done){kemas(.08+.05*i++,r.value);await rehat()}const w=r.value;
+  const p=pasang(w,S,Q);i=0;while(!(r=p.next()).done){i++;if(i%3===0){kemas(Math.min(.92,.58+i*.007),'Menyiapkan bahan dan cahaya');await rehat()}}const D=r.value;lupa();
   // langit, matahari
   const L=langit();S.add(L);const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(Q.bayang,Q.bayang);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;S.add(sun,sun.target);
   const pm=new THREE.PMREMGenerator(R);let envRT=null,T=MASA.siang,nama='';

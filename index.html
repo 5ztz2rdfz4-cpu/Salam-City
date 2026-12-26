@@ -36,7 +36,7 @@ h1{font-size:23px;line-height:1.15;font-weight:700;margin:0 0 6px;text-wrap:bala
 .pilih{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pilih .set{background:var(--g2)}
 #lain:empty{display:none}
-.muat{margin-top:10px;font-size:13px;color:var(--ma)}
+.muat[hidden],.bar[hidden]{display:none}.kad .putus{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--ma)}.muat{margin-top:10px;font-size:13px;color:var(--ma)}
 .bar{height:5px;border-radius:3px;background:var(--g2);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:3%;background:var(--em);transition:width .3s}
 .cip{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
@@ -97,7 +97,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <script type="module">
 const $=i=>document.getElementById(i),B=document.body;
 const [{TEMPAT},{RENDER}]=await Promise.all([import('./js/pelan.js'),import('./js/render.js')]);
-let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='';
+const fon=matchMedia('(pointer:coarse)').matches;let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='';
 const senarai=id=>RENDER.filter(r=>r.t===id);
 const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children)b.setAttribute('aria-pressed',b.dataset.f===r.f)};
 const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':''};
@@ -106,7 +106,7 @@ const pergi=id=>{if(A)A.pilih(id);else papar(TEMPAT.find(t=>t.id===id)||TEMPAT[0
 $('cip').append(...TEMPAT.map(t=>{const b=document.createElement('button');b.textContent=t.nama;b.dataset.id=t.id;b.onclick=()=>{henti();pergi(t.id)};return b}));
 const henti=()=>{A?.henti();$('lawat').setAttribute('aria-pressed',false)};
 document.addEventListener('tempat',e=>papar(e.detail));
-$('bRender').onclick=()=>{sentuh=true;henti();mod(false)};$('b3d').onclick=()=>{sentuh=true;mod(true)};
+$('bRender').onclick=()=>{sentuh=true;henti();mod(false);simpan('salam-jaga',null)};$('b3d').onclick=()=>{sentuh=true;if(A){mod(true);jaga()}else{$('mb').parentElement.hidden=false;buka3d()}};
 for(const b of document.querySelectorAll('[data-masa]'))b.onclick=()=>{A?.set(b.dataset.masa);for(const c of document.querySelectorAll('[data-masa]'))c.setAttribute('aria-pressed',c===b)};
 $('nama').onclick=()=>$('nama').setAttribute('aria-pressed',B.classList.toggle('nama'));
 $('lawat').onclick=()=>{if(B.classList.contains('lawat'))henti();else{A?.lawat();$('lawat').setAttribute('aria-pressed',true)}};
@@ -119,18 +119,29 @@ const fokus=f=>{if(f){const r=$('sorok').getBoundingClientRect();$('buka').style
 $('sorok').onclick=()=>fokus(true);$('buka').onclick=()=>{fokus(false);$('sorok').focus({preventScroll:true})};
 addEventListener('pointerdown',()=>B.classList.contains('fokus')&&mata(),true);addEventListener('keydown',e=>{if(!B.classList.contains('fokus'))return;if(e.key==='Escape')fokus(false);else mata()});
 // resolution: disimpan hanya selepas ia jalan elok beberapa saat
-const RES=[[0,'Auto','Ikut kemampuan telefon'],[720,'720p','Paling laju'],[1080,'1080p','Tajam'],[1440,'1440p','Lebih tajam'],[2160,'4K','Paling tajam, boleh jadi berat']];
-const ingat=v=>{try{if(v===undefined)return+localStorage.getItem('salam-res')||0;localStorage.setItem('salam-res',v)}catch{return 0}};let jr=0;
+// telefon berhenti pada resolution skrinnya sendiri: lebih daripada itu tak nampak beza, cuma makan memori
+const asal=Math.min(screen.width,screen.height)*devicePixelRatio;const RES=[[0,'Auto',fon?'Ikut kemampuan telefon':'Ikut kemampuan peranti'],[720,'720p','Paling laju'],[1080,'1080p','Tajam'],[1440,'1440p','Lebih tajam'],[2160,'4K','Paling tajam, boleh jadi berat']].filter(r=>!fon||r[0]<=Math.max(1080,asal));
+const ingat=v=>{try{if(v===undefined){const n=+localStorage.getItem('salam-resolution')||0;return RES.some(r=>r[0]===n)?n:0}localStorage.setItem('salam-resolution',v)}catch{return 0}};let jr=0;
 const tulisPx=()=>{const c=$('kanvas');$('px').textContent=`Sekarang ${c.width} × ${c.height} piksel. Tetapan ini untuk paparan 3D sahaja, gambar render tidak berubah.`};
 const guna=n=>{A?.res(n);for(const i of $('pr').querySelectorAll('input'))i.checked=+i.value===n;tulisPx();clearTimeout(jr);jr=setTimeout(()=>ingat(n),4000)};
 $('pr').append(...RES.map(([v,n,k])=>{const l=document.createElement('label'),i=document.createElement('input'),t=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small');i.type='radio';i.name='res';i.id='res-'+v;i.value=v;i.onchange=()=>guna(v);b.textContent=n;s.textContent=k;t.append(b,s);l.append(i,t);return l}));
 $('gear').onclick=()=>{tulisPx();$('tp').showModal()};$('tutupTp').onclick=()=>$('tp').close();$('tp').onclick=e=>{if(e.target===$('tp'))$('tp').close()};
-$('kanvas').addEventListener('webglcontextlost',()=>{clearTimeout(jr);ingat(0);setTimeout(()=>{guna(0);$('px').textContent='Resolution tadi terlalu tinggi untuk peranti ini, jadi ia kembali ke Auto.';if(!$('tp').open)$('tp').showModal()},600)});
+// memori grafik ditarik balik: geometri sudah dibuang dari memori biasa, jadi balik ke gambar render dan muat semula versi ringan
+$('kanvas').addEventListener('webglcontextlost',e=>{e.preventDefault();if(!A)return;clearTimeout(jr);ingat(0);if($('tp').open)$('tp').close();fokus(false);henti();A.henti?.();mod(false);A=null;simpan('salam-jaga',null);simpan('salam-ringan','1');
+  const m=document.createElement('p');m.className='putus';m.setAttribute('role','status');m.textContent='3D tertutup sebab memori peranti tak cukup. Tekan Muat semula untuk versi yang lebih ringan.';document.querySelector('.kad').append(m);$('b3d').textContent='Muat semula';$('b3d').onclick=()=>location.reload()});
 const h=location.hash.slice(1);papar(TEMPAT.find(t=>t.id===h)||TEMPAT[0]);
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==kini)pergi(t)});
-try{const c=document.createElement('canvas');if(!c.getContext('webgl2'))throw Error('webgl');
-  const{mula}=await import('./js/paparan.js');const mulaDi=kini;A=await mula((k,t)=>{$('mb').style.width=Math.round(k*100)+'%';$('mt').textContent=`${t}, ${Math.round(k*100)}%`});
-  window.A=A;guna(ingat());$('muat').remove();$('b3d').disabled=false;A.pilih(kini,true);if(!sentuh)setTimeout(()=>{if(!sentuh)mod(true)},300)
-}catch(e){console.error(e);$('mb').parentElement.remove();$('mt').textContent='Peranti ini tak dapat buka model 3D. Semua gambar render masih boleh dilihat.';$('b3d').style.display='none'}
+// Telefon: gambar render dibuka dulu, 3D dimuat hanya bila ditekan, jadi page sentiasa boleh dibuka.
+// 'jaga' ditanda selagi 3D berjalan; kalau masih ada masa page dibuka, kali lepas ia ditutup paksa oleh telefon.
+const simpan=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const tumbang=(fon&&simpan('salam-jaga')==='1')||simpan('salam-ringan')==='1';simpan('salam-ringan',null);simpan('salam-res',null);if(tumbang){simpan('salam-jaga',null);ingat(0)}
+const jaga=()=>fon&&simpan('salam-jaga',A&&B.classList.contains('tiga')&&!document.hidden?'1':null);
+let muat=null;const buka3d=()=>muat||(muat=(async()=>{$('muat').hidden=false;$('b3d').disabled=true;
+  try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)throw Error('webgl');g.getExtension('WEBGL_lose_context')?.loseContext();if(fon)simpan('salam-jaga','1');
+    const{mula}=await import('./js/paparan.js');const a=await mula((k,t)=>{$('mb').style.width=Math.round(k*100)+'%';$('mt').textContent=`${t}, ${Math.round(k*100)}%`},{ringan:tumbang});
+    A=window.A=a;guna(ingat());$('muat').remove();$('b3d').disabled=false;$('b3d').textContent='3D';A.pilih(kini,true);setTimeout(()=>{if(fon||!sentuh)mod(true);jaga()},300)
+  }catch(e){console.error(e);simpan('salam-jaga',null);$('mb').parentElement.remove();$('mt').textContent='Peranti ini tak dapat buka model 3D. Semua gambar render masih boleh dilihat.';$('b3d').style.display='none'}})());
+for(const e of['visibilitychange','pagehide'])addEventListener(e,()=>{if(e==='pagehide')simpan('salam-jaga',null);else if(A)jaga()},true);
+if(fon){$('b3d').disabled=false;$('b3d').textContent='Buka 3D';$('muat').hidden=!tumbang;if(tumbang){$('mb').parentElement.hidden=true;$('mt').textContent='Kali lepas 3D tertutup sebab memori telefon tak cukup. Tekan Buka 3D untuk versi yang lebih ringan.'}}else buka3d();
 </script>
 </body></html>

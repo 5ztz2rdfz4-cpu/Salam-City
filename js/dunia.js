@@ -1,12 +1,16 @@
 // Tukar data bandar kepada mesh three.js: jasad statik ikut kawasan, templat ikut petak dengan dua aras perincian.
 import * as THREE from 'three';
 import {BAHAN,lukis as lukis0} from './bahan.js';
-let memo={};const lukis=k=>memo[k]||(memo[k]=lukis0(k));export const lupa=()=>{memo={}};
+import {isi} from './kit.js';
+// tekstur dikecilkan pada telefon; kanvas asal dibuang terus supaya memori tidak berganda
+let had=4096;export const hadTekstur=n=>{had=n};
+const kecil=c=>{const k=Math.max(c.width,c.height)/had;if(k<=1)return c;const o=document.createElement('canvas');o.width=Math.max(1,c.width/k|0);o.height=Math.max(1,c.height/k|0);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);c.width=c.height=0;return o};
+let memo={};const lukis=k=>{if(memo[k])return memo[k];const o={...lukis0(k)};for(const q of['map','orm','emi','nor'])if(o[q])o[q]=kecil(o[q]);return memo[k]=o};export const lupa=()=>{memo={}};
 export const U={malam:{value:0},masa:{value:0}};
 const lin=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17;}`;
 let aniso=8;const cache={};
-const tex=(c,srgb,clamp)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.anisotropy=aniso;return t};
+const tex=(c,srgb,clamp)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.anisotropy=aniso;t.onUpdate=()=>{c.width=c.height=0;t.onUpdate=null};return t};
 export const jenisProp=k=>{const b=BAHAN[k];return !b.f&&!b.t&&!b.water&&!b.glow&&k!=='cermin'};
 // satu bahan untuk semua benda berwarna rata: kasar, logam, cahaya dan tint disimpan pada verteks
 let PROP;export function prop(){if(PROP)return PROP;PROP=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1});PROP.onBeforeCompile=s=>{s.uniforms.uM=U.malam;s.vertexShader='attribute vec4 aP;varying vec4 vP;\n'+s.vertexShader.replace('#include <color_vertex>',`vColor=vec3(color);vP=aP;
@@ -27,18 +31,20 @@ reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.1,.5)*.10*directional
 export function malam(v){U.malam.value=v;for(const k in cache){const m=cache[k];if(m.userData.malam)m.emissiveIntensity=v*m.userData.malam+(1-Math.min(1,v))*m.userData.siang}}
 // geometri daripada senarai bahan
 const u8=a=>{const o=new Uint8Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(0,Math.min(255,Math.round(a[i]*255)));return o};
-function siap(P,N,C,UV,I,X){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));const n=new Int8Array(N.length);for(let i=0;i<n.length;i++)n[i]=Math.round(N[i]*127);g.setAttribute('normal',new THREE.BufferAttribute(n,3,true));g.setAttribute('color',new THREE.BufferAttribute(u8(C),3,true));if(UV)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(UV),2));if(X)g.setAttribute('aP',new THREE.BufferAttribute(u8(X),4,true));g.setIndex(P.length/3>65535?new THREE.BufferAttribute(new Uint32Array(I),1):new THREE.BufferAttribute(new Uint16Array(I),1));return g}
-export function geoTex(k,b){const t=BAHAN[k].tile||lukisTile(k);const uv=new Float32Array(b.u.length);for(let i=0;i<uv.length;i+=2){uv[i]=b.u[i]/t[0];uv[i+1]=b.u[i+1]/t[1]}return siap(b.p,b.n,b.c,uv,b.i)}
+const lepas=function(){this.array=null};
+function siap(P,N,C,UV,I,X){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));const n=new Int8Array(N.length);for(let i=0;i<n.length;i++)n[i]=Math.round(N[i]*127);g.setAttribute('normal',new THREE.BufferAttribute(n,3,true));g.setAttribute('color',new THREE.BufferAttribute(u8(C),3,true));if(UV)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(UV),2));if(X)g.setAttribute('aP',new THREE.BufferAttribute(u8(X),4,true));g.setIndex(P.length/3>65535?new THREE.BufferAttribute(new Uint32Array(I),1):new THREE.BufferAttribute(new Uint16Array(I),1));g.computeBoundingSphere();g.computeBoundingBox();for(const a of[...Object.values(g.attributes),g.index])a.onUpload(lepas);return g}
+export function geoTex(k,b){b=isi(b);const t=BAHAN[k].tile||lukisTile(k);const uv=new Float32Array(b.u.length);for(let i=0;i<uv.length;i+=2){uv[i]=b.u[i]/t[0];uv[i+1]=b.u[i+1]/t[1]}return siap(b.p,b.n,b.c,uv,b.i)}
 const tl={};function lukisTile(k){return tl[k]||(tl[k]=bahanTile(k))}function bahanTile(k){bahan(k);const o=BAHAN[k];return o._tile||(o._tile=lukis(k).tile||[1,1])}
 // warna purata tekstur untuk aras jauh
 const pur={};function purata(k){if(pur[k])return pur[k];const b=BAHAN[k];if(b.c)return pur[k]=lin(b.c);const o=lukis(k),c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.drawImage(o.map,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let s=[0,0,0];for(let i=0;i<64;i+=4)for(let j=0;j<3;j++)s[j]+=d[i+j]/16;return pur[k]=lin(s)}
-export function geoProp(list,minA=0){const P=[],N=[],C=[],X=[],I=[];for(const[k,b]of list){const m=BAHAN[k],c=purata(k),e=m.e?Math.min(1,(m.ei||1)/8):0,t=k==='kereta'||k==='baju'||k==='dinding'?1:0;const map=new Map();const add=i=>{let j=map.get(i);if(j===undefined){j=P.length/3;map.set(i,j);P.push(b.p[i*3],b.p[i*3+1],b.p[i*3+2]);N.push(b.n[i*3],b.n[i*3+1],b.n[i*3+2]);const v=e?lin(m.e):c;for(let q=0;q<3;q++)C.push(v[q]*b.c[i*3+q]);X.push(m.r??.8,m.m||0,e,t)}return j};
+export function geoProp(list,minA=0){const P=[],N=[],C=[],X=[],I=[];for(const[k,b0]of list){const b=isi(b0);const m=BAHAN[k],c=purata(k),e=m.e?Math.min(1,(m.ei||1)/8):0,t=k==='kereta'||k==='baju'||k==='dinding'?1:0;const map=new Map();const add=i=>{let j=map.get(i);if(j===undefined){j=P.length/3;map.set(i,j);P.push(b.p[i*3],b.p[i*3+1],b.p[i*3+2]);N.push(b.n[i*3],b.n[i*3+1],b.n[i*3+2]);const v=e?lin(m.e):c;for(let q=0;q<3;q++)C.push(v[q]*b.c[i*3+q]);X.push(m.r??.8,m.m||0,e,t)}return j};
     for(let i=0;i<b.i.length;i+=3){const[a,q,r]=[b.i[i],b.i[i+1],b.i[i+2]];if(minA){const x1=b.p[q*3]-b.p[a*3],y1=b.p[q*3+1]-b.p[a*3+1],z1=b.p[q*3+2]-b.p[a*3+2],x2=b.p[r*3]-b.p[a*3],y2=b.p[r*3+1]-b.p[a*3+1],z2=b.p[r*3+2]-b.p[a*3+2];if(Math.hypot(y1*z2-z1*y2,z1*x2-x1*z2,x1*y2-y1*x2)/2<minA)continue}I.push(add(a),add(q),add(r))}}
   return P.length?siap(P,N,C,null,I,X):null}
 const RATA=new Set(['rumput','semak','padang','air','kolam','turap','turapGelap','tar','apron','runway','taxi','blv','d4','d2','lokal','hw','trek','pasir','hutan']);
-export function* pasang(w,scene,q){aniso=q.aniso;
-  for(const[c,m]of w.chunks){const flat=[];for(const[k,b]of m){if(!b.i.length)continue;if(jenisProp(k)){flat.push([k,b]);continue}const g=geoTex(k,b),o=new THREE.Mesh(g,bahan(k));o.castShadow=!RATA.has(k);o.receiveShadow=true;o.name=c+'/'+k;scene.add(o)}
-    if(flat.length){const o=new THREE.Mesh(geoProp(flat),prop());o.castShadow=o.receiveShadow=true;o.name=c+'/prop';scene.add(o)}m.clear();yield c}
+// satu kawasan siap: terus jadi mesh, senarai asal dibuang
+export const jasad=(scene,q)=>{aniso=q.aniso;return(c,m)=>{const flat=[];for(const[k,b]of m){if(!b.i.length)continue;if(jenisProp(k)){flat.push([k,b]);continue}const g=geoTex(k,b),o=new THREE.Mesh(g,bahan(k));o.castShadow=!RATA.has(k);o.receiveShadow=true;o.name=c+'/'+k;scene.add(o)}
+    if(flat.length){const o=new THREE.Mesh(geoProp(flat),prop());o.castShadow=o.receiveShadow=true;o.name=c+'/prop';scene.add(o)}m.clear()}};
+export function* pasang(w,scene,q){const j=jasad(scene,q);w.siap=null;for(const[c,m]of w.chunks)j(c,m);w.chunks.clear();yield 'jasad';
   // templat
   const CS=420,sel=[];const JARAK={orang:[160,650],bunga:[200,900],renek:[200,1100],payung:[400,1200],troli:[400,1400],lampuTaman:[250,900],lampu:[500,2300],sedan:[330,2600],suv:[330,2600],pokok:[330,1e9],hutan:[330,1e9],palma:[380,1e9],payungan:[380,1e9],tamanMain:[1500,3000],solarPokok:[900,4000],kedai:[700,1e9],rumah:[420,1e9],pesawat:[2600,1e9]};
   const asal={};const gt=(n,minA,textured)=>{const key=n+minA+textured;if(asal[key])return asal[key];const t=w.tpl.get(n),out=[],f=[];for(const[k,b]of t){if(!b.i.length)continue;if((textured&&!jenisProp(k))||BAHAN[k].alfa)out.push([geoTex(k,b),bahan(k),k]);else f.push([k,b])}const g=f.length&&geoProp(f,minA);if(g)out.push([g,prop(),'prop']);return asal[key]=out};

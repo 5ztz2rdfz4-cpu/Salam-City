@@ -41,7 +41,7 @@ export const TEMPAT=[
  {id:'taman',nama:'Taman tepi tasik',ket:'Taman permainan, trek joging dan jeti bot untuk keluarga.',p:[-215,34,745],t:[-90,2,600]},
 ];
 export function* bina(font,o={}){
-const w=new World();w.font=font;w.hd=o.hd;templat(w);const R=rng(77);
+const w=new World();w.font=font;w.hd=o.hd;w.siap=o.siap;templat(w);const R=rng(77);
 const TASIK=smooth([[-130,-1210],[60,-1180],[150,-1000],[190,-760],[300,-520],[400,-260],[440,0],[420,260],[440,480],[520,760],[560,1020],[480,1260],[300,1330],[170,1180],[40,960],[-90,720],[-200,480],[-260,240],[-290,0],[-280,-260],[-230,-470],[-190,-700],[-220,-960]],22,true).slice(0,-1).map(p=>[p[0],p[1]]);
 // ---------- tanah
 w.chunk('tanah');{const h=(x,z)=>{const dx=Math.max(0,-3300-x,x-4750),dz=Math.max(0,-2000-z,z-2300),d=Math.hypot(dx,dz);if(!d)return 0;const k=Math.min(1,d/3200);const n=(a,b,s,q)=>Math.sin(a/s+q)*Math.cos(b/s*1.13+q*2.1)+.5*Math.sin(a/s*2.3+b/s*1.7+q);return Math.max(0,k*k*(3-2*k)*(190+150*n(x,z,1500,1.3)+95*n(x,z,620,4.2)+38*n(x,z,260,2.2)))+Math.min(1,d/500)*(6+5*n(x,z,300,1))};

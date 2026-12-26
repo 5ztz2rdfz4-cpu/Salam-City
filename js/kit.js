@@ -11,14 +11,19 @@ export const rect=(w,d)=>[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
 export const rrect=(w,d,r,s=5)=>{const o=[];[[w/2-r,d/2-r,0],[-w/2+r,d/2-r,1],[-w/2+r,-d/2+r,2],[w/2-r,-d/2+r,3]].forEach(([x,z,q])=>{for(let i=0;i<=s;i++){const a=(q+i/s)*Math.PI/2;o.push([x+Math.cos(a)*r,z+Math.sin(a)*r])}});return o};
 export const ell=(a,b,n=32,e=2)=>Array.from({length:n},(_,i)=>{const t=i/n*Math.PI*2,c=Math.cos(t),s=Math.sin(t);return[a*Math.sign(c)*Math.abs(c)**(2/e),b*Math.sign(s)*Math.abs(s)**(2/e)]});
 
+// senarai nombor yang membesar sendiri; jauh lebih jimat memori daripada tatasusunan biasa
+class Senarai{constructor(T){this.a=new T(96);this.length=0}
+  push(){const n=arguments.length,k=this.length;if(k+n>this.a.length){const b=new this.a.constructor(Math.max(k+n,Math.ceil(this.a.length*1.6)));b.set(this.a);this.a=b}for(let i=0;i<n;i++)this.a[k+i]=arguments[i];return this.length=k+n}
+  get isi(){return this.a.subarray(0,this.length)}}
+export const isi=b=>b.p.isi?{p:b.p.isi,n:b.n.isi,u:b.u.isi,c:b.c.isi,i:b.i.isi}:b;
 export class World{
   constructor(){this.stack=[new THREE.Matrix4()];this.chunks=new Map();this.tpl=new Map();this.inst=new Map();this.paints=[];this.trees=[];this.lamps=[];this.paths=[];
     this.ox=-3900;this.oz=-3000;this.cs=4;this.nx=2300;this.nz=1600;this.occ=new Uint8Array(this.nx*this.nz);this.markOn=true;this.color=[1,1,1];this.font=null;this.Euler=THREE.Euler;this.chunk('asas')}
   get M(){return this.stack[this.stack.length-1]}
   at(x,z,ry,fn,y=0,s=1){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry||0),V(s,s,s));this.stack.push(this.M.clone().multiply(m));fn();this.stack.pop()}
-  chunk(n){if(!this.chunks.has(n))this.chunks.set(n,new Map());this.cur=this.chunks.get(n)}
+  chunk(n){if(this.siap&&this.cur&&n!==this.kini){this.siap(this.kini,this.cur);this.chunks.delete(this.kini)}this.kini=n;if(!this.chunks.has(n))this.chunks.set(n,new Map());this.cur=this.chunks.get(n)}
   template(n,fn){const c=this.cur,o=this.markOn,s=this.stack;this.cur=new Map();this.stack=[new THREE.Matrix4()];this.markOn=false;fn();this.tpl.set(n,this.cur);this.cur=c;this.markOn=o;this.stack=s}
-  buf(m){let b=this.cur.get(m);if(!b)this.cur.set(m,b={p:[],n:[],u:[],c:[],i:[]});return b}
+  buf(m){let b=this.cur.get(m);if(!b)this.cur.set(m,b={p:new Senarai(Float32Array),n:new Senarai(Float32Array),u:new Senarai(Float32Array),c:new Senarai(Float32Array),i:new Senarai(Uint32Array)});return b}
   tint(r=1,g=r,b=r){this.color=[r,g,b];return this}
   put(name,x,z,ry=0,s=1,col=null,y=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),typeof s==='number'?V(s,s,s):V(...s));if(!this.inst.has(name))this.inst.set(name,[]);this.inst.get(name).push({m:this.M.clone().multiply(m),c:col||[1,1,1]})}
   tree(x,z,kind='pokok',s=1){const p=V(x,0,z).applyMatrix4(this.M);this.trees.push([p.x,p.z,kind,s])}
