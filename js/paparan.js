@@ -58,9 +58,13 @@ export async function mula(kemas){
   const saiz=()=>{const W=innerWidth,H=innerHeight;R.setSize(W,H,false);C.aspect=W/H;C.fov=W<H?52:40;C.updateProjectionMatrix();LB.forEach(l=>l.w=0)};addEventListener('resize',saiz);saiz();
   kemas(.95,'Menyalakan matahari');await rehat();pergi(TEMPAT[0],true);gerak(.01);set(q.get('masa')||'siang');
   let tl=performance.now(),jam=0,ms=16,pr=Q.pr,bil=0,bq=0;
+  // resolution: 0 ikut kemampuan peranti, selain itu bilangan piksel pada sisi pendek skrin
+  let tetap=0;const hadP=Math.min(R.capabilities.maxTextureSize,R.getContext().getParameter(R.getContext().MAX_RENDERBUFFER_SIZE));
+  const kira=()=>{if(!tetap)return;const W=innerWidth,H=innerHeight;pr=Math.min(tetap/Math.min(W,H),hadP/Math.max(W,H));R.setPixelRatio(pr);saiz()};
+  const res=n=>{tetap=n;if(n)kira();else{pr=Q.pr;ms=20;bil=0;R.setPixelRatio(pr);saiz()}return[kanvas.width,kanvas.height]};addEventListener('resize',kira);
   const lukis=(now)=>{const dt=Math.min(.1,(now-tl)/1000);tl=now;jam+=dt;if(terbang){const f=terbang;f.t+=dt/f.T;const u=Math.min(1,f.t),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;C.position.lerpVectors(f.a,f.p,e);C.position.y+=Math.sin(e*Math.PI)*f.h;K.target.lerpVectors(f.b,f.g,e);if(u>=1){terbang=null}}else if(auto){auto+=dt;C.position.sub(K.target).applyAxisAngle(up,dt*.035).add(K.target);if(auto>9){auto=.001;const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)}}
     K.update();if(C.position.y<2.4)C.position.y=2.4;const d=C.position.distanceTo(K.target);const n=Math.max(.8,Math.min(30,Math.min(d,C.position.y*2+20)*.03));if(Math.abs(n-C.near)>n*.15){C.near=n;C.updateProjectionMatrix()}
     L.position.copy(C.position);L.u.uT.value=U.masa.value=jam;if(!tenang)gerak(jam);D.upd(C.position);if(!(bq++%3))bay();R.render(S,C);label();
-    ms+=(dt*1000-ms)*.05;if(!uji&&++bil>70){bil=0;if(ms>34&&pr>.9){pr=Math.max(.9,pr*.85);R.setPixelRatio(pr);saiz()}else if(ms<18&&pr<Q.pr){pr=Math.min(Q.pr,pr*1.1);R.setPixelRatio(pr);saiz()}}};
-  const A={R,S,C,K,D,w,set,pilih,lukis,TEMPAT,ambil(p,t,f){terbang=null;if(f){C.fov=f;C.updateProjectionMatrix()}C.position.set(...p);K.target.set(...t);K.update();by.r=0;bq=0;lukis(performance.now());return R.info.render},lawat(){auto=.001;document.body.classList.add('lawat');const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)},henti(){auto=0;document.body.classList.remove('lawat')}};
+    ms+=(dt*1000-ms)*.05;if(!uji&&!tetap&&++bil>70){bil=0;if(ms>34&&pr>.9){pr=Math.max(.9,pr*.85);R.setPixelRatio(pr);saiz()}else if(ms<18&&pr<Q.pr){pr=Math.min(Q.pr,pr*1.1);R.setPixelRatio(pr);saiz()}}};
+  const A={R,S,C,K,D,w,set,res,pilih,lukis,TEMPAT,ambil(p,t,f){terbang=null;if(f){C.fov=f;C.updateProjectionMatrix()}C.position.set(...p);K.target.set(...t);K.update();by.r=0;bq=0;lukis(performance.now());return R.info.render},lawat(){auto=.001;document.body.classList.add('lawat');const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)},henti(){auto=0;document.body.classList.remove('lawat')}};
   if(!uji)R.setAnimationLoop(lukis);else lukis(performance.now());return A}
