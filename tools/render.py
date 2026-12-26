@@ -46,7 +46,7 @@ class N:
     def noise(s, v, sc, det=3., r=.55, dist=0.): return s('ShaderNodeTexNoise', {'Vector': v, 'Scale': sc, 'Detail': det, 'Roughness': r, 'Distortion': dist}).outputs[0]
 rgb1 = lambda c: (*c[:3], 1.)
 RUMPUT = {'rumput', 'semak', 'padang', 'hutan'}; TURAP = {'turap', 'turapGelap', 'konkrit', 'apron', 'trek', 'pasir'}; JALAN = {'blv', 'd4', 'd2', 'hw', 'lokal', 'tar', 'taxi', 'runway'}
-PO = dict(hutan=12, semak=11, rumput=10, air=9, pasir=8, padang=7, trek=6, turap=5, turapGelap=4, apron=4, tar=2, blv=1, d4=1, d2=1, lokal=1, taxi=2, runway=1)
+PO = dict(garis=-5, garisKuning=-5, bekasTayar=-4, hutan=12, semak=11, rumput=10, air=9, pasir=8, padang=7, trek=6, turap=5, turapGelap=4, apron=4, tar=2, blv=1, d4=1, d2=1, lokal=1, taxi=2, runway=1)
 TINT = {'kereta', 'baju', 'dinding'}; EMI = []  # (nod, siang, malam)
 imgs = {}
 def img(f, data=False):

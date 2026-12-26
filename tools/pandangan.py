@@ -30,7 +30,7 @@ PANDANGAN = [
  dict(id='surau2', p=[-270,14,1206], t=[-304,7,1166], lens=30, mat=(38,215), rumput=40),
  dict(id='surau3', p=[1146,14,1205], t=[1113,7,1161], lens=30, mat=(38,215), rumput=40),
  dict(id='apartment', p=[1000,70,120], t=[1180,14,-130], lens=30, mat=(38,215)),
- dict(id='landed-jalan', p=[-1085,6.5,1110], t=[-940,2.5,1108], lens=28, mat=(40,160), rumput=30),
+ dict(id='landed-jalan', p=[-1062,9.5,1109], t=[-960,1,1107], lens=26, mat=(40,160), rumput=30),
  dict(id='tasik-malam', p=[150,60,420], t=[-420,60,-60], lens=26, m='malam'),
  dict(id='landed', p=[-957,8,886], t=[-926,3,934], lens=25, mat=(40,330), rumput=30), dict(id='banglo', mat=(34,220)), dict(id='kondo', p=[-1352,24,272], t=[-1520,44,200], lens=22, mat=(36,120), tegak=1), dict(id='litar', mat=(40,200), ev=.45), dict(id='litar-grid', p=[-2036,5.5,-1352], t=[-2160,6.5,-1345], lens=28, mat=(36,140), rumput=20), dict(id='stadium', mat=(38,215)), dict(id='teknologi', mat=(36,215)), dict(id='taman', mat=(34,240), rumput=60),
 ]
