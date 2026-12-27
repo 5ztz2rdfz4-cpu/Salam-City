@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {FontLoader} from '../vendor/FontLoader.js';
 import {bina,TEMPAT} from './pelan.js';
+import {laluanTrafik} from './kit.js';
 import {pasang,jasad,hadTekstur,malam,U,lupa,guna} from './dunia.js';
 import {langit,MASA} from './langit.js';
 import {dekat} from './dekat.js';
@@ -32,7 +33,7 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   // lampu limpah waktu malam: masjid, gerbang dan HQ
   const limpah=[[-60,14,150,5.2e4,320],[150,14,110,4.2e4,320],[20,40,30,9e3,140],[-2350,24,0,4.2e4,260],[-2228,24,0,3.4e4,260],[-430,12,60,3.4e4,320]].map(([x,y,z,i,d])=>{const o=new THREE.PointLight(0xffd9a4,0,d,2);o.position.set(x,y,z);o.userData.i=i;S.add(o);return o});
   // trafik
-  const jln=[];for(const P of w.paths){const p=P.p;let l=0;const s=[0];for(let i=1;i<p.length;i++)s.push(l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));if(l>50)jln.push({...P,l,s})}
+  const jln=[];for(const P of laluanTrafik(w)){const p=P.p;let l=0;const s=[0];for(let i=1;i<p.length;i++)s.push(l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));if(l>50)jln.push({...P,l,s,hujung:Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])>3})}
   const di=(P,d,o)=>{const s=P.s;let a=0,b=s.length-1;while(b-a>1){const m=a+b>>1;s[m]<=d?a=m:b=m}const A=P.p[a],B=P.p[b],t=(d-s[a])/(s[b]-s[a]||1);const dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1;return[A[0]+dx*t+dz/l*-o,A[1]+dz*t+dx/l*o,(A[2]||0)+((B[2]||0)-(A[2]||0))*t,Math.atan2(-dz,dx)]};
   const krt=[];{let s=9;const r=()=>(s=(s*16807)%2147483647)/2147483647;const LR={blv:[-2.6,1.1,5.1],d4:[2.6,6.4],d2:[2.4],lokal:[1.8],hw:[-3.6,.4,4.4]};const WR=[[.92,.92,.9],[.07,.07,.08],[.55,.57,.6],[.75,.77,.79],[.5,.06,.06],[.1,.17,.36],[.28,.29,.31]];for(const P of jln){const n=P.n||Math.round(P.l/(P.t==='hw'?46:P.t==='blv'?48:P.t==='d4'?42:95));const sh=P.sehala&&P.t==='d4';for(let i=0;i<n;i++){const L=P.lorong||(sh?[-6.6,-2.4,2.4,6.4]:LR[P.t]);let o=L[r()*L.length|0],b=1;if(!P.sehala&&r()<.5){b=-1}krt.push({P,d:r()*P.l,o,b,v:(P.laju?27:P.t==='lokal'?6:13)*(.85+r()*.3),k:r()<.05&&P.t!=='lokal'?'bas':r()<.45?'suv':'sedan',c:WR[r()*7|0],y:P.t==='lokal'?.32:.36})}}}
   const gm={};for(const k of['sedan','suv','bas']){const L=krt.filter(x=>x.k===k);gm[k]={L,m:D.gt(k==='bas'||!fon?k:k+'_jauh',0,false).map(([ge,mt])=>{const o=new THREE.InstancedMesh(ge,mt,L.length);L.forEach((x,i)=>o.setColorAt(i,new THREE.Color(...x.c)));o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;S.add(o);return o})}}
@@ -42,8 +43,8 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   const trn=[];{const P={p:w.rel.p,s:[0],l:0};for(let i=1;i<P.p.length;i++)P.s.push(P.l+=Math.hypot(P.p[i][0]-P.p[i-1][0],P.p[i][1]-P.p[i-1][1]));for(let i=0;i<6;i++)for(let k=0;k<4;k++)trn.push({P,d:P.l*i/6+k*20,b:i%2?1:-1,o:-2.2})}
   const mt=D.gt('tren',0,false).map(([ge,m])=>{const o=new THREE.InstancedMesh(ge,m,trn.length);trn.forEach((x,i)=>o.setColorAt(i,new THREE.Color(1,1,1)));o.frustumCulled=false;o.castShadow=true;S.add(o);return o});
   const kt=[];for(let i=0;i<2;i++){const o=new THREE.Group();for(const[ge,m]of D.gt('pesawat',0,true))o.add(new THREE.Mesh(ge,m));S.add(o);kt.push(o)}const ra=-.976,rc=Math.cos(ra),rs=Math.sin(ra),lap=(a,b)=>[3100+a*rc+b*rs,150-a*rs+b*rc];
-  const mx=new THREE.Matrix4(),qq=new THREE.Quaternion(),up=V([0,1,0]),one=V([1,1,1]);let lap0=0;
-  const gerak=t=>{const dt=t-lap0;if(dt<.03&&lap0)return;lap0=t;for(const k in gm){const G=gm[k];G.L.forEach((x,i)=>{const d=((x.d+x.v*t)%x.P.l+x.P.l)%x.P.l,e=x.P.sehala?d:x.b>0?d:x.P.l-d;const s=di(x.P,e,x.P.sehala?x.o:-x.b*x.o);qq.setFromAxisAngle(up,s[3]+(x.b<0&&!x.P.sehala?Math.PI:0));mx.compose(V([s[0],x.y+s[2],s[1]]),qq,one);for(const m of G.m)m.setMatrixAt(i,mx);if(sul.visible){const h=s[3]+(x.b<0&&!x.P.sehala?Math.PI:0);msl.compose(v3.set(s[0]+Math.cos(h)*13,x.y+s[2]+.1,s[1]-Math.sin(h)*13),qq,sk);sul.setMatrixAt(x.i,msl)}});for(const m of G.m)m.instanceMatrix.needsUpdate=true}if(sul.visible)sul.instanceMatrix.needsUpdate=true;
+  const mx=new THREE.Matrix4(),qq=new THREE.Quaternion(),up=V([0,1,0]),one=V([1,1,1]),skl=V([1,1,1]);let lap0=0;
+  const gerak=t=>{const dt=t-lap0;if(dt<.03&&lap0)return;lap0=t;for(const k in gm){const G=gm[k];G.L.forEach((x,i)=>{const d=((x.d+x.v*t)%x.P.l+x.P.l)%x.P.l,e=x.P.sehala?d:x.b>0?d:x.P.l-d;const s=di(x.P,e,x.P.sehala?x.o:-x.b*x.o);qq.setFromAxisAngle(up,s[3]+(x.b<0&&!x.P.sehala?Math.PI:0));mx.compose(V([s[0],x.y+s[2],s[1]]),qq,x.P.hujung?skl.setScalar(Math.min(1,.001+Math.min(e,x.P.l-e)/7)):one);for(const m of G.m)m.setMatrixAt(i,mx);if(sul.visible){const h=s[3]+(x.b<0&&!x.P.sehala?Math.PI:0);msl.compose(v3.set(s[0]+Math.cos(h)*13,x.y+s[2]+.1,s[1]-Math.sin(h)*13),qq,sk);sul.setMatrixAt(x.i,msl)}});for(const m of G.m)m.instanceMatrix.needsUpdate=true}if(sul.visible)sul.instanceMatrix.needsUpdate=true;
     trn.forEach((x,i)=>{const d=((x.d+x.b*17*t)%x.P.l+x.P.l)%x.P.l,s=di(x.P,d,x.b*2.2);qq.setFromAxisAngle(up,s[3]);mx.compose(V([s[0],s[2]-w.rel.turun+.02,s[1]]),qq,one);for(const m of mt)m.setMatrixAt(i,mx)});for(const m of mt)m.instanceMatrix.needsUpdate=true;
     // seekor mendarat, sebuah berlepas
     {const u=(t%64)/64,o=kt[0];const a=2600-u*3600,h=a>900?(a-900)*.052:0;const[x,z]=lap(a,-620);o.position.set(x,.3+h,z);o.rotation.set(0,ra+Math.PI,0,'YXZ');o.rotateZ(h>4?.045:0);o.visible=a>-900}

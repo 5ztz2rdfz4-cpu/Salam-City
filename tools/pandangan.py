@@ -14,7 +14,7 @@ PANDANGAN = [
  dict(id='boulevard-malam', p=[-1235,6.5,-12.5], t=[-900,22,-6], lens=26, m='malam'),
  dict(id='central', mat=(38,200)),
  dict(id='konvensyen', mat=(36,140)),
- dict(id='persiaran', lens=34, mat=(38,205)),
+ dict(id='persiaran', lens=26, mat=(38,150)),
  dict(id='majlis', lens=28, mat=(38,200)),
  dict(id='jambatan', lens=30, mat=(32,330)),
  dict(id='masjid', p=[-120,40,232], t=[20,38,0], lens=28, mat=(34,205)),
