@@ -118,7 +118,7 @@ export function vipKonvensyen(w){const U=smooth([[-78,99],[-78,90],[-70,76],[-50
 // ---------- bengkel kenderaan: 8 petak servis berpintu gulung, lif kereta, rak tayar, bengkel motosikal dan kaunter. Plot 104 x 44, hadapan +z
 export function bengkel(w){const r=rng(417);w.flat('konkrit',rect(104,44),.26,2);const N=[['BENGKEL JAYA MOTOR','biruPolis'],['TAYAR & BATERI','merah'],['AIRCOND KERETA','teal'],['BENGKEL MOTOSIKAL','oren']];
   // rangka dan bumbung gergaji berpanel solar
-  w.box('bataPolos',0,.26,-18.6,92,6.4,.5,{mark:0});for(const s of[-1,1])w.box('dinding',s*45.9,.26,-8.6,.5,6.6,20.4,{mark:0});w.flat('lantaiMarmar',geser(rect(91,20),0,-8.6),.3);
+  w.box('bataPolos',0,.26,-18.6,92,6.4,.5,{mark:0});for(const s of[-1,1])w.box('dinding',s*45.9,.26,-8.6,.5,6.6,20.4,{mark:0});w.flat('konkrit',geser(rect(91,20),0,-8.6),.3);
   for(let i=0;i<8;i++){const x=-40.2+i*11.49;w.quad('solar',[x-5.75,6.9,1.6],[x+5.75,6.9,1.6],[x+5.75,9.1,-8.4],[x-5.75,9.1,-8.4]);w.quad('kelabu',[x-5.75,6.9,-8.4],[x+5.75,6.9,-8.4],[x+5.75,9.1,-18.8],[x-5.75,9.1,-18.8]);w.quad('kacaTeal',[x+5.75,6.9,-8.4],[x-5.75,6.9,-8.4],[x-5.75,9.1,-8.4],[x+5.75,9.1,-8.4]);w.quad('putih',[x-5.75,6.7,-18.8],[x+5.75,6.7,-18.8],[x+5.75,6.7,1.6],[x-5.75,6.7,1.6])}
   for(let i=0;i<=8;i++)w.box(i%2?'kelabu':'dinding',-46+i*11.49,.26,1.2,i%2?.4:.9,6.5,.9,{mark:0});
   N.forEach(([n,m],k)=>{const X=-34.5+k*22.98;w.box(m,X,5.3,1.9,22.2,1.9,.5,{mark:0});w.box('hitam',X,5.2,1.95,22.3,.1,.6,{mark:0});teksMuat(w,'tanda',n,X,5.86,2.16,1.1,19.5,.08);
