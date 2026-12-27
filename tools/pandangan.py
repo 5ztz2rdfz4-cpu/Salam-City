@@ -46,7 +46,7 @@ PANDANGAN = [
  dict(id='pasaraya', mat=(38,215)),
  dict(id='pasar', p=[1500,46,1212], t=[1622,3,1110], lens=30, mat=(38,215)),
  dict(id='santai', lens=30, mat=(34,215)),
- dict(id='airport', p=sp(-998,-268,21), t=sp(-930,20,20), lens=24, mat=(38,290)),
+ dict(id='airport', p=sp(-998,-262,21), t=sp(-930,20,24.5), lens=24, mat=(38,290)),
  dict(id='airport-atas', p=sp(-1290,40,30), t=sp(-930,0,30), lens=28, mat=(38,250)),
  dict(id='airport-malam', p=sp(1020,-420,60), t=sp(500,-200,5), lens=30, m='malam', ev=1.35),
  dict(id='satelit', lens=30, mat=(36,220)),

@@ -374,7 +374,9 @@ w.chunk('hiasan');{const muat=(x,z,W,D,lv)=>{for(let i=-W/2;i<=W/2+.1;i+=2)for(l
   // tepi tasik: gazebo dan pondok berselang di sepanjang trek joging
   const tp=inset(TASIK,-36);for(let i=4;i<tp.length;i+=9)taruh((i/9|0)%2?'pondok':'gazebo',tp[i][0],tp[i][1],i,1,18);
   // airport: di hadapan terminal dan di deck spotting
-  for(const[k,a,b,ry=0]of[['pancut',-1165,0],['bunga',-1165,-40],['bunga',-1165,40],['asap',-1010,-235],['asap',-1010,235],['asap',-60,1240],['gazebo',-330,1200],['pondok',-350,1230]]){const[x,z]=sp(a,b);taruh(k,x,z,-.976+ry,1,90)}}
+  for(const[k,a,b,ry=0]of[['pancut',-1165,0],['bunga',-1165,-40],['bunga',-1165,40],['asap',-1010,-235],['asap',-1010,235],['asap',-60,1240],['gazebo',-330,1200],['pondok',-350,1230]]){const[x,z]=sp(a,b);taruh(k,x,z,-.976+ry,1,90)}
+  // hadapan terminal: tiang bendera menggantikan palma (tiada pokok di dalam kawasan airport)
+  for(const[b,m]of[[-40,'bendera'],[40,'benderaCity']]){const[x,z]=sp(-1165,b),jauh=(a,c)=>Math.hypot(a-x,c-z)>13;w.trees=w.trees.filter(t=>jauh(t[0],t[1]));for(const n of['palma','pokok'])if(w.inst.get(n))w.inst.set(n,w.inst.get(n).filter(o=>jauh(o.m.elements[12],o.m.elements[14])));w.at(x,z,-.976,()=>V.bendera(w,m,0,0,16,6,b))}}
 // kawasan turapan yang kosong diisi taman poket, kolam, kafe, pergola dan pokok (Dataran dan medan perarakan memang dibiar lapang)
 w.chunk('poket');const kp=kompaun.map(p=>inset(p,5)),dlm=(x,z)=>kp.some(p=>inPoly(p,x,z));w.poket=[L.isiKosong(w,[-2720,-1500,2200,1650],(x,z)=>!dlm(x,z)||Math.abs(x+945)<26&&Math.abs(z+236)<22,1),L.isiKosong(w,[-2720,-1500,1476,1650],(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||Math.abs(z+560)<70&&x<-660&&x>-1345||Math.abs(x+945)<26&&Math.abs(z+236)<22||z<-1380&&Math.abs(x+430)<180),L.isiKosong(w,[1476,-1500,3100,1700],larang),L.isiKosong(w,[440,-1326,1456,-850],(x,z)=>x<560&&z<-880||x>1124&&x<1436&&z<-1108,1)];
 // baki simen yang tidak digunakan jadi laman rumput; Dataran, laman masjid dan perkuburan dikekalkan
