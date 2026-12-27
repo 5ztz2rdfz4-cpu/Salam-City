@@ -16,9 +16,11 @@ class Senarai{constructor(T){this.a=new T(96);this.length=0}
   push(){const n=arguments.length,k=this.length;if(k+n>this.a.length){const b=new this.a.constructor(Math.max(k+n,Math.ceil(this.a.length*1.6)));b.set(this.a);this.a=b}for(let i=0;i<n;i++)this.a[k+i]=arguments[i];return this.length=k+n}
   get isi(){return this.a.subarray(0,this.length)}}
 export const isi=b=>b.p.isi?{p:b.p.isi,n:b.n.isi,u:b.u.isi,c:b.c.isi,i:b.i.isi}:b;
+// bahan lantai keras: petak yang masih kosong di atasnya diisi taman poket (lanskap.js)
+const TURAP=new Set(['turap','granit','konkrit','turapGelap','marmar']);
 export class World{
   constructor(){this.stack=[new THREE.Matrix4()];this.chunks=new Map();this.tpl=new Map();this.inst=new Map();this.paints=[];this.trees=[];this.lamps=[];this.paths=[];
-    this.ox=-3900;this.oz=-3000;this.cs=4;this.nx=2300;this.nz=1600;this.occ=new Uint8Array(this.nx*this.nz);this.markOn=true;this.color=[1,1,1];this.font=null;this.Euler=THREE.Euler;this.chunk('asas')}
+    this.ox=-3900;this.oz=-3000;this.cs=4;this.nx=2300;this.nz=1600;this.occ=new Uint8Array(this.nx*this.nz);this.pav=new Uint8Array(this.nx*this.nz);this.markOn=true;this.color=[1,1,1];this.font=null;this.Euler=THREE.Euler;this.chunk('asas')}
   get M(){return this.stack[this.stack.length-1]}
   at(x,z,ry,fn,y=0,s=1){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry||0),V(s,s,s));this.stack.push(this.M.clone().multiply(m));fn();this.stack.pop()}
   chunk(n){if(this.siap&&this.cur&&n!==this.kini){this.siap(this.kini,this.cur);this.chunks.delete(this.kini)}this.kini=n;if(!this.chunks.has(n))this.chunks.set(n,new Map());this.cur=this.chunks.get(n)}
@@ -29,15 +31,15 @@ export class World{
   tree(x,z,kind='pokok',s=1){const p=V(x,0,z).applyMatrix4(this.M);this.trees.push([p.x,p.z,kind,s])}
   lamp(x,z,ry=0,k='lampu'){const p=V(x,0,z).applyMatrix4(this.M);const f=V(1,0,0).applyAxisAngle(V(0,1,0),ry).transformDirection(this.M);this.lamps.push([p.x,p.z,Math.atan2(-f.z,f.x),k])}
   w2(x,z){const e=this.M.elements;return[e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14]]}
-  mark(poly,v=2,pad=0){if(!this.markOn)return;const w=poly.map(p=>this.w2(p[0],p[1]));let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of w){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}
-    const P=pad?inset(w,-pad):w,cs=this.cs;for(let i=Math.floor((a-pad-this.ox)/cs);i<=(b+pad-this.ox)/cs;i++)for(let j=Math.floor((c-pad-this.oz)/cs);j<=(d+pad-this.oz)/cs;j++){if(i<0||j<0||i>=this.nx||j>=this.nz)continue;const x=this.ox+(i+.5)*cs,z=this.oz+(j+.5)*cs;if(inPoly(P,x,z)||(b-a<cs*1.5||d-c<cs*1.5)){const k=j*this.nx+i;if(this.occ[k]<v)this.occ[k]=v}}}
+  mark(poly,v=2,pad=0,pv=-1){if(!this.markOn)return;const w=poly.map(p=>this.w2(p[0],p[1]));let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,z]of w){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}
+    const P=pad?inset(w,-pad):w,cs=this.cs;for(let i=Math.floor((a-pad-this.ox)/cs);i<=(b+pad-this.ox)/cs;i++)for(let j=Math.floor((c-pad-this.oz)/cs);j<=(d+pad-this.oz)/cs;j++){if(i<0||j<0||i>=this.nx||j>=this.nz)continue;const x=this.ox+(i+.5)*cs,z=this.oz+(j+.5)*cs;if(inPoly(P,x,z)||(b-a<cs*1.5||d-c<cs*1.5)){const k=j*this.nx+i;if(this.occ[k]<v)this.occ[k]=v;if(pv>=0)this.pav[k]=pv}}}
   o(x,z){const i=Math.floor((x-this.ox)/this.cs),j=Math.floor((z-this.oz)/this.cs);return i<0||j<0||i>=this.nx||j>=this.nz?9:this.occ[j*this.nx+i]}
   paint(poly,col,feather=0){this.paints.push([poly.map(p=>this.w2(p[0],p[1])),col,feather])}
   // --- asas
   v(b,x,y,z,nx,ny,nz,u,w){const e=this.M.elements;b.p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);const X=e[0]*nx+e[4]*ny+e[8]*nz,Y=e[1]*nx+e[5]*ny+e[9]*nz,Z=e[2]*nx+e[6]*ny+e[10]*nz,l=Math.hypot(X,Y,Z)||1;b.n.push(X/l,Y/l,Z/l);b.u.push(u,w);b.c.push(...this.color);return b.p.length/3-1}
   quad(m,a,b,c,d,uv){const B=this.buf(m);const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];const n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const L=Math.hypot(...e),H=Math.hypot(...f);uv=uv||[[0,0],[L,0],[L,H],[0,H]];const i=[a,b,c,d].map((p,k)=>this.v(B,...p,...n,...uv[k]));B.i.push(i[0],i[1],i[2],i[0],i[2],i[3])}
   tri(m,a,b,c,uv){const B=this.buf(m);const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];const n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];uv=uv||[[a[0]+a[2],a[1]],[b[0]+b[2],b[1]],[c[0]+c[2],c[1]]];const i=[a,b,c].map((p,k)=>this.v(B,...p,...n,...uv[k]));B.i.push(...i)}
-  flat(m,poly,y=0,mk=0){y+=(this.nl=(this.nl||0)+1)%17*.0009;if(area(poly)<0)poly=[...poly].reverse();const B=this.buf(m);const t=THREE.ShapeUtils.triangulateShape(poly.map(p=>new THREE.Vector2(p[0],p[1])),[]);const b=B.p.length/3;poly.forEach(p=>this.v(B,p[0],y,p[1],0,1,0,p[0],-p[1]));t.forEach(([i,j,k])=>B.i.push(b+i,b+k,b+j));if(mk)this.mark(poly,mk)}
+  flat(m,poly,y=0,mk=0){if(mk===1&&m==='granit')m='granitLantai';y+=(this.nl=(this.nl||0)+1)%17*.0009;if(area(poly)<0)poly=[...poly].reverse();const B=this.buf(m);const t=THREE.ShapeUtils.triangulateShape(poly.map(p=>new THREE.Vector2(p[0],p[1])),[]);const b=B.p.length/3;poly.forEach(p=>this.v(B,p[0],y,p[1],0,1,0,p[0],-p[1]));t.forEach(([i,j,k])=>B.i.push(b+i,b+k,b+j));if(mk)this.mark(poly,mk,0,mk===1?(TURAP.has(m)||m==='granitLantai'?1:0):-1)}
   prism(m,poly,y0,y1,o={}){if(area(poly)<0)poly=[...poly].reverse();const B=this.buf(m),n=poly.length;let len=0;const L=poly.map((p,i)=>{const q=poly[(i+1)%n];return Math.hypot(q[0]-p[0],q[1]-p[1])});const tot=L.reduce((a,b)=>a+b,0);const sc=o.snap?Math.max(1,Math.round(tot/o.snap))*o.snap/tot:1;
     const N=poly.map((p,i)=>{const q=poly[(i+1)%n];return[(q[1]-p[1])/L[i],-(q[0]-p[0])/L[i]]});const v0=o.v0??0,H=y1-y0;
     for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];let a=N[i],b=N[i];if(o.smooth){const P=N[(i+n-1)%n],Q=N[(i+1)%n];a=[a[0]+P[0],a[1]+P[1]];b=[b[0]+Q[0],b[1]+Q[1]]}
@@ -73,5 +75,8 @@ export class World{
   // tulisan rata di lantai: dibaca dari +z memandang ke -z, garis dasar pada z
   textLantai(m,str,x,z,size,y=.24){if(!this.font)return;const sh=this.font.generateShapes(str,100);let a=1e9,b=-1e9;for(const s of sh)for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}this.stack.push(this.M.clone().multiply(new THREE.Matrix4().makeTranslation(x,y,z)).multiply(new THREE.Matrix4().makeRotationX(-Math.PI/2)));const cx=(a+b)/2,k=size/100;for(const s of sh){const g=new THREE.ShapeGeometry(s,5),p=g.attributes.position,B=this.buf(m),o=B.p.length/3;for(let i=0;i<p.count;i++)this.v(B,(p.getX(i)-cx)*k,p.getY(i)*k,0,0,0,1,p.getX(i)*k,p.getY(i)*k);const I=g.index.array;for(let i=0;i<I.length;i+=3){const[a,b,c]=[I[i],I[i+1],I[i+2]];if(Math.abs((p.getX(b)-p.getX(a))*(p.getY(c)-p.getY(a))-(p.getX(c)-p.getX(a))*(p.getY(b)-p.getY(a)))>.6)B.i.push(o+a,o+b,o+c)}}this.stack.pop()}
   // tulisan 3D menghadap +z, tengah pada x
-  text(m,str,x,y,z,size,depth=.4,ry=0){if(!this.font)return;const sh=this.font.generateShapes(str,100);let a=1e9,b=-1e9;for(const s of sh)for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}this.at(x,z,ry,()=>this.shapes(m,sh,size/100,depth,(a+b)/2),y)}
+  text(m,str,x,y,z,size,depth=.4,ry=0){if(!this.font)return;const sh=this.font.generateShapes(str,100);let a=1e9,b=-1e9;for(const s of sh)for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}this.at(x,z,ry,()=>{this.shapes(m,sh,size/100,depth,(a+b)/2);this.catat(str,(b-a)*size/100,size)},y);return(b-a)*size/100}
+  // senarai setiap papan tanda (untuk semakan mata): nama, lebar, tinggi, kedudukan dan arah hadap
+  catat(s,W,H,y=0){const e=this.M.elements;(this.daftar=this.daftar||[]).push([s,W,H,e[12]+e[4]*(y+H*.35),e[13]+e[5]*(y+H*.35),e[14]+e[6]*(y+H*.35),e[8],e[9],e[10]])}
+  lebarHuruf(str,size){if(!this.font)return 0;let a=1e9,b=-1e9;for(const s of this.font.generateShapes(str,100))for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}return(b-a)*size/100}
 }

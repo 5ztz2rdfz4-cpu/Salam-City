@@ -1,7 +1,8 @@
 // Ragam reka bentuk supaya bangunan berulang tidak serupa: surau, kelab, sekolah, menara tambahan, menara kawalan, landasan dan bumbung terminal.
-import {tandaSalam} from './tanda.js';
+import {tandaSalam,teksMuat} from './tanda.js';
 import {rng,rect,rrect,ell,smooth,inset} from './kit.js';
 import * as B from './bangunan.js';
+import {pintuPagar} from './lanskap.js';
 const TAU=Math.PI*2,anjak=(p,x,z)=>p.map(a=>[a[0]+x,a[1]+z]);
 // ---------- surau: empat reka bentuk berlainan, satu untuk setiap kawasan
 export function surau(w,j,nama){
@@ -31,7 +32,7 @@ export function sekolah(w,nama,o={}){const wr=o.w||['teal','kuning','oren'],r=rn
     w.box('putih',0,h,0,L+4,.5,Dp+3.6,{under:'putih',cap:'kelabu',mark:0});if(bumbung)for(let i=0;i<Math.floor(L/14);i++)w.box('solar',-L/2+9+i*14,h+.62,0,11,.12,Dp*.55,{mark:0})});
   blok(-50,-44,120,17,4,0);blok(-104,14,84,17,3,Math.PI/2);blok(36,-6,56,16,3,Math.PI/2,0);
   // atrium dan pintu utama
-  w.prism('kacaLobi',anjak(rrect(30,28,6,4),4,-42),.2,15,{snap:3,cap:null});w.surf('logamPutih',(u,v)=>[-17+u*46,15.6+4.4*Math.sin(u*Math.PI*.9)+v*1.6,-61+v*43],14,8,{back:'kayu',thick:.5});for(const x of[-8,4,16])w.beam('putih',[x,.2,-21],[x,18.6,-20],.45);w.box(wr[0],4,9.2,-27.6,29,4.2,.4,{mark:0,under:true});w.text('tanda',nama,4,10.7,-27.35,Math.min(1.7,27/(nama.length*.74)),.12);w.box('putih',4,9.1,-27.5,29,.16,.5,{mark:0});
+  w.prism('kacaLobi',anjak(rrect(30,28,6,4),4,-42),.2,15,{snap:3,cap:null});w.surf('logamPutih',(u,v)=>[-17+u*46,15.6+4.4*Math.sin(u*Math.PI*.9)+v*1.6,-61+v*43],14,8,{back:'kayu',thick:.5});for(const x of[-8,4,16])w.beam('putih',[x,.2,-21],[x,18.6,-20],.45);w.box(wr[0],4,9.2,-27.6,29,4.2,.4,{mark:0,under:true});teksMuat(w,'tanda',nama,4,10.6,-27.35,1.7,26.4,.12);w.box('putih',4,9.1,-27.5,29,.16,.5,{mark:0});
   // dewan sekolah dan gelanggang berbumbung
   w.at(88,-38,0,()=>{w.prism('kacaLobi',rect(44,34),.2,6.4,{snap:3,cap:null});w.prism('logamKelabu',rect(44.6,34.6),6.4,9.4,{mark:0});w.surf('logamPutih',(u,v)=>[(u-.5)*50,9.4+4.6*Math.sin(v*Math.PI),(v-.5)*42],8,12,{back:'kayu',thick:.4});for(let i=0;i<9;i++)w.box(wr[i%wr.length],-20+i*5,6.5,17.5,1.4,2.8,.2,{mark:0})});
   w.at(88,18,0,()=>{w.flat('gelanggangHijau',rect(34,20),.3);for(const s of[-1,1]){w.box('putih',s*13.6,3,0,.12,1.1,1.8,{mark:0});w.beam('keluli',[s*15,.2,0],[s*13.8,3.6,0],.14)}for(const x of[-17,0,17])for(const z of[-11,11])w.cyl('putih',x,.2,z,.2,.2,6.4,8);w.surf('logamPutih',(u,v)=>[(u-.5)*40,6.4+3*Math.sin(v*Math.PI),(v-.5)*26],8,10,{back:'putih',thick:.25})});
@@ -40,7 +41,7 @@ export function sekolah(w,nama,o={}){const wr=o.w||['teal','kuning','oren'],r=rn
   const g=smooth(ell(47,19,28).map(p=>[p[0],p[1]+34]),6,true);w.ribbon('turapGelap',g,11.5,.21,{closed:1,mu:1,mark:1});w.ribbon('lokal',g,7,.31,{closed:1,mark:2});w.ribbon('lokal',[[0,D/2+4],[0,64],[0,53]],10,.315,{mark:2});w.at(0,34,0,()=>{w.flat('rumput',ell(41,13,36),.3);B.tiangBendera(w,0,0,12,.8);B.tiangBendera(w,-6,0,10,.6);B.tiangBendera(w,6,0,10,.6);for(let i=0;i<26;i++){const a=i/26*TAU;w.put(i%2?'bunga':'renek',Math.cos(a)*38,Math.sin(a)*10.4,i,.9,null,.3)}for(const s of[-1,1])w.tree(s*22,0,'payungan',.9)});
   w.box('putih',4,3.6,11,46,.35,5,{under:'kayu',mark:0});for(let i=0;i<6;i++)w.cyl('keluli',-16+i*8,.2,12.4,.12,.12,3.4,6);
   w.at(-84,58,0,()=>B.parkir(w,64,18,{seed:97,pokok:0}));w.ribbon('lokal',[[-47,46],[-58,50],[-66,52]],6,.312,{mark:2});for(let i=0;i<3;i++)w.put('basSekolah',66+i*13,52,0,1,null,.32);w.flat('tar',anjak(rect(50,11),78,52),.28,2);w.ribbon('lokal',[[44,44],[52,49],[58,52]],6,.312,{mark:2});
-  w.at(0,D/2+1,0,()=>B.pondok(w,o.pendek||nama,{w:16}));for(let i=0;i<22;i++){const s=i%2?1:-1;w.tree(-116+i*11,s*68+(s>0?2:-2),i%5?'pokok':'palma',.85)}w.put('tamanMain2',-72,20,0,.9,null,.26);B.orang(w,30,90,14,98,.35);w.at(-36,-14,0,()=>B.orang(w,16,40,18,99,.35))}
+  w.at(0,D/2+1,0,()=>pintuPagar(w,o.pendek||nama,{w:16,dalam:12.4}));for(let i=0;i<22;i++){const s=i%2?1:-1;w.tree(-116+i*11,s*68+(s>0?2:-2),i%5?'pokok':'palma',.85)}w.put('tamanMain2',-72,20,0,.9,null,.26);B.orang(w,30,90,14,98,.35);w.at(-36,-14,0,()=>B.orang(w,16,40,18,99,.35))}
 // padang sekolah: trek, padang berbelang, tiang gol berjaring, tempat duduk berbumbung dan pagar
 export function padangSekolah(w){B.padang(w,0,0);w.at(-60,0,-Math.PI/2,()=>{for(let i=0;i<5;i++)w.box(i%2?'navy':'konkrit',0,.2,-i*1.1,54,.5+i*.45,1.1,{mark:2});for(let i=0;i<7;i++)w.beam('putih',[-27+i*9,.2,-5.4],[-27+i*9,6.6,-5.4],.22);w.surf('logamPutih',(u,v)=>[(u-.5)*60,6.4+v*1.4,-6.6+v*9],10,4,{back:'putih',thick:.25})});for(const x of[-1,1])for(const z of[-62,62])B.tiangLimpah(w,x*55,z,17)}
 // ---------- menara tambahan
@@ -54,10 +55,10 @@ export function atc(w){const H=76;w.prism('kacaLobi',rrect(66,36,12,6),.2,9.2,{s
   w.at(0,34,0,()=>B.parkir(w,64,18,{seed:172,pokok:0}));w.flat('turap',rect(84,56),.2,1)}
 // ---------- landasan 2460 x 60 m dengan tanda, lampu dan papan mengikut susunan sebenar
 // huruf dan nombor blok seperti cat landasan sebenar: [x0,x1,y0,y1] dalam unit tinggi
-const BLOK={1:[[.2,.35,0,1],[.06,.2,.78,.9]],3:[[0,.55,.87,1],[.12,.41,.435,.565],[0,.55,0,.13],[.41,.55,.13,.87]],5:[[0,.55,.87,1],[0,.14,.565,.87],[0,.55,.435,.565],[.41,.55,.13,.435],[0,.55,0,.13]],L:[[0,.14,0,1],[.14,.55,0,.13]],R:[[0,.14,0,1],[.14,.55,.87,1],[.14,.55,.435,.565],[.41,.55,.565,.87]]};
+const BLOK={1:[[.2,.35,0,1],[.06,.2,.78,.9]],2:[[0,.55,.87,1],[.41,.55,.565,.87],[0,.55,.435,.565],[0,.14,.13,.435],[0,.55,0,.13]],4:[[0,.14,.36,1],[.14,.55,.36,.49],[.41,.55,0,1]],3:[[0,.55,.87,1],[.12,.41,.435,.565],[0,.55,0,.13],[.41,.55,.13,.87]],5:[[0,.55,.87,1],[0,.14,.565,.87],[0,.55,.435,.565],[.41,.55,.13,.435],[0,.55,0,.13]],L:[[0,.14,0,1],[.14,.55,0,.13]],R:[[0,.14,0,1],[.14,.55,.87,1],[.14,.55,.435,.565],[.41,.55,.565,.87]]};
 function tulisLandasan(G,str,z,H){const W=.55,jr=.2;let x=-(str.length*W+(str.length-1)*jr)/2;for(const c of str){for(const[a,b,d,e]of BLOK[c])G([[(x+a)*H,z-d*H],[(x+b)*H,z-d*H],[(x+b)*H,z-e*H],[(x+a)*H,z-e*H]]);if(c==='R')G([[(x+.4)*H,z],[(x+.55)*H,z],[(x+.36)*H,z-.435*H],[(x+.21)*H,z-.435*H]]);x+=W+jr}}
-export function landasan(w,z,no){// no: [nombor untuk pesawat yang bergerak ke +x, huruf, nombor bertentangan, huruf]
-  const L=1230;w.ribbon('tar',[[-L-62,z],[-600,z],[0,z],[600,z],[L+62,z]],76,.185,{mu:1,mark:2});w.ribbon('runway',[[-L,z],[-600,z],[0,z],[600,z],[L,z]],60,.2);const G=(p)=>w.flat('garis',p,.235);
+export function landasan(w,z,no,L=1230){// no: [nombor untuk pesawat yang bergerak ke +x, huruf, nombor bertentangan, huruf]
+  w.ribbon('tar',[[-L-62,z],[-600,z],[0,z],[600,z],[L+62,z]],76,.185,{mu:1,mark:2});w.ribbon('runway',[[-L,z],[-600,z],[0,z],[600,z],[L,z]],60,.2);const G=(p)=>w.flat('garis',p,.235);
   for(const e of[-1,1])w.at(e*L,z,e<0?-Math.PI/2:Math.PI/2,()=>{const r=rng(31+e+z);const kot=(x,a,W,Ln)=>G([[x-W/2,-a],[x+W/2,-a],[x+W/2,-a-Ln],[x-W/2,-a-Ln]]);G(rect(60,1.2));for(let k=0;k<8;k++)for(const s of[-1,1])kot(s*(2.7+k*3.5),6,1.8,45);const[nm,hf]=e<0?[no[0],no[1]]:[no[2],no[3]];tulisLandasan(G,hf,-62,16);tulisLandasan(G,nm,-86,18);
     for(let k=0;k*50+120<L-20;k++)kot(0,120+k*50,.9,30);for(const s of[-1,1]){kot(s*15.5,400,9,56);for(const[a,n]of[[150,3],[300,3],[600,2],[750,2],[900,1]])for(let k=0;k<n;k++)kot(s*(11.5+k*4.4),a,3,22.5)}
     for(let i=0;i<150;i++){const s=r()<.5?-1:1,a=190+r()*r()*620,x=s*(3+r()*5.2);w.flat('bekasTayar',[[x-.16-r()*.2,-a],[x+.16,-a],[x+.16+r()*.3,-a-24-r()*70],[x,-a-24-r()*60]],.236+i*.00002)}

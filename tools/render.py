@@ -46,7 +46,7 @@ class N:
     def noise(s, v, sc, det=3., r=.55, dist=0.): return s('ShaderNodeTexNoise', {'Vector': v, 'Scale': sc, 'Detail': det, 'Roughness': r, 'Distortion': dist}).outputs[0]
 rgb1 = lambda c: (*c[:3], 1.)
 RUMPUT = {'rumput', 'semak', 'padang', 'hutan'}; TURAP = {'turap', 'turapGelap', 'konkrit', 'apron', 'trek', 'pasir'}; JALAN = {'blv', 'd4', 'd2', 'hw', 'lokal', 'tar', 'taxi', 'runway'}
-PO = dict(garis=-5, garisKuning=-5, bekasTayar=-4, hutan=12, semak=11, rumput=10, air=9, pasir=8, padang=7, trek=6, turap=5, turapGelap=4, apron=4, tar=2, blv=1, d4=1, d2=1, lokal=1, taxi=2, runway=1)
+PO = dict(garis=-5, garisKuning=-5, garisTaxi=-6, bekasTayar=-4, hutan=12, semak=11, rumput=10, air=9, pasir=8, padang=6, trek=7, turap=5, turapGelap=4, apron=4, tar=2, blv=1, d4=1, d2=1, lokal=1, taxi=2, runway=1)
 TINT = {'kereta', 'baju', 'dinding'}; EMI = []  # (nod, siang, malam)
 imgs = {}
 def img(f, data=False):
@@ -105,6 +105,9 @@ def mat(k):
     if b.get('emi'): t.links.new(tx('emi').outputs[0], I['Emission Color']); EMI.append((P, b.get('siang') or 0., 1.35))
     elif b.get('e'): I['Emission Color'].default_value = rgb1(lin(b['e'])); EMI.append((P, .12 * b['ei'], {'lampuLitar': 60., 'led': 14., 'lampuDepan': 16., 'lampuBelakang': 5.}.get(k, 1.6 * b['ei'])))
     sh = P.outputs[0]
+    if k == 'kacaJernih':
+        lw = n('ShaderNodeLayerWeight', {'Blend': .28}).outputs['Fresnel']; gl = n('ShaderNodeBsdfGlossy', {'Color': rgb1([1, 1, 1]), 'Roughness': .015}).outputs[0]; tr = n('ShaderNodeBsdfTransparent', {'Color': rgb1([.86, .93, .92])}).outputs[0]
+        sh = n('ShaderNodeMixShader', {0: n.m('ADD', n.m('MULTIPLY', lw, .8), .05, clamp=True), 1: tr, 2: gl}).outputs[0]
     if k == 'buih': sh = n('ShaderNodeMixShader', {0: .42, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
     if b.get('alfa'):
         al = n.m('GREATER_THAN', mp.outputs[1], .4); sh = n('ShaderNodeMixShader', {0: al, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
@@ -268,14 +271,14 @@ for P in M['jalan']:
     if l < 50: continue
     n = int(1.5 * (P['n'] or l / dict(hw=46, blv=48, d4=42).get(P['t'], 95))); sh = P['sehala']; guna = {}
     for i in range(n):
-        bs = random.random() < .05 and P['t'] != 'lokal'; o = -6.7 if bs and P['t'] == 'blv' else random.choice([-6.6, -2.4, 2.4, 6.4] if sh and P['t'] == 'd4' else LR.get(P['t'], [1.8])); b = -1 if not sh and random.random() < .5 else 1; d = random.random() * l
+        bs = random.random() < .05 and P['t'] != 'lokal'; o = -6.7 if bs and P['t'] == 'blv' else random.choice(P['lorong'] if P.get('lorong') else [-6.6, -2.4, 2.4, 6.4] if sh and P['t'] == 'd4' else LR.get(P['t'], [1.8])); b = -1 if not sh and random.random() < .5 else 1; d = random.random() * l
         if any(abs(d - q) < 9 for q in guna.setdefault((o, b), [])): continue
         guna[(o, b)].append(d); x, z, y, r = titik(L, d if sh or b > 0 else l - d, o if sh else -b * o)
         if b < 0 and not sh: r += math.pi
         k = 'bas' if bs else random.choice(['sedan', 'suv']); letak(k, x, y + .33, z, r, random.choice(CW)); nk += 1
 R_ = laluan(M['rel']['p'])
 for i in range(6):
-    for k in range(4): b = 1 if i % 2 else -1; x, z, y, r = titik(R_, (R_[1][-1] * i / 6 + 90 + k * 20) % R_[1][-1], b * 2.2); letak('tren', x, M['rel']['y'] + .02, z, r)
+    for k in range(4): b = 1 if i % 2 else -1; x, z, y, r = titik(R_, (R_[1][-1] * i / 6 + 90 + k * 20) % R_[1][-1], b * 2.2); letak('tren', x, y - M['rel'].get('turun', 1.1) + .02, z, r)
 ra = -.976; lap = lambda a, b: (3100 + a * math.cos(ra) + b * math.sin(ra), 150 - a * math.sin(ra) + b * math.cos(ra))
 def kapal(n, a, h, rr, pitch=0.): x, z = lap(a, rr); o = obj(n, tpl(n)[0], Matrix.Translation((x, -z, h)) @ Matrix.Rotation(ra + math.pi, 4, 'Z') @ Matrix.Rotation(-pitch, 4, 'Y')); return o
 log('trafik', nk)
