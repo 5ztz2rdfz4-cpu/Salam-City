@@ -6,7 +6,7 @@ import {isi} from './kit.js';
 let had=4096;export const hadTekstur=n=>{had=n};
 const kecil=c=>{const k=Math.max(c.width,c.height)/had;if(k<=1)return c;const o=document.createElement('canvas');o.width=Math.max(1,c.width/k|0);o.height=Math.max(1,c.height/k|0);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);c.width=c.height=0;return o};
 let memo={};const lukis=k=>{if(memo[k])return memo[k];const o={...lukis0(k)};for(const q of['map','orm','emi','nor'])if(o[q])o[q]=kecil(o[q]);return memo[k]=o};export const lupa=()=>{memo={}};
-export const U={malam:{value:0},masa:{value:0}};
+export const U={malam:{value:0},masa:{value:0},basah:{value:0}};
 const lin=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17;}`;
 let aniso=8;const cache={};
@@ -17,8 +17,13 @@ let PROP;export function prop(){if(PROP)return PROP;PROP=new THREE.MeshStandardM
 #ifdef USE_INSTANCING_COLOR
 vColor*=mix(vec3(1.),instanceColor,aP.w);
 #endif`);s.fragmentShader='varying vec4 vP;uniform float uM;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vP.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vP.y;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vP.z*8.*mix(.16,1.,uM);')};return PROP}
+// permukaan yang memantul ditanda pada saluran alfa (lebih 1) untuk laluan pantulan: air 1, jalan .55, batu licin .3
+const KILAT={blv:.55,d4:.55,d2:.55,lokal:.55,hw:.55,tar:.55,runway:.55,taxi:.55,apron:.5,turapGelap:.5,granit:.3,turap:.3};
+const kilat=(m,k,b)=>{const n=b.water?1:KILAT[k],asal=m.onBeforeCompile,hijau=/^(rumput|semak|hutan|padang)$/.test(k);m.customProgramCacheKey=()=>`${b.water?(k==='air'?'air':'kolam'):b.alfa?'daun':hijau?'hijau':/^(apron|tar|turap)$/.test(k)?'tar':''}|${n||0}`;if(!n)return;m.onBeforeCompile=(s,r)=>{asal(s,r);s.uniforms.uB=U.basah;s.fragmentShader='uniform float uB;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+gl_FragColor.a=${(1+n).toFixed(2)};`);if(!b.water)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34),uB*.8);diffuseColor.rgb*=1.-.28*uB;`)}};
 const lapis=(m,po)=>{m.polygonOffset=true;m.polygonOffsetFactor=po*.35;m.polygonOffsetUnits=po*6};
-export function bahan(k){if(cache[k])return cache[k];const b=BAHAN[k];if(b.sama){const a=bahan(b.sama),m=a.clone();m.onBeforeCompile=a.onBeforeCompile;lapis(m,{laman:2,laluan:1,granitLantai:5}[k]);return cache[k]=m}const o=lukis(k);const m=new THREE.MeshStandardMaterial({roughness:b.r??1,metalness:b.m??0,vertexColors:!b.water});
+export function bahan(k){if(cache[k])return cache[k];const b=BAHAN[k];if(b.sama){const a=bahan(b.sama),m=a.clone();m.onBeforeCompile=a.onBeforeCompile;m.customProgramCacheKey=a.customProgramCacheKey;lapis(m,{laman:2,laluan:1,granitLantai:5}[k]);return cache[k]=m}const o=lukis(k);const m=new THREE.MeshStandardMaterial({roughness:b.r??1,metalness:b.m??0,vertexColors:!b.water});
   if(b.c)m.color.setRGB(...lin(b.c));if(o.map)m.map=tex(o.map,1,(b.clamp||b.alfa)&&!b.ulang);if(o.orm){m.roughness=1;m.metalness=1;m.roughnessMap=m.metalnessMap=tex(o.orm,0)}if(o.nor){m.normalMap=tex(o.nor,0);m.normalScale.set(.7,.7)}if(o.emi){m.emissiveMap=tex(o.emi,1);m.emissive.set(0xffffff);m.emissiveIntensity=0;m.userData.malam=1.15;m.userData.siang=b.siang||0;m.emissiveIntensity=b.siang||0}
   if(b.ds)m.side=THREE.DoubleSide;if(b.jernih){m.transparent=true;m.opacity=b.jernih;m.depthWrite=false;m.envMapIntensity=2.2}if(b.alfa){m.alphaTest=.4;m.alphaToCoverage=true;m.shadowSide=THREE.DoubleSide}if(k==='cermin'){m.envMapIntensity=1.2}
   if(b.water){const besar=k==='air';if(besar)m.roughness=Math.max(.2,m.roughness);m.onBeforeCompile=s=>{s.uniforms.uT=U.masa;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='varying vec3 vW;uniform float uT;'+NOISE+'\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`{vec2 p=vW.xz*${besar?'.16':'.9'};float d=length(vViewPosition);float a=${besar?'.042':'.03'}*(1./(1.+d*.0016));vec2 e=vec2(.07,0.);float t=uT*.35;
@@ -28,7 +33,7 @@ float h0=HW(p);vec3 wn=normalize(vec3(-(HW(p+e)-h0)/e.x*a,1.,-(HW(p+e.yx)-h0)/e.
 float nn=fb(vW.xz*.011),n2=fb(vW.xz*.0031+9.);`+(g?`diffuseColor.rgb*=mix(.74,1.2,nn);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.05,.72),smoothstep(.45,.75,n2)*.5);`:`diffuseColor.rgb*=mix(.88,1.1,nn);`))}}
   if(b.alfa)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.1,.5)*.10*directionalLights[0].color*RECIPROCAL_PI;`)};
-  if(k==='hutan')m.normalScale.set(1.1,1.1);const po={hutan:12,semak:11,rumput:10,air:9,pasir:8,padang:6,trek:7,turap:5,turapGelap:4,apron:4,tar:2,blv:1,d4:1,d2:1,lokal:1,taxi:2,runway:1}[k];if(po)lapis(m,po);return cache[k]=m}
+  if(k==='hutan')m.normalScale.set(1.1,1.1);const po={hutan:12,semak:11,rumput:10,air:9,pasir:8,padang:6,trek:7,turap:5,turapGelap:4,apron:4,tar:2,blv:1,d4:1,d2:1,lokal:1,taxi:2,runway:1}[k];if(po)lapis(m,po);kilat(m,k,b);return cache[k]=m}
 export function malam(v){U.malam.value=v;for(const k in cache){const m=cache[k];if(m.userData.malam)m.emissiveIntensity=v*m.userData.malam+(1-Math.min(1,v))*m.userData.siang}}
 // geometri daripada senarai bahan
 const u8=a=>{const o=new Uint8Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(0,Math.min(255,Math.round(a[i]*255)));return o};

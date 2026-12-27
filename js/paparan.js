@@ -5,14 +5,15 @@ import {FontLoader} from '../vendor/FontLoader.js';
 import {bina,TEMPAT} from './pelan.js';
 import {pasang,jasad,hadTekstur,malam,U,lupa} from './dunia.js';
 import {langit,MASA} from './langit.js';
+import {sinema} from './sinema.js';
 const $=s=>document.querySelector(s),V=(a)=>new THREE.Vector3(...a);
 const fon=matchMedia('(pointer:coarse)').matches,tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q=new URLSearchParams(location.search),uji=q.has('uji');
 const Q={jarak:fon?.75:1.35,bayang:fon?2048:4096,pr:Math.min(devicePixelRatio,fon?1.75:2),aniso:fon?4:12,tek:fon?1024:4096};
 const rehat=()=>new Promise(r=>uji?r():requestAnimationFrame(()=>setTimeout(r,0)));
 export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bayang:1024,pr:Math.min(devicePixelRatio,1.15),aniso:2,tek:512});hadTekstur(Q.tek);
-  const kanvas=$('#kanvas');const R=new THREE.WebGLRenderer({canvas:kanvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:uji});
-  R.setPixelRatio(uji?1:Q.pr);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+  const kanvas=$('#kanvas');const R=new THREE.WebGLRenderer({canvas:kanvas,antialias:!!o.ringan,powerPreference:'high-performance',preserveDrawingBuffer:uji});
+  R.setPixelRatio(uji?1:Q.pr);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.info.autoReset=!!o.ringan;
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,2,26000);S.fog=new THREE.FogExp2(0xffffff,.0001);
   kemas(.04,'Memuat fail');
   const font=new FontLoader().parse(await fetch('vendor/montserrat_bold.typeface.json').then(r=>r.json()));const g=bina(font,{siap:jasad(S,Q)});let r,i=0;while(!(r=g.next()).done){kemas(.08+.05*i++,r.value);await rehat()}const w=r.value;
@@ -20,9 +21,10 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   // langit, matahari
   const L=langit();S.add(L);const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(Q.bayang,Q.bayang);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;S.add(sun,sun.target);
   const pm=new THREE.PMREMGenerator(R);let envRT=null,T=MASA.siang,nama='';
+  const F=o.ringan?null:sinema(R,S,C,sun,L,U,fon?{sampel:2,ao:7,kabus:8,pantul:16}:{sampel:4,ao:12,kabus:18,pantul:34,kabur:1});
   // cahaya jalan waktu malam
-  const lg=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),a=x.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'rgba(255,255,255,.95)');a.addColorStop(.35,'rgba(255,255,255,.42)');a.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=a;x.fillRect(0,0,64,64);return c})());
-  const kol=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:lg,color:0xffb870,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5,polygonOffset:true,polygonOffsetFactor:-4}),w.lamps.length);{const m=new THREE.Matrix4();let n=0;for(const[x,z,a,k]of w.lamps){const t=k==='lampu',s=t?25:11;m.makeScale(s,1,s).setPosition(x+(t?Math.cos(a)*2.5:0),.62,z-(t?Math.sin(a)*2.5:0));kol.setMatrixAt(n++,m)}kol.frustumCulled=false;kol.renderOrder=3;S.add(kol)}
+  const lg=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),a=x.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=12;i++){const r=i/12;a.addColorStop(r,`rgba(255,255,255,${(.9*Math.pow(1-r*r,2.6)/(1+5*r*r)).toFixed(4)})`)}x.fillStyle=a;x.fillRect(0,0,64,64);return c})());
+  const kol=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:lg,color:0xffb870,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,depthWrite:false,opacity:.5,polygonOffset:true,polygonOffsetFactor:-4}),w.lamps.length);{const m=new THREE.Matrix4();let n=0;for(const[x,z,a,k]of w.lamps){const t=k==='lampu',s=t?(F?36:25):F?14:11;m.makeScale(s,1,s).setPosition(x+(t?Math.cos(a)*2.5:0),.62,z-(t?Math.sin(a)*2.5:0));kol.setMatrixAt(n++,m)}kol.frustumCulled=false;kol.renderOrder=3;S.add(kol)}
   // lampu limpah waktu malam: masjid, gerbang dan HQ
   const limpah=[[-60,14,150,5.2e4,320],[150,14,110,4.2e4,320],[20,40,30,9e3,140],[-2350,24,0,4.2e4,260],[-2228,24,0,3.4e4,260],[-430,12,60,3.4e4,320]].map(([x,y,z,i,d])=>{const o=new THREE.PointLight(0xffd9a4,0,d,2);o.position.set(x,y,z);o.userData.i=i;S.add(o);return o});
   // trafik
@@ -45,7 +47,7 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   const pergi=(t,cepat)=>{const p=V(t.p),g=V(t.t);if(innerWidth<760){const d=p.clone().sub(g);p.copy(g).addScaledVector(d,1.32)}if(cepat){C.position.copy(p);K.target.copy(g);K.update();return}const a=C.position.clone(),b=K.target.clone(),L=a.distanceTo(p);terbang={a,b,p,g,t:0,T:tenang?.01:Math.min(4.2,1.5+L/1400),h:Math.min(620,L*.16)}};
   K.addEventListener('start',()=>{terbang=null;auto=0;document.body.classList.remove('lawat')});
   // masa
-  const set=n=>{if(n===nama)return;nama=n;T=MASA[n];L.set(T);malam(T.m);const s=L.u.sun.value;sun.color.setRGB(...T.sc);sun.intensity=T.si;S.fog.color.setRGB(...T.fog);S.fog.density=T.fd;R.toneMappingExposure=T.ex;for(const o of limpah)o.intensity=o.userData.i*T.m;kol.visible=T.m>.5;kol.material.opacity=T.m>1?.5:.2;L.u.disk.value=0;
+  const set=n=>{if(n===nama)return;nama=n;T=MASA[n];L.set(T);F?.gaya(n);malam(T.m);const s=L.u.sun.value;sun.color.setRGB(...T.sc);sun.intensity=T.si;S.fog.color.setRGB(...T.fog);S.fog.density=T.fd;R.toneMappingExposure=T.ex;for(const o of limpah)o.intensity=o.userData.i*T.m*(F?.2:1);kol.visible=T.m>.5;kol.material.opacity=T.m>1?.5:.2;L.u.disk.value=0;
     // persekitaran diambil dari tengah tasik supaya kaca memantulkan bandar sebenar
     const f=S.fog.density;S.environment=null;const hs=[];for(const c of D.sel){for(const o of c.b){o.visible=!!(c.J[1]>1e8);}for(const o of c.a)o.visible=false;c.s=-1}const s1=new THREE.Scene();s1.add(L);if(envRT)envRT.dispose();const e0=pm.fromScene(s1,0,.1,200);S.add(L);S.environment=e0.texture;S.environmentIntensity=T.env;R.shadowMap.needsUpdate=true;bay(true);const e1=pm.fromScene(S,0,1,20000,{size:256,position:new THREE.Vector3(-120,95,-120)});envRT=e1;S.environment=e1.texture;e0.dispose();L.u.disk.value=1;by.r=0;S.environmentIntensity=T.env};
   // bayang ikut pandangan
@@ -64,7 +66,7 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   const res=n=>{tetap=n;if(n)kira();else{pr=Q.pr;ms=20;bil=0;R.setPixelRatio(pr);saiz()}return[kanvas.width,kanvas.height]};addEventListener('resize',kira);
   const lukis=(now)=>{const dt=Math.min(.1,(now-tl)/1000);tl=now;jam+=dt;if(terbang){const f=terbang;f.t+=dt/f.T;const u=Math.min(1,f.t),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;C.position.lerpVectors(f.a,f.p,e);C.position.y+=Math.sin(e*Math.PI)*f.h;K.target.lerpVectors(f.b,f.g,e);if(u>=1){terbang=null}}else if(auto){auto+=dt;C.position.sub(K.target).applyAxisAngle(up,dt*.035).add(K.target);if(auto>9){auto=.001;const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)}}
     K.update();if(C.position.y<2.4)C.position.y=2.4;const d=C.position.distanceTo(K.target);const n=Math.max(.8,Math.min(30,Math.min(d,C.position.y*2+20)*.03));if(Math.abs(n-C.near)>n*.15){C.near=n;C.updateProjectionMatrix()}
-    L.position.copy(C.position);L.u.uT.value=U.masa.value=jam;if(!tenang)gerak(jam);D.upd(C.position);if(!(bq++%3))bay();R.render(S,C);label();
+    L.position.copy(C.position);L.u.uT.value=U.masa.value=jam;if(!tenang)gerak(jam);D.upd(C.position);if(!(bq++%3))bay();F?F.lukis(0,T.ex):R.render(S,C);label();
     ms+=(dt*1000-ms)*.05;if(!uji&&!tetap&&++bil>70){bil=0;if(ms>34&&pr>.9){pr=Math.max(.9,pr*.85);R.setPixelRatio(pr);saiz()}else if(ms<18&&pr<Q.pr){pr=Math.min(Q.pr,pr*1.1);R.setPixelRatio(pr);saiz()}}};
-  const A={R,S,C,K,D,w,set,res,pilih,lukis,TEMPAT,ambil(p,t,f){terbang=null;if(f){C.fov=f;C.updateProjectionMatrix()}C.position.set(...p);K.target.set(...t);K.update();by.r=0;bq=0;lukis(performance.now());return R.info.render},lawat(){auto=.001;document.body.classList.add('lawat');const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)},henti(){auto=0;document.body.classList.remove('lawat')}};
+  const A={R,S,C,F,K,D,w,set,res,pilih,lukis,TEMPAT,ambil(p,t,f){terbang=null;if(f){C.fov=f;C.updateProjectionMatrix()}C.position.set(...p);K.target.set(...t);K.update();by.r=0;bq=0;lukis(performance.now());return R.info.render},lawat(){auto=.001;document.body.classList.add('lawat');const n=(TEMPAT.findIndex(t=>t.id===kini)+1)%TEMPAT.length;pilih(TEMPAT[n].id)},henti(){auto=0;document.body.classList.remove('lawat')}};
   if(!uji)R.setAnimationLoop(lukis);else lukis(performance.now());return A}
