@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {FontLoader} from '../vendor/FontLoader.js';
 import {bina,TEMPAT} from './pelan.js';
-import {pasang,jasad,hadTekstur,malam,U,lupa} from './dunia.js';
+import {pasang,jasad,hadTekstur,malam,U,lupa,guna} from './dunia.js';
 import {langit,MASA} from './langit.js';
 import {dekat} from './dekat.js';
 import {petaCahaya} from './cahaya.js';
@@ -15,7 +15,7 @@ const Q={jarak:fon?.75:1.35,bayang:fon?2048:4096,pr:Math.min(devicePixelRatio,fo
 const rehat=()=>new Promise(r=>uji?r():requestAnimationFrame(()=>setTimeout(r,0)));
 export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bayang:1024,pr:Math.min(devicePixelRatio,1.15),aniso:2,tek:512});hadTekstur(Q.tek);
   const kanvas=$('#kanvas');const R=new THREE.WebGLRenderer({canvas:kanvas,antialias:!!o.ringan,powerPreference:'high-performance',preserveDrawingBuffer:uji});
-  R.setPixelRatio(uji?1:Q.pr);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.info.autoReset=!!o.ringan;
+  R.setPixelRatio(uji?1:Q.pr);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.info.autoReset=!!o.ringan;guna(R);
   const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,2,26000);S.fog=new THREE.FogExp2(0xffffff,.0001);
   kemas(.04,'Memuat fail');
   const font=new FontLoader().parse(await fetch('vendor/montserrat_bold.typeface.json').then(r=>r.json()));const g=bina(font,{siap:jasad(S,Q),dekat:!o.ringan});let r,i=0;while(!(r=g.next()).done){kemas(.08+.05*i++,r.value);await rehat()}const w=r.value;
@@ -26,7 +26,7 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   const pm=new THREE.PMREMGenerator(R);let envRT=null,T=MASA.siang,nama='';
   const F=o.ringan?null:sinema(R,S,C,sun,L,U,fon?{sampel:2,ao:7,kabus:8,pantul:16}:{sampel:4,ao:12,kabus:18,pantul:34,kabur:1});
   // cahaya malam pada jalan, tanah dan bangunan dibakar ke satu peta; kepala lampu kekal kelihatan dari jauh
-  petaCahaya(w,o.ringan?1536:fon?2048:3072);
+  petaCahaya(w,o.ringan||fon?1536:3072);
   const kol=(()=>{const n=w.lamps.length,p=new Float32Array(n*3),c=new Float32Array(n*3);w.lamps.forEach(([x,z,a,k],i)=>{const t=k==='lampu';p.set(t?[x+Math.cos(a)*2.5,9.4,z-Math.sin(a)*2.5]:[x,3.95,z],i*3);c.set(t?[1,.78,.50]:[1,.70,.40],i*3)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
     const m=new THREE.ShaderMaterial({uniforms:{uH:{value:900},uK:{value:1}},vertexColors:true,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,vertexShader:'uniform float uH;varying vec4 vC;void main(){vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_Position.z-=.0004*gl_Position.w;float s=1.5*uH/max(-q.z,1.);gl_PointSize=clamp(s,3.,30.);vC=vec4(color,clamp(s/2.,.75,1.)*smoothstep(12.,60.,-q.z));}',fragmentShader:'uniform float uK;varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC.rgb*vC.a*uK*(smoothstep(1.,0.,r)*.35+smoothstep(.45,.1,r)*2.2),0.);}'});const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=4;S.add(o);return o})();
   // lampu limpah waktu malam: masjid, gerbang dan HQ
