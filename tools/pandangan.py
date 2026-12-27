@@ -69,7 +69,7 @@ PANDANGAN = [
  dict(id='surau1', p=[-921,15,1348], t=[-962,4.5,1300], lens=30, mat=(38,215), rumput=40),
  dict(id='surau2', p=[-268,14,1205], t=[-310,5.5,1156], lens=30, mat=(38,215), rumput=40),
  dict(id='surau3', p=[1149,14,1207], t=[1107,6,1160], lens=30, mat=(38,215), rumput=40),
- dict(id='banglo', mat=(34,220)),
+ dict(id='banglo', p=[-404,16.5,1130], t=[-452,0.5,1103], lens=25, mat=(38,215), rumput=40),
  dict(id='kondo', p=[-1352,24,272], t=[-1520,44,200], lens=22, mat=(36,120), tegak=1),
  dict(id='apartment', lens=28, mat=(38,250)),
  dict(id='timur', lens=30, mat=(36,215)),
