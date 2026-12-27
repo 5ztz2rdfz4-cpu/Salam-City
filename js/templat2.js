@@ -46,6 +46,8 @@ export function templatBaru(w){const T=(n,f)=>w.template(n,f),b=(m,x,y,z,W,H,D,o
   for(let k=0;k<3;k++)T('kdblk'+k,()=>{const z=k===2?-10.42:-10.02;w.box('kelabu',-1.7,.1,z,1.05,2.2,.08);w.box('keluli',1.2,.1,z,2.6,2.7,.08);for(let i=0;i<5;i++)w.box('kelabu',1.2,.5+i*.48,z-.05,2.6,.06,.04);w.box('putih',0,3.1,z-.45,6.4,.12,1,{under:'putih'});w.box('logamKelabu',-2.9,.1,z-.12,.13,k===1?7:10.6,.13);
     if(k<2)for(let y=0;y<(k?1:2);y++)for(const x of[-1.55,1.5]){w.box('trim',x,4.5+y*3.5,z,1.75,1.45,.1);w.box('kacaGelap',x,4.58+y*3.5,z-.03,1.59,1.29,.1);w.box('trim',x,4.5+y*3.5,z-.06,.06,1.45,.06)}
     for(let y=0;y<(k===1?1:2);y++){w.box('putih',.02+y*.1,4.1+y*3.5,z-.3,.95,.7,.42);w.box('hitam',.02+y*.1,4.18+y*3.5,z-.52,.55,.54,.03)}w.box('hijau',-.6,.1,z-.55,.6,1.05,.7);w.flat('tar',rect(6.6,2.6).map(p=>[p[0],p[1]+z-1.3]),.12)});
+  // penonton duduk di tribun, menghadap +z
+  T('penonton',()=>{b('hitam',0,.0,.36,.32,.4,.14,{cap:null});b('hitam',0,.4,.2,.34,.15,.46);w.loft('baju',t=>rrect(.42-.08*t,.25,.09,1),.42,1.02,1);for(const s of[-1,1])w.beam('baju',[s*.24,.92,0],[s*.17,.6,.3],.09);w.cyl('kulit',0,1.02,0,.06,.06,.1,5);w.dome('kulit',0,1.12,0,.115,.17,6,3);w.dome('hitam',0,1.2,-.02,.125,.12,6,2)});
   // ---- alat senaman luar dan peserta joging
   T('senaman',()=>{w.cyl('hitam',0,0,0,.09,.09,1.5,6);w.beam('oren',[-.6,1.5,0],[.6,1.5,0],.09);b('hitam',0,.35,.5,.45,.06,.9);w.beam('oren',[-.35,.35,.1],[-.35,.9,-.3],.08);w.beam('oren',[.35,.35,.1],[.35,.9,-.3],.08)});
 }
