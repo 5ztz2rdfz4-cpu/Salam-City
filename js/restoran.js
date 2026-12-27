@@ -47,4 +47,4 @@ export function chickenNChicken(w){const r=rng(88);
   w.at(0,33.5,0,()=>B.parkir(w,72,36,{seed:77,y:.26,pokok:0}));for(const x of[-34.5,34.5])for(const z of[21,33,45])w.put('pokok',x+(x<0?-3:3),z,z,.7);
   // tiang tanda tinggi dua muka di laman hadapan
   w.at(0,55.6,0,()=>{w.prism('granit',rrect(9,2.6,1,4),.3,.8,{mark:0});for(const x of[-3.4,3.4])w.box('cncMerah',x,.8,0,.5,8.2,.5,{mark:0});w.box('cncMerah',0,5.9,0,10.6,3.1,.5,{mark:0});w.box('cncJingga',0,4.6,0,7.4,1.05,.44,{mark:0});for(const f of[0,1])w.at(0,0,f*Math.PI,()=>{w.box('tanda',0,6.15,.24,10,2.55,.12,{mark:0});logoMuat(w,'cnc',0,7.42,.31,9.1,2.1,0,LG);teksMuat(w,'tanda','PANDU LALU',0,4.86,.24,.6,6.4,.05)});for(let i=0;i<12;i++)for(const z of[-1.9,1.9])w.put(i%2?'bunga':'renek',-14+i*2.5,z,i,.9,null,.3)});
-  for(let i=0;i<4;i++)w.put('lampuTaman',-18+i*13,12.6,0,1,null,.3);B.orang(w,9,26,3,881,.32)}
+  for(let i=0;i<4;i++)w.put('lampuTaman',-16+i*13,12.2,0,1,null,.4);B.orang(w,9,26,3,881,.32)}
