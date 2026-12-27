@@ -302,7 +302,8 @@ def orang(nama, seed, tudung=False, jalan=0., kawad=None, bahan=None):  # kawad 
         if gy == 'tabik':
             for s in (1, -1): lengan((0, s * .09, .9), (.01, s * .092, .5), (0, s * .09, .09), .088, .066, .052, 0); bola((.05, s * .09, .05), (.13, .05, .05), 3, 8)
             lengan((0, .2, 1.4), (-.01, .25, 1.13), (.03, .235, .88), .054, .045, .036, 0); bola((.03, .235, .82), (.035, .03, .06), 2, 8); lengan((0, -.2, 1.4), (.1, -.54, 1.37), (.12, -.24, 1.6), .054, .046, .036, 0); bola((.115, -.17, 1.655), (.02, .075, .04), 2, 8); 
-            for z0, z1, r0, r1 in ((1.665, 1.80, .104, .098), (1.80, 1.803, .098, .001)): a, k = tiub(P(0, 0, z0), P(0, 0, z1), r0, r1, 16); a[:, 0] = a[:, 0] * 1.12 - .004; a[:, 1] *= .84; L.append((a, k, 3))
+            if tp != 3: bola((0, 0, 1.69), (.135, .118, .105), tp, 10)
+            for z0, z1, r0, r1 in ((1.665, 1.80, .104, .098), (1.80, 1.803, .098, .001)) if tp == 3 else (): a, k = tiub(P(0, 0, z0), P(0, 0, z1), r0, r1, 16); a[:, 0] = a[:, 0] * 1.12 - .004; a[:, 1] *= .84; L.append((a, k, 3))
         else:
             sl = 1 if gy == 'main' else 0; but = gy == 'dada' and tp in (4, 5)
             for h_, k_, f_, d_ in (((0, -.09, .9), (.16, -.092, .54), (.31, -.09, .19), .06), ((0, .09, .9), (-.05, .092, .5), (-.17, .09, .1), .05)):
@@ -338,7 +339,7 @@ def celoreng():  # corak celoreng hutan pada pakaian seragam darat
     for q, k in ((.50, (.125, .145, .062, 1)), (.60, (.085, .058, .032, 1))): e.elements.new(q).color = k
     K(t.outputs[0], r.inputs['Fac']); K(r.outputs['Color'], p.inputs['Base Color']); return m
 CEL = [celoreng(), *OM[1:]]
-for n_, g_, t_ in (('askar', 'dada', 4), ('askarTopi', 'dada', 5), ('askarSeragam', 'dada', 0), ('anggota', 'ayun', 0), ('anggotaBomba', 'ayun', 6), ('anggotaJPAM', 'ayun', 7), ('tabik', 'tabik', 3), ('pembawa', 'ayun', 4), ('pemain', 'main', 3)): G[n_] = [orang(n_, 9, kawad=(g_, t_), bahan=CEL if t_ in (4, 5) and g_ == 'dada' else None)]
+for n_, g_, t_ in (('askar', 'dada', 4), ('askarTopi', 'dada', 5), ('askarSeragam', 'dada', 0), ('anggota', 'ayun', 0), ('anggotaBomba', 'ayun', 6), ('anggotaJPAM', 'ayun', 7), ('tabik', 'tabik', 3), ('tabikBomba', 'tabik', 6), ('pembawa', 'ayun', 4), ('pemain', 'main', 3)): G[n_] = [orang(n_, 9, kawad=(g_, t_), bahan=CEL if t_ in (4, 5) and g_ == 'dada' else None)]
 G['kudaPolis'] = [orang('kuda' + str(i), 9, kawad=('kuda', 0), bahan=[*OM[:4], warna('bulu' + str(i), c, .55), *OM[5:]]) for i, c in enumerate(((.075, .032, .014), (.045, .020, .011), (.10, .045, .018)))]
 G['penunggang'] = [orang('penunggang', 9, kawad=('motor', 0), bahan=OM)]
 G['orang'] = [orang('orang0', 1), orang('orang1', 2, False, 1.), orang('orang2', 3, True), orang('orang3', 4, False, -1.), orang('orang4', 5, True)]
@@ -348,7 +349,7 @@ YZ = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); ZY = 
 def tpl(n):
     if n not in G: G[n] = [jala(n, [(b['m'], *baca(b)) for b in M['templat'][n]])]; n in BULAT and licin(G[n][0], BULAT[n])
     return G[n]
-SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, **{k: 1500 for k in ('askar', 'askarTopi', 'askarSeragam', 'anggota', 'anggotaBomba', 'anggotaJPAM', 'pemain', 'pembawa', 'panjiM', 'panjiN', 'panjiC')}, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'motorPolis': 1300, 'motorKuasa': 1300, 'penunggang': 1300, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
+SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, **{k: 1500 for k in ('askar', 'askarTopi', 'askarSeragam', 'anggota', 'anggotaBomba', 'anggotaJPAM', 'tabikBomba', 'pemain', 'pembawa', 'panjiM', 'panjiN', 'panjiC')}, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'motorPolis': 1300, 'motorKuasa': 1300, 'penunggang': 1300, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py')).read()); ids = opt('--v', '').split(',') if '--v' in A else [v['id'] for v in PANDANGAN]
 KAM = np.array([(v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[::2] for v in PANDANGAN if v['id'] in ids], 'f8')  # benda kecil yang jauh dari semua kamera tidak dimuatkan
 TINGGI = any((v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[1] > 120 for v in PANDANGAN if v['id'] in ids)
