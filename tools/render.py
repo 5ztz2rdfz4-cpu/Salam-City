@@ -102,8 +102,25 @@ def mat(k):
         base = n('ShaderNodeRGB').outputs[0]; base.default_value = rgb1([.010, .034, .036] if big else [.05, .36, .42]); rough = n.rmp(cd, 200., 3500., .03, .16); metal = 0.; I['IOR'].default_value = 1.333; I['Specular IOR Level'].default_value = .5
     elif k == 'kereta':
         I['Coat Weight'].default_value = 1.; I['Coat Roughness'].default_value = .03; rough = .32; metal = .25
-    elif k.startswith('kapal') or k.startswith('lv') or k in ('airNavy', 'cat', 'sayap', 'emasCat', 'autoHitam', 'cityHijau', 'cityHijauCerah'):
+    elif k.startswith('kapal') or k.startswith('lv') or k in ('airNavy', 'sayap', 'emasCat', 'autoHitam', 'cityHijau', 'cityHijauCerah'):
         I['Coat Weight'].default_value = .55; I['Coat Roughness'].default_value = .08; rough = .34; metal = min(metal, .15)
+    elif k == 'hijauTentera':  # cat tentera: tiga warna bertepi lembut, debu di bahagian bawah, bucu sedikit haus
+        ob = n('ShaderNodeTexCoord').outputs['Object']; rd = n('ShaderNodeObjectInfo').outputs['Random']; an = n('ShaderNodeCombineXYZ', {0: n.m('MULTIPLY', rd, 37.), 1: n.m('MULTIPLY', rd, 19.)}).outputs[0]; q = n.vm('ADD', ob, an)
+        g = n('ShaderNodeSeparateXYZ', {0: ob}).outputs[2]; a = n.noise(q, .62, 2.2, .52); c = n.noise(n.vm('ADD', q, n('ShaderNodeRGB').outputs[0]), .55, 2.2, .5); f = n.noise(ob, 5.5, 5., .65); h = n.noise(ob, 34., 3., .6)
+        base = n.mix(n.rmp(a, .525, .54), rgb1([.082, .098, .046]), rgb1([.036, .050, .026])); base = n.mix(n.rmp(c, .575, .59), base, rgb1([.115, .082, .048])); base = n.mix(n.rmp(n.noise(q, .8, 2.), .66, .672), base, rgb1([.016, .018, .015]))
+        base = n.mul(base, n.mix(n.rmp(f, .3, .72), rgb1([.80, .80, .80]), rgb1([1.16, 1.15, 1.12])))
+        db = n.m('MULTIPLY', n.rmp(g, 1.5, .25), n.rmp(f, .30, .66), clamp=True); base = n.mix(n.m('MULTIPLY', db, .62), base, rgb1([.21, .165, .115]))
+        bv = n('ShaderNodeBevel', {'Radius': .035}); bv.samples = 4; gn = n('ShaderNodeNewGeometry').outputs['Normal']; e = n.rmp(n.vm('DOT_PRODUCT', bv.outputs[0], gn), .985, .90); base = n.mix(n.m('MULTIPLY', e, n.rmp(h, .42, .66, 0., .55)), base, rgb1([.23, .24, .17]))
+        rough = n.rmp(f, .3, .7, .62, .86); metal = 0.; bump = n('ShaderNodeBump', {'Height': h, 'Strength': .10, 'Distance': .004}).outputs[0]
+    elif k == 'kanvasTentera':  # kanvas: kedut, jahitan dan pudar
+        ob = n('ShaderNodeTexCoord').outputs['Object']; mpg = n('ShaderNodeMapping', {'Vector': ob, 'Scale': (1.5, 1., .75)}).outputs[0]; a = n.noise(mpg, 1.5, 4., .5, .5); c = n.noise(ob, .9, 4., .6)
+        base = n.mix(n.rmp(c, .32, .7), rgb1([.105, .112, .062]), rgb1([.178, .172, .105])); base = n.mul(base, n.mix(n.rmp(a, .3, .7), rgb1([.74, .74, .74]), rgb1([1.14, 1.13, 1.1]))); rough = .94
+        bump = n('ShaderNodeBump', {'Height': n.m('ADD', a, n.m('MULTIPLY', n.noise(ob, 60., 2.), .06)), 'Strength': .42, 'Distance': .05}).outputs[0]
+    elif k == 'rantai':
+        ob = n('ShaderNodeTexCoord').outputs['Object']; f = n.noise(ob, 7., 4., .6); base = n.mix(n.rmp(f, .38, .68), rgb1([.028, .026, .024]), rgb1([.125, .100, .074])); rough = n.rmp(f, .3, .7, .45, .85); metal = .35
+    elif k in ('cat', 'keluliBakar', 'kelabuLaut', 'krim', 'biruPDRM', 'biruAPM', 'orenAPM'):
+        ob = n('ShaderNodeTexCoord').outputs['Object']; f = n.noise(ob, 1.6, 4., .6); base = n.mul(base if isinstance(base, bpy.types.NodeSocket) else tuple(base), n.mix(n.rmp(f, .3, .7), rgb1([.93, .93, .925]), rgb1([1., 1., 1.]))); rough = n.rmp(f, .3, .7, .22, .36) if k != 'keluliBakar' else .38; metal = 0. if k != 'keluliBakar' else .9
+        if k != 'keluliBakar': I['Coat Weight'].default_value = .55; I['Coat Roughness'].default_value = .06
     elif k == 'cermin': base = n('ShaderNodeRGB').outputs[0]; base.default_value = rgb1([.012, .015, .018]); rough = .03; metal = 0.; I['Specular IOR Level'].default_value = 1.
     elif k in ('putih', 'dinding', 'kelabu', 'logamPutih', 'logamKelabu', 'trim', 'genting', 'gentingGelap', 'granit', 'pejabatBatu', 'loyang'):
         mpg = n('ShaderNodeMapping', {'Vector': pos, 'Scale': (.5, .5, .035)}).outputs[0]; a = n.noise(mpg, 1., 5., .65); c = n.noise(pos, .13, 4.)
@@ -249,7 +266,7 @@ def licin(me, w, seg=2):
     a = me.attributes.get('custom_normal'); 
     if a: me.attributes.remove(a)
     me.shade_smooth(); me.set_sharp_from_angle(angle=.6); return me
-BULAT = dict(bas=.13, basEkspres=.13, tren=.16, bomba=.09, ambulan=.12, treler=.06, polis=.05, troli=.05, bot=.05, kebal=.05, pengangkut=.06, trakBerat=.06, trakBot=.04)
+BULAT = dict(bas=.012, basAntara=.012, trakSampah=.02, trakAir=.02, trakSapu=.02, motorKuasa=.012, basEkspres=.012, basSekolah=.012, tren=.16, bomba=.02, bombaTangga=.02, trakAPM=.025, ambulan=.02, ambulans=.02, treler=.02, troli=.05, bot=.05, kebal=.03, pengangkut=.04, trakBerat=.03, trakBot=.025, trakTentera=.03, heli=.012, motor=.012, motorPolis=.012)
 def orang(nama, seed, tudung=False, jalan=0., kawad=None, bahan=None):  # kawad = (gaya, bahan topi): 'dada' batang ringkas di dada, 'ayun' tangan kosong, 'tabik' tabik hormat
     P = lambda *q: np.array(q, float); L = []
     def bola(c, r, k, n=10):
@@ -266,6 +283,16 @@ def orang(nama, seed, tudung=False, jalan=0., kawad=None, bahan=None):  # kawad 
         bola((-.02, 0, 1.38), (.36, .315, .28), 1, 12); z = [1.62, 1.72, 1.86, 2.02, 2.17, 2.24]; r = [.19, .165, .15, .185, .19, .09]
         for i in range(5): a, k = tiub(P(0, 0, z[i]), P(0, 0, z[i + 1]), r[i], r[i + 1], 12); a[:, 0] *= .66; L.append((a, k, 0))
         L.append((*tiub(P(0, 0, 2.21), P(0, 0, 2.32), .055, .05, 8), 2)); bola((.01, 0, 2.39), (.098, .078, .118), 2); bola((0, 0, 2.45), (.135, .118, .10), 8)
+        A_, I_, m = gabung(L); me = bpy.data.meshes.new(nama)
+        for k in bahan: me.materials.append(k)
+        buat(me, A_, None, None, None, I_, m); me.shade_smooth(); return me
+    if kawad and kawad[0] == 'motor':  # penunggang motosikal: duduk, tangan pada pemegang, topi keledar putih
+        for s in (1, -1):
+            lengan((-.32, s * .10, .93), (.10, s * .25, .80), (-.02, s * .25, .40), .100, .078, .062, 3); bola((.05, s * .25, .355), (.14, .055, .05), 3, 8)
+            lengan((-.24, s * .19, 1.42), (-.03, s * .33, 1.20), (.24, s * .34, 1.07), .064, .054, .044, 0); bola((.27, s * .34, 1.06), (.05, .045, .045), 3, 8)
+        bola((-.33, 0, .95), (.19, .185, .13), 3, 10); z = [.96, 1.08, 1.24, 1.38, 1.47, 1.53]; r = [.185, .172, .188, .20, .17, .08]; x = [-.33, -.32, -.29, -.255, -.235, -.225]
+        for i in range(5): a, k = tiub(P(x[i], 0, z[i]), P(x[i + 1], 0, z[i + 1]), r[i], r[i + 1], 14); a[:, 0] = x[i] + (a[:, 0] - x[i]) * .70; L.append((a, k, 0))
+        L.append((*tiub(P(-.225, 0, 1.5), P(-.21, 0, 1.6), .055, .05, 8), 2)); bola((-.195, 0, 1.68), (.10, .08, .118), 2); bola((-.205, 0, 1.73), (.142, .125, .125), 8, 12); bola((-.115, 0, 1.69), (.05, .082, .045), 3, 8)
         A_, I_, m = gabung(L); me = bpy.data.meshes.new(nama)
         for k in bahan: me.materials.append(k)
         buat(me, A_, None, None, None, I_, m); me.shade_smooth(); return me
@@ -313,6 +340,7 @@ def celoreng():  # corak celoreng hutan pada pakaian seragam darat
 CEL = [celoreng(), *OM[1:]]
 for n_, g_, t_ in (('askar', 'dada', 4), ('askarTopi', 'dada', 5), ('askarSeragam', 'dada', 0), ('anggota', 'ayun', 0), ('anggotaBomba', 'ayun', 6), ('anggotaJPAM', 'ayun', 7), ('tabik', 'tabik', 3), ('pembawa', 'ayun', 4), ('pemain', 'main', 3)): G[n_] = [orang(n_, 9, kawad=(g_, t_), bahan=CEL if t_ in (4, 5) and g_ == 'dada' else None)]
 G['kudaPolis'] = [orang('kuda' + str(i), 9, kawad=('kuda', 0), bahan=[*OM[:4], warna('bulu' + str(i), c, .55), *OM[5:]]) for i, c in enumerate(((.075, .032, .014), (.045, .020, .011), (.10, .045, .018)))]
+G['penunggang'] = [orang('penunggang', 9, kawad=('motor', 0), bahan=OM)]
 G['orang'] = [orang('orang0', 1), orang('orang1', 2, False, 1.), orang('orang2', 3, True), orang('orang3', 4, False, -1.), orang('orang4', 5, True)]
 
 # ---------- templat dan salinan
@@ -320,7 +348,7 @@ YZ = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); ZY = 
 def tpl(n):
     if n not in G: G[n] = [jala(n, [(b['m'], *baca(b)) for b in M['templat'][n]])]; n in BULAT and licin(G[n][0], BULAT[n])
     return G[n]
-SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, **{k: 1500 for k in ('askar', 'askarTopi', 'askarSeragam', 'anggota', 'anggotaBomba', 'anggotaJPAM', 'pemain', 'pembawa', 'panjiM', 'panjiN', 'panjiC')}, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
+SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, **{k: 1500 for k in ('askar', 'askarTopi', 'askarSeragam', 'anggota', 'anggotaBomba', 'anggotaJPAM', 'pemain', 'pembawa', 'panjiM', 'panjiN', 'panjiC')}, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'motorPolis': 1300, 'motorKuasa': 1300, 'penunggang': 1300, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py')).read()); ids = opt('--v', '').split(',') if '--v' in A else [v['id'] for v in PANDANGAN]
 KAM = np.array([(v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[::2] for v in PANDANGAN if v['id'] in ids], 'f8')  # benda kecil yang jauh dari semua kamera tidak dimuatkan
 TINGGI = any((v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[1] > 120 for v in PANDANGAN if v['id'] in ids)

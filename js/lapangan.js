@@ -1,5 +1,6 @@
 // Kemudahan airport bertaraf dunia: bomba & penyelamat, stesen satelit, pusat latihan api, hangar badan lebar,
 // ruang ujian enjin, bengkel GSE, katering, rantaian sejuk kargo dan alat bantu pendaratan.
+import {ambulanHalus} from './halus.js';
 import {rect,rrect,ell,rng} from './kit.js';
 import * as B from './bangunan.js';
 import {teksMuat,tandaSalam} from './tanda.js';
@@ -11,7 +12,7 @@ export function templatLapangan(w,T){
     w.loft('merah',t=>rrect(3.1-t*.7,2.95-t*.24,.3,3).map(p=>[p[0]+3.75-t*.32,p[1]]),1.05,2,4);w.loft('kacaGelap',t=>rrect(2.42-t*.5,2.72-t*.24,.3,3).map(p=>[p[0]+3.43-t*.2,p[1]]),2,3.3,4,{cap:'merah'});f('hitam',5.3,.95,0,.35,.6,2.7);for(const s of[-1,1]){f('led',5.5,1.12,s*1,.05,.28,.42);w.beam('hitam',[4.7,2.8,s*1.35],[4.8,2.7,s*1.75],.07);f('hitam',4.8,2.35,s*1.78,.1,.6,.3)}
     f('ledBiru',3.1,3.32,0,.5,.24,2.1);w.cyl('kelabu',1.7,3.4,0,.34,.3,.5,10);w.beam('merah',[1.5,4.02,0],[3.7,4.3,0],.24);w.beam('hitam',[5.3,1.65,0],[6.1,1.75,0],.18);
     for(const x of[3.5,-1.9,-3.7])for(const s of[-1,1]){const n=14,r=.72,z0=s*.88,z1=s*1.46;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=(i+1)/n*Math.PI*2,A=[x+Math.cos(a)*r,r+Math.sin(a)*r],C=[x+Math.cos(c)*r,r+Math.sin(c)*r];s>0?w.quad('tayar',[A[0],A[1],z0],[C[0],C[1],z0],[C[0],C[1],z1],[A[0],A[1],z1]):w.quad('tayar',[C[0],C[1],z0],[A[0],A[1],z0],[A[0],A[1],z1],[C[0],C[1],z1]);for(const[k,m,e]of[[1,'tayar',0],[.55,'kelabu',.02]]){const p=q=>[x+Math.cos(q)*r*k,r+Math.sin(q)*r*k,z1+s*e];s>0?w.tri(m,[x,r,z1+s*e],p(a),p(c)):w.tri(m,[x,r,z1+s*e],p(c),p(a))}}f('hitam',x,1.42,s*1.46,1.75,.1,.3)}});
-  T('ambulans',()=>{const f=(m,a,b,c,d,e,g,o={})=>w.box(m,a,b,c,d,e,g,o);f('putih',-.9,.45,0,4,2.05,2.1);w.loft('putih',t=>rrect(2.1-t*.8,2.05-t*.2,.2,2).map(p=>[p[0]+1.95-t*.4,p[1]]),.45,1.5,3);w.loft('kacaGelap',t=>rrect(1.5-t*.7,1.9-t*.2,.2,2).map(p=>[p[0]+1.65-t*.35,p[1]]),1.5,2.3,3,{cap:'putih'});f('merah',-.9,1.05,0,4.03,.34,2.13,{cap:null});f('ledBiru',.9,2.5,0,.35,.18,1.5);f('merah',-1.2,1.7,1.07,.7,.2,.02);f('merah',-1.2,1.45,1.07,.2,.7,.02);f('merah',-1.2,1.7,-1.07,.7,.2,.02);f('merah',-1.2,1.45,-1.07,.2,.7,.02);roda(w,[1.9,-1.8],.98,.38)});
+  T('ambulans',()=>{if(w.hd)return ambulanHalus(w);const f=(m,a,b,c,d,e,g,o={})=>w.box(m,a,b,c,d,e,g,o);f('putih',-.9,.45,0,4,2.05,2.1);w.loft('putih',t=>rrect(2.1-t*.8,2.05-t*.2,.2,2).map(p=>[p[0]+1.95-t*.4,p[1]]),.45,1.5,3);w.loft('kacaGelap',t=>rrect(1.5-t*.7,1.9-t*.2,.2,2).map(p=>[p[0]+1.65-t*.35,p[1]]),1.5,2.3,3,{cap:'putih'});f('merah',-.9,1.05,0,4.03,.34,2.13,{cap:null});f('ledBiru',.9,2.5,0,.35,.18,1.5);f('merah',-1.2,1.7,1.07,.7,.2,.02);f('merah',-1.2,1.45,1.07,.2,.7,.02);f('merah',-1.2,1.7,-1.07,.7,.2,.02);f('merah',-1.2,1.45,-1.07,.2,.7,.02);roda(w,[1.9,-1.8],.98,.38)});
   // bekas ULD di atas palet dan kontena beroda kargo
   T('uld',()=>{const f=(m,a,b,c,d,e,g,o={})=>w.box(m,a,b,c,d,e,g,o);f('keluli',0,0,0,3.3,.14,2.5);w.prism('logamPutih',[[-1.55,-1.15],[1.55,-1.15],[1.55,1.15],[-1.55,1.15]],.14,1.74,{cap:'putih'});for(const s of[-1,1])for(const x of[-.8,.8])f('keluli',x,.14,s*1.16,.06,1.6,.03);f('kereta',0,.6,1.17,1.3,.7,.02);f('kereta',0,.6,-1.17,1.3,.7,.02)});
 }

@@ -1,5 +1,6 @@
 // Templat tambahan: kenderaan apron airport, blok apartment, gerai pasar, food truck, EV charger, motosikal dan nisan.
 import {rng,rect,rrect,ell} from './kit.js';
+import {motorHalus} from './halus.js';
 import {roda} from './templat.js';
 import * as B from './bangunan.js';
 const TAU=Math.PI*2;
@@ -29,7 +30,7 @@ export function templatBaru(w){const T=(n,f)=>w.template(n,f),b=(m,x,y,z,W,H,D,o
   T('mejaTaman',()=>{b('kayu',0,.72,0,1.8,.06,.8);for(const s of[-1,1])b('kayu',0,.42,s*.72,1.8,.05,.3);for(const x of[-.6,.6]){w.beam('hitam',[x,.02,-.72],[x,.72,.2],.07);w.beam('hitam',[x,.02,.72],[x,.72,-.2],.07)}});
   T('bangku',()=>{b('kayu',0,.42,0,1.9,.06,.5);w.quad('kayu',[-.95,.5,-.2],[.95,.5,-.2],[.95,.92,-.32],[-.95,.92,-.32]);w.quad('kayu',[.95,.5,-.24],[-.95,.5,-.24],[-.95,.92,-.36],[.95,.92,-.36]);for(const x of[-.75,.75])b('hitam',x,0,0,.07,.44,.44)});
   T('kusyen',()=>{w.loft('baju',t=>{const r=[.72,.86,.7,.32][Math.round(t*3)];return ell(r,r*.92,12).map(p=>[p[0],p[1]-t*.12])},0,.78,3)});
-  T('motor',()=>{for(const x of[.62,-.62]){const c=ell(.3,.3,10);for(let i=0;i<10;i++){const a=c[i],q=c[(i+1)%10];w.quad('tayar',[x+a[0],.3+a[1],-.06],[x+q[0],.3+q[1],-.06],[x+q[0],.3+q[1],.06],[x+a[0],.3+a[1],.06])}b('keluli',x,.18,0,.22,.24,.13)}b('kereta',.05,.42,0,.8,.3,.26);b('hitam',-.35,.72,0,.72,.1,.26);w.beam('keluli',[.62,.3,0],[.4,.98,0],.07);b('hitam',.4,.96,0,.08,.06,.62);b('lampuDepan',.52,.8,0,.08,.14,.16,{cap:null});b('lampuBelakang',-.74,.62,0,.06,.08,.16,{cap:null})});
+  for(const nm of['motor','motorPolis','motorKuasa'])T(nm,()=>{if(w.hd)return motorHalus(w,nm==='motorKuasa'?2:nm==='motorPolis');for(const x of[.62,-.62]){const c=ell(.3,.3,10);for(let i=0;i<10;i++){const a=c[i],q=c[(i+1)%10];w.quad('tayar',[x+a[0],.3+a[1],-.06],[x+q[0],.3+q[1],-.06],[x+q[0],.3+q[1],.06],[x+a[0],.3+a[1],.06])}b('keluli',x,.18,0,.22,.24,.13)}b('kereta',.05,.42,0,.8,.3,.26);b('hitam',-.35,.72,0,.72,.1,.26);w.beam('keluli',[.62,.3,0],[.4,.98,0],.07);b('hitam',.4,.96,0,.08,.06,.62);b('lampuDepan',.52,.8,0,.08,.14,.16,{cap:null});b('lampuBelakang',-.74,.62,0,.06,.08,.16,{cap:null})});
   // ---- EV charger: menghadap +z, petak parkir di hadapan
   T('evCas',()=>{b('putih',0,.1,0,.62,1.75,.4);b('hitam',0,.95,.21,.46,.72,.02,{cap:null});b('skrinEV',0,1.2,.225,.34,.3,.02,{cap:null});b('ledHijau',0,1.87,0,.62,.05,.4);w.tube('hitam',[[.32,1.3,.05],[.5,.7,.16],[.42,.45,.12],[.33,.75,.1]],.022);b('granit',0,0,0,1,.12,.7);b('kuning',.75,.1,.15,.12,.8,.12);b('kuning',-.75,.1,.15,.12,.8,.12);w.flat('petakEV',rect(2.3,4.7).map(p=>[p[0],p[1]+3]),.05)});
   T('evLaju',()=>{b('putih',0,.15,0,.95,2.2,.62);b('hitam',0,.9,.32,.78,1.25,.02,{cap:null});b('skrinEV',0,1.5,.335,.6,.42,.02,{cap:null});b('cityHijauCerah',0,2.15,0,.97,.2,.64);b('ledHijau',0,.3,.33,.8,.05,.02,{cap:null});for(const s of[-1,1])w.tube('hitam',[[s*.5,1.7,.1],[s*.72,.8,.25],[s*.62,.4,.2],[s*.52,.95,.15]],.03);b('granit',0,0,0,1.6,.16,1)});
