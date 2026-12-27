@@ -339,7 +339,7 @@ w.chunk('hiasan');{const muat=(x,z,W,D,lv)=>{for(let i=-W/2;i<=W/2+.1;i+=2)for(l
   const S={pancut:[24,24,()=>B.airPancut(w,8.4,6.5)],pancutBesar:[38,38,()=>B.airPancut(w,14,12)],gazebo:[11,11,()=>B.gazebo(w)],pondok:[9,8,()=>B.wakaf(w)],bunga:[16,16,()=>B.tamanBunga(w)],asap:[14,9,()=>B.zonMerokok(w)]};w.hias=[];
   const taruh=(k,x,z,ry=0,lv=1,mx=130)=>{const[W,D,f]=S[k],t=tapak(x,z,W,D,lv,mx);if(!t){w.hias.push([k,x,z,0]);return}w.at(t[0],t[1],ry,()=>{f();w.flat(k==='gazebo'||k==='pondok'?'turap':'granit',k==='asap'?rect(W-1,D-1):ell(W/2,D/2,28),.215,0)});w.mark(rect(W,D).map(p=>[p[0]+t[0],p[1]+t[1]]),2);w.hias.push([k,t[0],t[1],1])};
   for(const a of[// pusat bandar
-    ['pancutBesar',-590,96],['pancut',-430,-90],['bunga',-560,-90],['bunga',-450,90],['gazebo',-400,60],['gazebo',-395,-60],
+    // (taman Salam HQ ada hiasan sendiri dalam lanskap.js)
     ['pancut',-700,300],['bunga',-960,300],['asap',-958,408],['asap',-690,412],['asap',-968,-232],['asap',-665,-232],['bunga',-690,-250],
     ['pancut',-425,-235],['asap',-625,-240],['bunga',-820,-740],['bunga',-740,-740],
     ['gazebo',-560,545],['gazebo',-450,545],['pondok',-590,520],['pondok',-420,520],['asap',-600,470],['asap',-1010,680],['asap',-1330,640],['gazebo',-1190,630],
