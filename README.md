@@ -17,11 +17,13 @@ Kemudian buka `http://localhost:8123`.
 | Laluan | Fungsi |
 | --- | --- |
 | `index.html` | Page: peta tempat, 3D, render, galeri |
-| `js/pelan.js` | Pelan induk: jalan, zon, senarai tempat |
-| `js/bangunan.js`, `js/ragam.js` | Bangunan dan variasi reka bentuk |
-| `js/templat.js` | Benda berulang: rumah, kedai, kereta, kapal terbang |
-| `js/bahan.js` | Bahan dan tekstur |
-| `js/paparan.js`, `js/dunia.js`, `js/langit.js` | Kamera, trafik, cahaya siang, senja dan malam |
+| `js/pelan.js`, `js/tempat.js` | Pelan induk: jalan, zon, senarai tempat dan sudut kamera |
+| `js/bangunan.js`, `js/ragam.js`, `js/sivik.js`, `js/komersial.js` | Bangunan, showroom, Salam Central, Majlis Bandaraya |
+| `js/lapangan.js`, `js/litar.js`, `js/teknologi.js`, `js/zoo.js` | Airport, litar, taman teknologi, taman keluarga |
+| `js/lanskap.js`, `js/cabut.js` | Taman, laman rumput dan semakan pokok atas jalan |
+| `js/templat.js`, `js/templat2.js` | Benda berulang: rumah, kedai, kereta, kapal terbang |
+| `js/bahan.js`, `js/ayat.js`, `js/logo.js` | Bahan, tekstur, ayat dan logo |
+| `js/paparan.js`, `js/dunia.js`, `js/langit.js`, `js/sinema.js`, `js/cahaya.js`, `js/dekat.js` | Kamera, trafik, cahaya siang, senja dan malam |
 | `js/render.js` | Senarai gambar render |
 | `img/render/` | Gambar akhir daripada Blender Cycles |
 | `tools/` | Eksport model dan render |
