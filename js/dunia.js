@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import {BAHAN,lukis as lukis0} from './bahan.js';
 import {suluh,CH} from './cahaya.js';
 import {isi} from './kit.js';
+// normal kosong atau cahaya tak sah (NaN) merebak jadi tompok hitam melalui kilauan dan kabur: tapis di semua bahan
+{const K=THREE.ShaderChunk;K.normal_fragment_begin=K.normal_fragment_begin.replace('normalize( vNormal )','normalize( vNormal + vec3( 0., 1e-5, 0. ) )');
+K.opaque_fragment='if(!(dot(outgoingLight,vec3(1.))<6e4))outgoingLight=min(max(diffuseColor.rgb,vec3(0.)),vec3(1.))*.5;\n'+K.opaque_fragment}
 // tekstur dikecilkan pada telefon; kanvas asal dibuang terus supaya memori tidak berganda
 let had=4096;export const hadTekstur=n=>{had=n};
 const kecil=c=>{const k=Math.max(c.width,c.height)/had;if(k<=1)return c;const o=document.createElement('canvas');o.width=Math.max(1,c.width/k|0);o.height=Math.max(1,c.height/k|0);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);c.width=c.height=0;return o};
@@ -35,7 +38,7 @@ export function bahan(k){if(cache[k])return cache[k];const b=BAHAN[k];if(b.sama)
 float h0=HW(p);vec3 wn=normalize(vec3(-(HW(p+e)-h0)/e.x*a,1.,-(HW(p+e.yx)-h0)/e.x*a));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)}}
   if(k==='rumput'||k==='semak'||k==='hutan'||k==='padang'||k==='apron'||k==='tar'||k==='turap'){const g=k==='rumput'||k==='semak'||k==='hutan'||k==='padang';m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='varying vec3 vW;'+NOISE+'\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 float nn=fb(vW.xz*.011),n2=fb(vW.xz*.0031+9.);`+(g?`diffuseColor.rgb*=mix(.74,1.2,nn);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.05,.72),smoothstep(.45,.75,n2)*.5);`:`diffuseColor.rgb*=mix(.88,1.1,nn);`))}}
-  if(b.alfa)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  if(b.alfa)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal+vec3(0.,1e-5,0.));vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.1,.5)*.10*directionalLights[0].color*RECIPROCAL_PI;`)};
   if(k==='hutan')m.normalScale.set(1.1,1.1);const po={hutan:12,semak:11,rumput:10,air:9,pasir:8,padang:6,trek:7,turap:5,turapGelap:4,apron:4,tar:2,blv:1,d4:1,d2:1,lokal:1,taxi:2,runway:1}[k];if(po)lapis(m,po);kilat(m,k,b);if(!b.water&&!b.glow)suluh(m,m.userData.tingkap?'t':'');return cache[k]=m}
 export function malam(v){U.malam.value=v;CH.uL.value=v>1?1.0:v>.5?.36:0;for(const k in cache){const m=cache[k];if(m.userData.malam)m.emissiveIntensity=v*m.userData.malam+(1-Math.min(1,v))*m.userData.siang}}
