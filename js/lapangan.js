@@ -52,3 +52,23 @@ export function lamanKargo(w,L){for(let i=0;i<8;i++){const x=-L/2+30+i*(L-60)/7;
 // alat bantu pendaratan: localizer di hujung landasan, glide slope dan sarung angin
 export function bantuPendaratan(w,x,z,s){for(let i=0;i<15;i++){w.box('oren',x,.1,z-17.5+i*2.5,.12,2.2,.12,{mark:0});w.beam('oren',[x-.9,2.3,z-17.5+i*2.5],[x+.9,2.3,z-17.5+i*2.5],.09)}w.box('oren',x-s*14,.1,z+22,4,2.6,3,{cap:'putih',mark:0})}
 export function sarungAngin(w,x,z){w.cyl('putih',x,.1,z,.1,.08,7,6);w.surf('oren',(u,v)=>{const a=v*Math.PI*2,r=.62-.34*u;return[x+.2+u*3.8,6.7-u*u*.5+r*Math.sin(a),z+r*Math.cos(a)]},6,8,{back:'putih'});const c=ell(5,5,28);w.ribbon('garis',[...c,c[0]].map(p=>[p[0]+x,p[1]+z]),.5,.12,{closed:1,mu:1,mark:0})}
+// Apron penuh: petak parkir jauh di kedua-dua tepi dan hujung, laluan taxi bertanda, pulau rumput dan tiang lampu tinggi.
+export function apronPenuh(w,khidmat){
+  const laluan=p=>{w.ribbon('hitam',p,1.3,.232,{mu:1,mark:0});w.ribbon('garisTaxi',p,.5,.24,{mu:1,mark:0})};
+  for(const s of[-1,1])laluan([[-650,s*294],[-240,s*294],[240,s*294],[720,s*294],[1030,s*294]]);
+  for(const x of[-372,-100,215,405,716])laluan([[x,-294],[x,-190],[x,0],[x,190],[x,294]]);
+  for(const s of[-1,1])for(const x of[-240,240,720])laluan([[x,s*294],[x,s*360],[x,s*436]]);
+  // pulau rumput di antara jeti: bongkah granit rendah, garis tepi kuning
+  for(const[a,b]of[[-322,-150],[262,358]])for(const s of[-1,1]){const P=rrect(b-a,196,34,6).map(p=>[p[0]+(a+b)/2,p[1]+s*146]),Q=rrect(b-a+5,201,36,6).map(p=>[p[0]+(a+b)/2,p[1]+s*146]);w.flat('garisTaxi',Q,.25);w.flat('granit',rrect(b-a+3.6,199.6,35.4,6).map(p=>[p[0]+(a+b)/2,p[1]+s*146]),.36);w.flat('lamanAtas',P,.48)}
+  const petak=(x,z,ry,i,ada)=>w.at(x,z,ry,()=>{
+    if(ada){w.put(i%11===4?'pesawat_city':i%13===6?'pesawat_merah':i%5===2?'pesawatKecil':'pesawat',0,0,0,1,null,.2);if(i%2)khidmat(w,0,0,-1,i);else for(const[a,b]of[[24,0],[-23,0],[7,10],[7,-10]])w.put('kon',a,b,0,1,null,.22)}
+    if(!ada||i%2===0){w.flat('hitam',rect(96,1.2).map(p=>[p[0]-14,p[1]]),.228);w.flat('garisTaxi',rect(96,.45).map(p=>[p[0]-14,p[1]]),.236);w.flat('garisTaxi',rect(.4,7).map(p=>[p[0]+24,p[1]]),.236);for(const e of[-1,1])w.flat('merah',rect(66,.3).map(p=>[p[0],p[1]+e*37]),.236)}
+    if(!ada){w.put('gse_kuasa',28,4.6,Math.PI,1,null,.22);w.put('gse_bagasi',30,-12,Math.PI/2,1,null,.22)}});
+  // tiang lampu apron 30 m: enam lampu limpah, kolam cahaya di bawahnya
+  const tiang=(x,z,ry)=>w.at(x,z,ry,()=>{w.cyl('kelabu',0,.2,0,.42,.24,30,10);w.cyl('kuning',0,.2,0,.9,.9,1.1,10,{cap:'kuning'});w.box('kelabu',0,29.4,0,.5,.4,7.4,{mark:0});for(let i=0;i<6;i++){w.box('kelabu',-.35,28.7,-3.1+i*1.24,.7,.5,.95,{mark:0});w.box('led',-.74,28.72,-3.1+i*1.24,.06,.42,.85,{mark:0})}const a=w.w2(-30,0);(w.limpah=w.limpah||[]).push([a[0],a[1],78,.62])});
+  let n=0;const link=[-240,240,720];
+  for(const s of[-1,1])for(let i=0;i<21;i++){const x=-604+i*79;if(link.some(q=>Math.abs(q-x)<50)||x>1010)continue;const g=Math.abs(x+60)<40||Math.abs(x-500)<40;n++;if(!g)petak(x,s*360,-s*Math.PI/2,n,(i*7+(s>0?3:0))%5!==1);if(i%2===0)tiang(x+39.5,s*406,-s*Math.PI/2)}
+  // hujung timur: dua lajur bertemu muka
+  w.ribbon('tar',[[902,-262],[902,-90],[902,90],[902,262]],9,.2,{mu:1,mark:0});for(const o of[-4.2,4.2])w.ribbon('garis',[[902,-262],[902,0],[902,262]],.18,.24,{off:o,mu:1,mark:0});
+  for(const f of[-1,1])for(let i=0;i<6;i++){n++;petak(902+f*52,-197+i*79,f>0?Math.PI:0,n,(i*3+f)%4!==1);if(f>0&&i%2)tiang(902,-157+i*79,0),tiang(902,-157+i*79,Math.PI)}
+}

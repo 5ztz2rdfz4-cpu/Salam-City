@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 export const CH={tL:{value:null},uL:{value:0},uLo:{value:new THREE.Vector4()}};
 // kecerahan ikut permukaan: [r,g,b,kuat]
-const JENIS=[[/^apron$/,.92,.96,1,.62],[/^(padangBola|gelanggang|gelanggangHijau)$/,.94,.97,1,.60],[/^tar$/,1,.9,.74,.30],[/^(granit|granitLantai|laman|turap|turapGelap|konkrit|lantaiMarmar)$/,1,.86,.66,.26],[/^(trek|laluan|getah|kayu)$/,1,.84,.62,.24]];
+const JENIS=[[/^apron$/,.92,.96,1,.30],[/^(padangBola|gelanggang|gelanggangHijau)$/,.94,.97,1,.60],[/^tar$/,1,.9,.74,.30],[/^(granit|granitLantai|laman|turap|turapGelap|konkrit|lantaiMarmar)$/,1,.86,.66,.26],[/^(trek|laluan|getah|kayu)$/,1,.84,.62,.24]];
 export const jenisTerang=m=>JENIS.find(j=>j[0].test(m));
 const JLN={blv:.46,d4:.44,d2:.38,hw:.40,lokal:.32};
 export function petaCahaya(w,W){const LX=w.nx*w.cs,LZ=w.nz*w.cs,s=W/LX,H=Math.round(LZ*s);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -13,8 +13,9 @@ export function petaCahaya(w,W){const LX=w.nx*w.cs,LZ=w.nz*w.cs,s=W/LX,H=Math.ro
   for(const[a,k]of[[26,.16],[14,.42],[6,.75],[0,1]])for(const P of w.paths){const t=JLN[P.t]??.36;garis(P.p,(P.W||8)+a,1,.80,.55,t*k)}
   for(const q of w.sorot||[])for(const[a,k]of[[30,.2],[16,.5],[6,.85],[0,1]])garis(q.p,q.W+a,.94,.97,1,q.k*k);
   // kolam lampu: terang di bawah tiang, pudar lembut ke tepi
-  const titik=(r,gg,b)=>{const q=document.createElement('canvas');q.width=q.height=64;const x=q.getContext('2d'),a=x.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=12;i++){const u=i/12,v=Math.pow(1-u*u,2)/(1+3.2*u*u);a.addColorStop(u,`rgba(${r},${gg},${b},${v.toFixed(3)})`)}x.fillStyle=a;x.fillRect(0,0,64,64);return q};const J=titik(255,205,140),T=titik(255,196,128);
+  const titik=(r,gg,b)=>{const q=document.createElement('canvas');q.width=q.height=64;const x=q.getContext('2d'),a=x.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=12;i++){const u=i/12,v=Math.pow(1-u*u,2)/(1+3.2*u*u);a.addColorStop(u,`rgba(${r},${gg},${b},${v.toFixed(3)})`)}x.fillStyle=a;x.fillRect(0,0,64,64);return q};const J=titik(255,205,140),T=titik(255,196,128),A=titik(238,244,255);
   g.globalCompositeOperation='lighter';for(const[x,z,a,k]of w.lamps){const j=k==='lampu',R=j?25:11,X=x+(j?Math.cos(a)*2.5:0),Z=z-(j?Math.sin(a)*2.5:0);g.globalAlpha=j?.40:.36;g.drawImage(j?J:T,X-R,Z-R,2*R,2*R)}
+  for(const[x,z,R,k]of w.limpah||[]){g.globalAlpha=k;g.drawImage(A,x-R,z-R,2*R,2*R)}
   // pantulan lembut dari bandar sekeliling
   g.setTransform(1,0,0,1,0,0);let k=c;const kecil=[];for(const n of[4,4,4]){const q=document.createElement('canvas');q.width=Math.max(8,k.width/n|0);q.height=Math.max(8,k.height/n|0);const x=q.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(k,0,0,q.width,q.height);kecil.push(q);k=q}
   g.imageSmoothingQuality='high';g.globalAlpha=.26;g.drawImage(kecil[1],0,0,W,H);g.globalAlpha=.55;g.drawImage(kecil[2],0,0,W,H);

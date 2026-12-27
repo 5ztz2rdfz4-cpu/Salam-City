@@ -13,41 +13,8 @@ import * as T from './teknologi.js';
 import * as Z from './zoo.js';
 import * as B from './bangunan.js';
 const TAU=Math.PI*2,kompaun=[];
-const sp0=(a,b,y)=>{const c=Math.cos(-.976),s=Math.sin(-.976);return[Math.round(3100+a*c+b*s),y,Math.round(150-a*s+b*c)]};
-export const TEMPAT=[
- {id:'bandar',nama:'Seluruh bandar',ket:'Pelan penuh: gerbang di barat, pusat bandar di tepi tasik, universiti di timur dan lapangan terbang di hujung timur.',p:[-2050,900,2050],t:[250,0,-60]},
- {id:'gerbang',nama:'Pintu gerbang',ket:'Tiga lengkung putih setinggi 74 m merentas persiaran, tanpa tol. Logo Salam City duduk pada skrin bilah keluli, dengan ucapan Selamat Datang, Welcome dan أهلًا وسهلًا di atas jalan. Belah keluar pula: Terima Kasih, Jumpa Lagi.',p:[-2486,12,-30],t:[-2290,33,2]},
- {id:'papan',nama:'Billboard 3D',ket:'Dua skrin LED 3D di hujung persiaran: Salam Automobile di kiri, Salam Airlines di kanan. Papan logo Salam City pula ada di susur masuk lebuh raya.',p:[-1560,15,6],t:[-1420,17,0]},
- {id:'hq',nama:'Salam HQ',ket:'Menara 70 tingkat, ibu pejabat kumpulan Salam. Duduk di hujung persiaran, menghadap terus ke pintu gerbang.',p:[-95,70,370],t:[-505,138,-20]},
- {id:'central',nama:'Salam Central',ket:'LRT, bas ekspres, bas bandar, e-hailing dan teksi di bawah satu bumbung keluli. Pintu bas di selatan, stesen LRT di utara.',p:[-985,44,-176],t:[-812,8,-315]},
- {id:'masjid',nama:'Masjid Darussalam',ket:'Masjid utama di pulau tasik. Kubah besar bercorak bintang lapan, empat menara, pintu iwan berjubin zamrud dan emas, laman marmar dengan pancuran wuduk. Parking 420 kereta dengan laluan berbumbung ke pintu utama.',p:[-120,46,238],t:[20,34,0]},
- {id:'konvensyen',nama:'Convention centre',ket:'Dewan pameran dan persidangan di tepi tasik, sebelah stesen LRT Konvensyen.',p:[-255,60,-170],t:[-480,12,-325]},
- {id:'pentadbiran',nama:'Pusat pentadbiran',ket:'Blok pejabat mendatar, dewan bandaran bulat dan pelataran awam dengan kolam cermin.',p:[-900,58,-610],t:[-775,18,-880]},
- {id:'airport',nama:'Terminal airport',ket:'Bumbung lima daun melengkung untuk orang yang naik kereta: aras atas berlepas, aras bawah ketibaan, parking bertingkat dan stesen LRT. Jambatan kaca sambung terus ke terminal tengah.',p:sp0(-1300,20,92),t:sp0(-890,0,14)},
- {id:'atc',nama:'Menara kawalan',ket:'Menara ATC setinggi 90 m dengan tiga bilah putih berpintal, kabin kaca condong 360 darjah dan jalur LED zamrud dan emas.',p:sp0(-560,440,16),t:sp0(-690,310,48)},
- {id:'landasan',nama:'Landasan',ket:'Dua landasan selari 2,460 m, 15L/33R dan 15R/33L, dengan tanda ambang, titik sasaran, lampu penghampiran, PAPI dan garis berhenti sebelum landasan.',p:sp0(-1420,622,60),t:sp0(-800,620,0)},
- {id:'satelit',nama:'Terminal tengah',ket:'Bangunan satelit di antara dua landasan. Semua pintu pelepasan ada di sini. Hangar, terminal kargo dan balai bomba airport mengelilinginya.',p:[2550,330,350],t:[3080,0,60]},
- {id:'spotter',nama:'Deck plane spotting',ket:'Deck dua aras menghadap landasan, siap tandas, surau, cafeteria, parking dan taman permainan. Pagar keselamatan airport di hadapan deck, tanpa pokok yang menghalang pandangan.',p:sp0(-60,975,30),t:sp0(-215,810,3)},
- {id:'kargo',nama:'Hangar, kargo dan bomba airport',ket:'Empat hangar penyelenggaraan di utara, terminal kargo dengan apron sendiri di selatan, dan balai bomba airport di hujung apron.',p:sp0(250,1060,120),t:sp0(480,820,0)},
- {id:'niaga',nama:'Pusat perniagaan',ket:'Deretan kedai pejabat dua hingga empat tingkat, setiap deret dengan gaya sendiri: restoran, bank dan klinik di aras jalan, parking di hadapan kedai.',p:[-1290,44,640],t:[-1165,4,480]},
- {id:'showroom',nama:'Salam Automobile',ket:'Showroom dan pusat servis di tepi persiaran utama.',p:[-1345,24,212],t:[-1246,6,112]},
- {id:'mall',nama:'Salam Mall',ket:'Mall lima aras berfasad beralun, atrium kubah kaca, portal masuk setinggi 33 m dan taman bumbung.',p:[-985,46,455],t:[-815,16,315]},
- {id:'selera',nama:'Medan selera',ket:'Empat pavilion terbuka menghadap tasik, dengan meja luar untuk waktu malam.',p:[-560,22,592],t:[-492,4,515]},
- {id:'pasaraya',nama:'Pasaraya',ket:'Pasaraya besar dengan parking sendiri, dekat dengan kawasan perumahan.',p:[-1040,52,960],t:[-930,4,790]},
- {id:'keselamatan',nama:'Bomba dan polis',ket:'Balai bomba dan balai polis sebelah-menyebelah di jalan lingkaran supaya cepat sampai ke semua zon.',p:[-1330,46,40],t:[-1165,6,-120]},
- {id:'hospital',nama:'Hospital Salam',ket:'Dua menara wad melengkung di atas podium kaca, taman penyembuhan di bumbung, helipad dan pintu kecemasan berasingan.',p:[-1330,58,-165],t:[-1165,30,-330]},
- {id:'universiti',nama:'Universiti Salam',ket:'Kampus pejalan kaki: perpustakaan di tengah, fakulti di keliling, kolej kediaman dan padang di tepi.',p:[800,92,-420],t:[985,12,-660]},
- {id:'dakwah',nama:'Dakwah centre',ket:'Auditorium, blok pembelajaran, perpustakaan dan surau mengelilingi satu laman hijau di tepi tasik.',p:[650,72,20],t:[790,8,-230]},
- {id:'dewan',nama:'Dewan komuniti',ket:'Dewan serba guna dengan dua gelanggang, taman permainan dan parking bersolar.',p:[795,24,232],t:[850,6,145]},
- {id:'sekolah',nama:'Sekolah',ket:'Sekolah rendah dan menengah moden: atrium kaca, gelung turun penumpang, dewan, gelanggang berbumbung dan padang bertrek dengan tempat duduk. Berpagar dengan pondok guard.',p:[985,46,590],t:[885,5,420]},
- {id:'landed',nama:'Rumah landed',ket:'Taman berpagar dengan satu pintu masuk berpengawal, kelab penduduk, surau dan taman permainan.',p:[-905,19,866],t:[-934,4,940]},
- {id:'banglo',nama:'Banglo tepi tasik',ket:'Banglo dan rumah berkembar berpagar, dengan taman tepi tasik.',p:[-560,58,830],t:[-360,2,1050]},
- {id:'kondo',nama:'Kondo dan apartment',ket:'Menara kondo berpagar dan berpengawal, dengan kolam, gelanggang tenis dan parking podium.',p:[-1395,70,235],t:[-1590,28,420]},
- {id:'litar',nama:'Litar Salam',ket:'Litar 4 km dengan pentas utama, tribun di selekoh, paddock dan plaza peminat. Di tengahnya ada muzium automobil, roda pemerhati, padang festival, trek kart, pad gelincir dan tasik. Lebuh keliling sambung ke lima kawasan parking.',p:[-1530,330,-1560],t:[-2130,0,-920]},
- {id:'stadium',nama:'Stadium',ket:'Stadium bandar di sebelah litar, dekat dengan stesen LRT.',p:[-1905,130,-20],t:[-1650,6,-270]},
- {id:'teknologi',nama:'Taman teknologi',ket:'Pusat data, makmal R&D dan kilang bersih berbumbung solar.',p:[690,130,-840],t:[1050,10,-1130]},
- {id:'taman',nama:'Taman tepi tasik',ket:'Taman permainan, trek joging dan jeti bot untuk keluarga.',p:[-215,34,745],t:[-90,2,600]},
-];
+import {TEMPAT} from './tempat.js';
+export {TEMPAT};
 export function* bina(font,o={}){kompaun.length=0;
 const w=new World();w.font=font;w.hd=o.hd;w.dekat=o.dekat;w.siap=o.siap;templat(w);templatBaru(w);A.templatLapangan(w,(n,f)=>w.template(n,f));Z.templatHaiwan(w);const R=rng(77);
 const TASIK=smooth([[-130,-1210],[60,-1180],[150,-1000],[190,-760],[300,-520],[400,-260],[440,0],[420,260],[440,480],[520,760],[560,1020],[480,1260],[300,1330],[170,1180],[40,960],[-90,720],[-200,480],[-260,240],[-290,0],[-280,-260],[-230,-470],[-190,-700],[-220,-960]],22,true).slice(0,-1).map(p=>[p[0],p[1]]);
@@ -218,7 +185,7 @@ yield 'Membina litar dan stadium';
 w.chunk('sukan');const LT=smooth([[-2625,-1165],[-2443,-1362],[-2130,-1351],[-1832,-1308],[-1618,-1110],[-1733,-966],[-1948,-995],[-2080,-894],[-1915,-786],[-1634,-822],[-1542,-678],[-1618,-552],[-1997,-480],[-2162,-570],[-2354,-786],[-2542,-678],[-2625,-822],[-2608,-1002]],9,true);
 const ringL=[[-1482,-930],[-1470,-800],[-1452,-640],[-1470,-500],[-1545,-438],[-1800,-430],[-2010,-432],[-2210,-505],[-2420,-560],[-2620,-610],[-2705,-760],[-2715,-1000],[-2690,-1260],[-2570,-1440],[-2350,-1500],[-1960,-1490],[-1760,-1470],[-1580,-1380],[-1500,-1180],[-1482,-990]];
 const halangL=[];{const j=(p,r)=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<l;t+=6)halangL.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l,r])}};j(ringL,14);j([[-1902,-1160],[-1940,-1185],[-2010,-1190],[-2090,-1186],[-2150,-1130],[-2150,-1040],[-2140,-960],[-2142,-880],[-2170,-800],[-2130,-735],[-2060,-690],[-2010,-655]],8);j([[-1990,-560],[-1880,-556],[-1760,-570],[-1660,-610],[-1650,-690],[-1700,-735],[-1760,-720],[-1890,-735],[-1935,-705],[-1975,-625],[-2050,-590],[-1990,-560]],14);j([[-2290,-1120],[-2440,-1085],[-2490,-1030],[-2500,-988]],6);j([[-2470,-930],[-2546,-930]],50)}
-const infield=inset(LT.slice(0,-1),-34);w.flat('rumput',infield,.12,1);const LIT=F1.litar(w,LT,halangL);w.sorot=[{p:LT,W:22,k:.78}];
+const infield=inset(LT.slice(0,-1),-34);w.flat('rumput',infield,.12,1);const LIT=F1.litar(w,LT,halangL);(w.sorot=w.sorot||[]).push({p:LT,W:22,k:.78});
 {const ry=-.09;w.at(-2140,-1398,ry,()=>B.tribun(w,360));w.at(-2150,-1300,ry,()=>F1.bangunanPit(w))}
 
 // kemudahan litar: tribun selekoh, lebuh keliling, jambatan paddock, parkir dan skrin
@@ -328,7 +295,7 @@ w.at(3100,150,-.976,()=>{
   // terminal tengah: kepala, tulang, dua jeti melintang
   const pier=(x,z,L,W,h,ax)=>w.at(x,z,ax?Math.PI/2:0,()=>{w.prism('kacaLobi',rect(L,W),.2,h,{snap:3,cap:'kelabu'});w.box('putih',0,5.2,0,L+.6,.8,W+.6,{cap:null,mark:0});w.surf('logamPutih',(u,v)=>[(u-.5)*(L+12),h+.2+(W*.17)*Math.sin(v*Math.PI),(v-.5)*(W+9)],Math.max(8,Math.round(L/16)),10,{back:'putih',thick:.6});for(let i=1;i<L/30;i++)w.box('kacaGelap',-L/2+i*30,h+W*.17-.3,0,14,1,W*.22,{mark:0})});
   pier(-540,0,500,64,17,1);w.at(-540,0,0,()=>G.hab(w));pier(60,0,1140,42,14,0);pier(60,0,470,42,14.2,1);pier(560,0,470,42,14.2,1);
-  for(const x of[-385,-240,235,385,735,900])w.ribbon('garisKuning',[[x,-425],[x,-200],[x,0],[x,200],[x,425]],.4,.21,{mu:1,mark:0});for(const s of[-1,1])w.ribbon('garisKuning',[[-655,s*400],[-200,s*400],[300,s*400],[1035,s*400]],.4,.21,{mu:1,mark:0});
+  A.apronPenuh(w,V.khidmat);
   // pesawat di pintu
   const pw=(x,z,ry,k='pesawat')=>{w.put(k,x,z,ry,1,null,.2);w.mark(rect(60,60).map(p=>[p[0]+x,p[1]+z]),2)};const jet=(x,z,ry,L=20)=>w.at(x,z,ry,()=>{w.box('keluli',0,4.6,0,3,3,L,{under:'keluli',mark:0});w.cyl('putih',0,.2,-L*.3,.7,.7,4.4,8);w.cyl('keluli',0,.2,L*.5-1,.4,.4,4.4,6);w.box('kelabu',0,4.4,L/2+1.5,4,3.4,4,{mark:0})});
   // sebaran livery khas di pintu; selebihnya livery standard
@@ -336,7 +303,7 @@ w.at(3100,150,-.976,()=>{
   for(const X of[-540,60,560])for(const f of[-1,1])for(let i=0;i<6;i++){const z=(i<3?-1:1)*(72+(i%3)*(X===-540?74:76));if(X===-540&&f<0&&Math.abs(z)<100)continue;const g=X===-540?32:21;const x=X+f*(g+58);if((i*5+f+X)%7===0&&X!==60)continue;nP++;pw(x,z,f>0?Math.PI:0,KH[nP]||((i+(f>0?1:0))%4===3?'pesawatKecil':'pesawat'));w.flat('garisKuning',rect(96,.35).map(p=>[p[0]+x+f*14,p[1]+z]),.2);for(const q of[-1,1])w.flat('merah',rect(74,.3).map(p=>[p[0]+x,p[1]+z+q*36.5]),.2);jet(X+f*(g+12),z+6,Math.PI/2*f,24);w.put('troli',x-f*4,z+20,i,1,null,.25);V.khidmat(w,x,z,f,nP)}
   // jalan khidmat apron bertanda, pakir kenderaan apron
   for(const s of[-1,1]){const jk=[[-660,s*417],[0,s*417],[600,s*417],[1020,s*417]];w.ribbon('tar',jk,9,.2,{mu:1,mark:0});for(const o of[-4.2,4.2])w.ribbon('garis',jk,.18,.24,{off:o,mu:1,mark:0});for(let i=0;i<40;i++)w.flat('garis',rect(3,.15).map(p=>[p[0]-640+i*41,p[1]+s*417]),.24);['gse_bagasi','gse_van','gse_katering','basEkspres','gse_tangki','gse_bagasi','gse_tolak','gse_van','gse_bagasi'].forEach((k,i)=>w.put(k,-600+i*188+(s>0?60:0),s*417+(i%2?-2.1:2.1),i%2?0:Math.PI,1,null,.22))}V.khidmatSimpan(w)
-  pw(-250,450,0,'pesawat_city');pw(420,-450,Math.PI);pw(-330,800,0,'pesawat_merah');pw(1020,800,Math.PI);w.put('pesawat_city',-640,980,0,1,null,.25);w.put('pesawat_hijau',700,620,0,1,null,.25);w.put('pesawat',-1165,-620,0,1,null,.25);w.at(0,0,0,()=>{});
+  w.put('pesawat_city',-330,450,0,1,null,.25);w.put('pesawat',420,-450,Math.PI,1,null,.25);pw(-330,800,0,'pesawat_merah');pw(1020,800,Math.PI);w.put('pesawat_city',-640,980,0,1,null,.25);w.put('pesawat_hijau',700,620,0,1,null,.25);w.put('pesawat',-1165,-620,0,1,null,.25);w.at(0,0,0,()=>{});
   // kargo, hangar, menara kawalan
   // empat hangar di utara, dihubungkan dengan laluan taxi
   for(let i=0;i<4;i++)w.at(-420+i*190,-836,0,()=>B.hangar(w,{buka:i!==2,p:['pesawat_auto','pesawat_merah','pesawat','pesawat_city'][i],nama:'TECHNIC'}));w.flat('apron',rect(800,44).map(p=>[p[0]-135,p[1]-732]),.17,2);w.put('pesawat',240,-745,0,1,null,.25);w.mark(rect(80,70).map(p=>[p[0]+240,p[1]-745]),2);for(const x of[-420,150])w.ribbon('taxi',[[x,-732],[x,-700],[x,-660],[x,-620]],24,.205);w.at(-640,-838,0,()=>{w.prism('pejabat',rect(70,30),.2,12.2,{snap:3,cap:'solar'});w.at(0,44,0,()=>B.parkir(w,70,18,{seed:171}))});
