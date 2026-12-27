@@ -54,7 +54,7 @@ PANDANGAN = [
  dict(id='atc', p=sp(-560,440,16), t=sp(-690,310,50), lens=30, mat=(34,120), tegak=1),
  dict(id='spotter', lens=28, mat=(34,215), kapal=[('pesawat_hijau',-330,30,980,.13)]),
  dict(id='spotter-timur', lens=28, mat=(34,60), kapal=[('pesawat_city',-900,24,-620,.10)]),
- dict(id='hangar', lens=28, mat=(36,200)),
+ dict(id='hangar', p=sp(-590,-645,36), t=sp(-235,-815,9), lens=26, mat=(36,200)),
  dict(id='kargo', lens=30, mat=(38,215)),
  dict(id='bomba-airport', lens=28, mat=(38,200)),
  dict(id='hospital', lens=24, mat=(36,225)),
