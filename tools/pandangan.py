@@ -74,7 +74,7 @@ PANDANGAN = [
  dict(id='apartment', lens=28, mat=(38,250)),
  dict(id='timur', lens=30, mat=(36,215)),
  dict(id='keluarga', lens=30, mat=(38,215)),
- dict(id='taman', mat=(34,240), rumput=60),
+ dict(id='taman', p=[-204,15.5,640], t=[-174,4,566], lens=26, mat=(34,240), rumput=45),
  dict(id='stadium', lens=30, mat=(38,215)),
  dict(id='sukan', lens=30, mat=(38,215)),
  dict(id='litar', mat=(40,200), ev=.45),
