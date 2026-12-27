@@ -35,7 +35,7 @@ h1{font-size:23px;line-height:1.15;font-weight:700;margin:0 0 6px;text-wrap:bala
 .kad p{margin:0;font-size:15px;color:#dfe8e3}
 .pilih{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pilih .set{background:var(--g2)}
-#lain:empty,#acara[hidden]{display:none}#lain{flex-wrap:wrap}
+#lain:empty,#acara[hidden]{display:none}#lain{max-width:100%;overflow-x:auto;scrollbar-width:none}#lain::-webkit-scrollbar{display:none}#lain button{flex:none;white-space:nowrap}
 .muat[hidden],.bar[hidden]{display:none}.kad .putus{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--ma)}.muat{margin-top:10px;font-size:13px;color:var(--ma)}
 .bar{height:5px;border-radius:3px;background:var(--g2);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:3%;background:var(--em);transition:width .3s}
@@ -100,7 +100,7 @@ const $=i=>document.getElementById(i),B=document.body;
 const [{TEMPAT},{RENDER}]=await Promise.all([import('./js/tempat.js'),import('./js/render.js')]);
 const fon=matchMedia('(pointer:coarse)').matches;let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='';
 const senarai=id=>RENDER.filter(r=>r.t===id);
-const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children)b.setAttribute('aria-pressed',b.dataset.f===r.f)};
+const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children){const on=b.dataset.f===r.f;b.setAttribute('aria-pressed',on);if(on)$('lain').scrollLeft=b.offsetLeft-$('lain').offsetLeft-60}};
 const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':''};
 const papar=t=>{kini=t.id;$('tajuk').textContent=t.id==='bandar'?'Salam City':t.nama;$('ket').textContent=t.ket;$('acara').hidden=t.id!=='persiaran';const L=senarai(t.id);$('lain').replaceChildren(...(L.length>1?L.map(r=>{const b=document.createElement('button');b.textContent=r.s;b.dataset.f=r.f;b.onclick=()=>foto(r);return b}):[]));for(const b of $('cip').querySelectorAll('button')){const on=b.dataset.id===t.id;b.setAttribute('aria-current',on);if(on)$('cip').scrollTo({left:b.offsetLeft-$('cip').clientWidth/2+b.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}foto(L[0]||senarai('bandar')[0]);history.replaceState(null,'','#'+t.id)};
 const pergi=id=>{if(A)A.pilih(id);else papar(TEMPAT.find(t=>t.id===id)||TEMPAT[0])};
