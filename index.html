@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="utf-8">
 <title>Salam City 3D</title>
-<meta name="claude:search" content="Interactive 3D city model of Salam City, a planned city concept in Labu, Negeri Sembilan. Visitors orbit and zoom the live model, jump between 46 places such as the gate, Salam Circle, city council, parade avenue, mosque, Muslim cemetery, mall, car showrooms, fresh and night markets, hospital, schools, three-runway airport with spotting decks and cargo, stadium, zoo, motor circuit, houses, condos and apartments, switch between day, dusk and night, hide all controls, pick a 3D resolution, and open photoreal renders of each place. Deep emerald panels with gold accents over a full-screen view. Also called a city masterplan viewer or digital twin.">
+<meta name="claude:search" content="Interactive 3D city model of Salam City, a planned city concept in Labu, Negeri Sembilan. Orbit and zoom the live model, jump between 46 places such as the gate, mosque, mall, hospital, three-runway airport, parade avenue, stadium, zoo and motor circuit, switch day, dusk and night, and hear live sound that follows the view: jets, traffic, sirens, markets, playgrounds. Also opens photoreal renders of each place and lets people hide all controls or pick a 3D resolution. Deep emerald panels with gold accents over a full-screen view. Also called a city masterplan viewer or digital twin.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap">
 <style>
@@ -59,6 +59,8 @@ dialog{border:0;padding:0;background:#08261f;color:var(--pu);overflow-y:auto}
 #tp p{margin:10px 18px 18px;font-size:13px;color:var(--ma)}
 .kiri{display:flex;gap:8px;align-items:flex-start}
 .ikon{display:grid;place-items:center;width:44px;padding:0!important}
+#bunyi[aria-pressed=true]{background:none;color:var(--em)}#bunyi[aria-pressed=true] .off,#bunyi[aria-pressed=false] .on{display:none}
+.kuat{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;min-height:52px;padding:0 12px;border-radius:10px;background:var(--g2)}#tp .kuat input{width:100%;height:44px}
 .ikon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #buka{position:fixed;display:none;align-items:center;gap:10px;height:44px;padding:0 14px 0 10px;background:var(--g);font-size:14px;font-weight:600;transition:opacity .4s}
 #buka svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -83,7 +85,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <div id="label" hidden></div>
 <div class="foto" id="foto" tabindex="0" aria-label="Gambar render"><img id="gambar" src="img/render/bandar.jpg" alt="Render Salam City dari udara"></div>
 <header><div class="kiri"><div class="logo"><img src="img/logo-salam-city.svg" alt="Salam City"></div>
-<div class="set"><button id="sorok" class="ikon" aria-label="Sorok semua butang" title="Sorok semua butang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.6 3.8 10 7a13.5 13.5 0 0 1-2.7 3.9M6.6 6.7C4.3 8.1 2.7 10.2 2 12c1.4 3.2 5 7 10 7 1.9 0 3.6-.500 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button><button id="gear" class="ikon hanya3d" aria-label="Tetapan resolution" title="Tetapan resolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></div>
+<div class="set"><button id="sorok" class="ikon" aria-label="Sorok semua butang" title="Sorok semua butang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.6 3.8 10 7a13.5 13.5 0 0 1-2.7 3.9M6.6 6.7C4.3 8.1 2.7 10.2 2 12c1.4 3.2 5 7 10 7 1.9 0 3.6-.500 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button><button id="gear" class="ikon hanya3d" aria-label="Tetapan bunyi dan resolution" title="Tetapan bunyi dan resolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="bunyi" class="ikon hanya3d" aria-pressed="true" aria-label="Bunyi bandar" title="Bunyi bandar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></div>
 <div class="alat">
 <div class="set hanya3d" role="group" aria-label="Masa"><button data-masa="siang" aria-pressed="true">Siang</button><button data-masa="senja" aria-pressed="false">Senja</button><button data-masa="malam" aria-pressed="false">Malam</button></div>
 <div class="set"><button id="nama" class="hanya3d" aria-pressed="false">Nama</button><button id="lawat" class="hanya3d" aria-pressed="false">Lawatan</button><button id="galeri">Galeri</button></div>
@@ -93,21 +95,21 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <div class="muat" id="muat"><span id="mt">Menyiapkan model 3D</span><div class="bar"><i id="mb"></i></div></div></section>
 <nav class="cip" id="cip" aria-label="Tempat"></nav></footer>
 <button id="buka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1.4-3.2 5-7 10-7s8.6 3.8 10 7c-1.4 3.2-5 7-10 7s-8.6-3.8-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Tunjuk butang</button>
-<dialog id="tp" aria-labelledby="tt"><div class="atas"><h2 id="tt">Tetapan</h2><button id="tutupTp">Tutup</button></div><fieldset id="pr"><legend>Resolution 3D</legend></fieldset><p id="px"></p></dialog>
+<dialog id="tp" aria-labelledby="tt"><div class="atas"><h2 id="tt">Tetapan</h2><button id="tutupTp">Tutup</button></div><fieldset><legend>Bunyi bandar</legend><div class="kuat"><span id="kl">Kuat</span><input id="kuat" type="range" min="0" max="100" step="5" aria-labelledby="kl"></div></fieldset><p>Bunyi ikut tempat yang kau zoom. Rakaman daripada Freesound (CC0) melalui set FSD50K (CC BY 4.0), siren disintesis.</p><fieldset id="pr"><legend>Resolution 3D</legend></fieldset><p id="px"></p></dialog>
 <dialog id="dg" aria-labelledby="gt"><div class="atas"><h2 id="gt">Galeri render</h2><button id="tutup">Tutup</button></div><div class="grid" id="grid"></div><p class="nota">Semua gambar dirender terus daripada model 3D bandar ini dengan Blender Cycles. Ini visual konsep, bukan pelan ukur atau pelan kelulusan.</p></dialog>
 <script type="module">
 const $=i=>document.getElementById(i),B=document.body;
-const [{TEMPAT},{RENDER}]=await Promise.all([import('./js/tempat.js'),import('./js/render.js')]);
-const fon=matchMedia('(pointer:coarse)').matches;let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='';
+const [{TEMPAT},{RENDER},BN]=await Promise.all([import('./js/tempat.js'),import('./js/render.js'),import('./js/bunyi.js')]);
+const fon=matchMedia('(pointer:coarse)').matches;let kini='bandar',A=null,mahu3d=true,sentuh=false,fail='',mauBunyi=false;
 const senarai=id=>RENDER.filter(r=>r.t===id);
 const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children){const on=b.dataset.f===r.f;b.setAttribute('aria-pressed',on);if(on)$('lain').scrollLeft=b.offsetLeft-$('lain').offsetLeft-60}};
-const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':''};
+const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':'';BN.aktif(t)};
 const papar=t=>{kini=t.id;$('tajuk').textContent=t.id==='bandar'?'Salam City':t.nama;$('ket').textContent=t.ket;$('acara').hidden=t.id!=='persiaran';const L=senarai(t.id);$('lain').replaceChildren(...(L.length>1?L.map(r=>{const b=document.createElement('button');b.textContent=r.s;b.dataset.f=r.f;b.onclick=()=>foto(r);return b}):[]));for(const b of $('cip').querySelectorAll('button')){const on=b.dataset.id===t.id;b.setAttribute('aria-current',on);if(on)$('cip').scrollTo({left:b.offsetLeft-$('cip').clientWidth/2+b.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}foto(L[0]||senarai('bandar')[0]);history.replaceState(null,'','#'+t.id)};
 const pergi=id=>{if(A)A.pilih(id);else papar(TEMPAT.find(t=>t.id===id)||TEMPAT[0])};
 $('cip').append(...TEMPAT.flatMap(t=>{const b=document.createElement('button');b.textContent=t.nama;b.dataset.id=t.id;b.onclick=()=>{henti();pergi(t.id)};if(!t.k)return[b];const k=document.createElement('span');k.className='kum';k.textContent=t.k;return[k,b]}));
 const henti=()=>{A?.henti();$('lawat').setAttribute('aria-pressed',false)};
 document.addEventListener('tempat',e=>papar(e.detail));
-$('bRender').onclick=()=>{sentuh=true;henti();mod(false);simpan('salam-jaga',null)};$('b3d').onclick=()=>{sentuh=true;if(A){mod(true);jaga()}else{$('mb').parentElement.hidden=false;buka3d()}};
+$('bRender').onclick=()=>{sentuh=true;henti();mod(false);simpan('salam-jaga',null)};$('b3d').onclick=()=>{sentuh=mauBunyi=true;if(!BN.senyap())BN.buka();if(A){mod(true);jaga()}else{$('mb').parentElement.hidden=false;buka3d()}};
 for(const b of document.querySelectorAll('[data-masa]'))b.onclick=()=>{A?.set(b.dataset.masa);for(const c of document.querySelectorAll('[data-masa]'))c.setAttribute('aria-pressed',c===b)};
 for(const b of $('acara').children)b.onclick=()=>{A?.acara(b.dataset.acara);for(const c of $('acara').children)c.setAttribute('aria-pressed',c===b)};
 $('nama').onclick=()=>$('nama').setAttribute('aria-pressed',B.classList.toggle('nama'));
@@ -115,6 +117,11 @@ $('lawat').onclick=()=>{if(B.classList.contains('lawat'))henti();else{A?.lawat()
 $('kanvas').addEventListener('pointerdown',()=>$('lawat').setAttribute('aria-pressed',false));
 $('grid').append(...RENDER.map(r=>{const b=document.createElement('button'),i=new Image(),s=document.createElement('span');i.loading='lazy';i.alt='';i.src=`img/render/kecil/${r.f}.jpg`;s.textContent=r.n;b.append(i,s);b.onclick=()=>{$('dg').close();sentuh=true;henti();mod(false);if(kini!==r.t)pergi(r.t);foto(r)};return b}));
 $('galeri').onclick=()=>$('dg').showModal();$('tutup').onclick=()=>$('dg').close();
+// bunyi: pelayar hanya benarkan selepas skrin disentuh, jadi setiap sentuhan cuba membukanya
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>(B.classList.contains('tiga')||mauBunyi)&&!BN.senyap()&&BN.buka(),true);
+const tandaBunyi=()=>{$('bunyi').setAttribute('aria-pressed',!BN.senyap());$('kuat').value=BN.senyap()?0:Math.round(BN.aras()*100)};tandaBunyi();
+$('bunyi').onclick=()=>{BN.senyap(!BN.senyap());if(!BN.senyap()&&BN.aras()<.05)BN.aras(.8);tandaBunyi()};
+$('kuat').oninput=()=>{const v=$('kuat').value/100;if(v)BN.aras(v);BN.senyap(!v);tandaBunyi()};
 // sorok semua butang: tinggal mata yang pudar sendiri, sentuh skrin untuk munculkan semula
 let jm=0;const mata=()=>{$('buka').classList.remove('pudar');clearTimeout(jm);jm=setTimeout(()=>$('buka').classList.add('pudar'),3000)};
 const fokus=f=>{if(f){const r=$('sorok').getBoundingClientRect();$('buka').style.left=r.left+'px';$('buka').style.top=r.top+'px'}B.classList.toggle('fokus',f);if(f)mata();else clearTimeout(jm)};
