@@ -56,6 +56,12 @@ export function taman_sukan(w){// 250 x 200, pintu di +z
   w.at(-24,40,0,()=>{w.put('tamanMain2',0,0,0,1.2,null,.18);w.mark(ell(14,14,20),2)});w.at(12,40,0,()=>{w.put('tamanMain',0,0,1,1.15,null,.18);w.mark(ell(14,14,20),2)});
   w.at(62,36,0,()=>{w.flat('turap',rect(56,30),.22,2);w.box('dinding',-14,.22,-5,20,3.6,8);w.text('tanda','TANDAS  |  SURAU',-14,2.7,-.95,.7,.08);w.box('kacaLobi',9,.22,-5,18,3.6,8);w.text('tanda','KAFE',9,2.7,-.95,.9,.08);w.surf('logamPutih',(u,v)=>[(u-.5)*52,4.3+1.7*Math.sin(u*Math.PI*1.5+.4)+.4*v,-10.5+v*17],20,5,{back:'kayu',thick:.35});for(let i=0;i<6;i++)w.cyl('putih',-23+i*9.2,.22,5.4,.16,.16,4.6,8);for(let i=0;i<6;i++)w.put('mejaTaman',-20+i*8,9.6,i%2?.1:0,1,null,.24);B.orang(w,16,46,8,232,.24)});
   w.ribbon('turap',[[-100,8],[-50,6],[0,5],[60,8],[102,8]],4,.24,{mu:1,mark:2});w.ribbon('turap',[[0,5],[0,40],[-2,80],[0,97]],4,.24,{mu:1,mark:2});
+  // semua gelanggang, taman permainan dan pavilion bersambung: laluan kedua di tepi gelanggang, simpang pendek ke setiap satu
+  {const L=(q,W=3)=>w.ribbon('turap',q,W,.232,{mu:1,mark:2});L(smooth([[-100,-20],[-60,-22],[0,-21],[50,-22],[100,-20]],6),3.6);for(const x of[-88,-66,-34,-10,26,70])L([[x,-31],[x,-26],[x,-21]]);for(const x of[-50,48])L(smooth([[x,-21],[x+3,-8],[x,6]],4));
+    L([[-72,18],[-70,12],[-68,7]]);L([[-24,27],[-24,16],[-24,6]]);L([[-11,41],[-6,41],[-1,41]]);L([[62,22],[62,15],[62,8]]);
+    for(const x of[-22,22]){w.at(x,-8,.3,()=>B.gazebo(w,3.6),.22);L([[x,-2.6],[x,1],[x,5]],2.2);w.mark(ell(5.4,5.4,12).map(p=>[p[0]+x,p[1]-8]),2)}
+    for(let i=0;i<13;i++){const x=-92+i*15.4;if(Math.min(Math.abs(x+50),Math.abs(x-50),Math.abs(x+22),Math.abs(x-22))<5.5)continue;w.tree(x,-12.5+(i%2)*6,i%4===2?'palma':'pokok',.8+i%3*.08)}
+    for(const x of[-80,-60,-38,-8,8,36,72,90]){w.put('bangku',x,-17.8,Math.PI,1,null,.24);w.lamp(x+4,-17.6,0,'lampuTaman')}for(const x of[-84,-40,34,86])w.put('bangku',x,10.4,0,1,null,.24)}
   w.at(0,90,0,()=>{for(const s of[-1,1])w.box('kelabu',s*9,.2,0,1.2,5.4,1.2);w.box('cityHijau',0,5.4,0,20,2,.9,{under:true,mark:0});w.at(0,.47,0,()=>teksJarak(w,'tanda','TAMAN SUKAN',1.05,.08,.12),5.9)});
   for(let i=0;i<60;i++){const a=i/60*TAU;w.tree(Math.cos(a)*(94+(i%3)*4)*1.02,Math.sin(a)*(66+(i%4)*3),i%4===3?'palma':'pokok',.85+(i%5)*.07)}}
 // ---------- Balai Merdeka: tapak batu berpintu lima, balkoni pemimpin, dewan kaca bertiang, bumbung terapung. Hadapan ke +z
