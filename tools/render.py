@@ -356,7 +356,25 @@ R_ = laluan(M['rel']['p'])
 for i in range(6):
     for k in range(4): b = 1 if i % 2 else -1; x, z, y, r = titik(R_, (R_[1][-1] * i / 6 + 90 + k * 20) % R_[1][-1], b * 2.2); letak('tren', x, y - M['rel'].get('turun', 1.1) + .02, z, r)
 ra = -.976; lap = lambda a, b: (3100 + a * math.cos(ra) + b * math.sin(ra), 150 - a * math.sin(ra) + b * math.cos(ra))
-def kapal(n, a, h, rr, pitch=0.): x, z = lap(a, rr); o = obj(n, tpl(n)[0], Matrix.Translation((x, -z, h)) @ Matrix.Rotation(ra + math.pi, 4, 'Z') @ Matrix.Rotation(-pitch, 4, 'Y')); return o
+def kapal(n, a, h, rr, pitch=0.): x, z = lap(a, rr); o = obj(n, tpl(n)[0], Matrix.Translation((x, -z, h)) @ Matrix.Rotation(ra + math.pi, 4, 'Z') @ Matrix.Rotation(-pitch, 4, 'Y')); g = 'pesawatRoda' + (n[7:] if n[7:] in ('Kecil', 'Kargo') else ''); return [o] + ([obj(n, tpl(g)[0], o.matrix_world.copy())] if g in M['templat'] else [])
+def asapJet(c, L=330., N=150, K=28):
+    # jejak asap: tiub beralun yang mengembang, tebal di tengah dan pudar di tepi serta di hujung
+    x = np.linspace(0, 1, N)[:, None]; a = np.linspace(0, 2 * np.pi, K, endpoint=False)[None]; g = sum(np.sin(x * f + a * m_ + ph) * w_ for f, m_, ph, w_ in ((38, 1, 0, .09), (67, 2, 1.3, .08), (121, 3, 2.1, .06), (19, 1, 4, .10))); r = (.7 + 6.3 * x ** .8) * (1 + g * np.minimum(1, x * 6)); q = np.broadcast_to(x, r.shape)
+    A_ = np.stack([-11 - q * L, np.cos(a) * r, np.sin(a) * r + q * q * 5], -1).reshape(-1, 3); i = np.arange(N - 1)[:, None] * K + np.arange(K)[None]; j = np.arange(N - 1)[:, None] * K + (np.arange(K)[None] + 1) % K; I_ = np.concatenate([np.stack([i, j, j + K], -1).reshape(-1, 3), np.stack([i, j + K, i + K], -1).reshape(-1, 3)])
+    b = bpy.data.materials.new('asap'); b.use_nodes = True; t = b.node_tree; t.nodes.clear(); n = N(t); p = n('ShaderNodeTexCoord').outputs['Object']; s = n('ShaderNodeSeparateXYZ', {0: p}); u = n.m('DIVIDE', n.m('SUBTRACT', -11., s.outputs[0]), L); lw = n('ShaderNodeLayerWeight', {'Blend': .5}).outputs['Facing']
+    al = n.m('MULTIPLY', n.m('POWER', n.m('SUBTRACT', 1., lw), 1.5), n.m('MULTIPLY', n.rmp(u, .35, 1., 1., 0.), n.m('ADD', .62, n.m('MULTIPLY', n.noise(p, .22, 5., .62), .7)), clamp=True), clamp=True)
+    d = n('ShaderNodeAddShader', {0: n('ShaderNodeBsdfDiffuse', {0: rgb1(c)}).outputs[0], 1: n('ShaderNodeEmission', {0: rgb1(c), 1: .5}).outputs[0]}); t.links.new(n('ShaderNodeMixShader', {0: al, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: d.outputs[0]}).outputs[0], n('ShaderNodeOutputMaterial').inputs[0])
+    me = bpy.data.meshes.new('asap'); me.materials.append(b); buat(me, A_, None, None, None, I_, np.zeros(len(I_), 'i4')); me.shade_smooth(); return me
+def lintasUdara(dx=0., dy=0.):
+    # kapal lintasan hormat; dx, dy menganjak seluruh formasi untuk sudut kamera
+    o = M['lintas']['o']; R = []
+    for e in M['lintas']['L']:
+        T_ = Matrix.Translation((o[0] + e['x'] + dx, -(o[1] + e['z']), e['y'] + dy)); R.append(obj(e['n'], tpl(e['n'])[0], T_ @ Matrix.Rotation(-.035, 4, 'Y') @ Matrix.Scale(e['s'], 4)))
+        if e.get('asap'):
+            k = 'asap%s' % e['asap']
+            if k not in G: G[k] = [asapJet(e['asap'])]
+            R.append(obj('asap', G[k][0], T_)); R[-1].visible_shadow = False
+    return R
 log('trafik', nk)
 
 # ---------- langit
@@ -427,7 +445,7 @@ for v in PANDANGAN:
         dunia(sun, mode); so.matrix_world = Vector(sun).to_track_quat('Z', 'Y').to_matrix().to_4x4(); sl.energy, sl.color = dict(siang=(4.3, (1., .93, .83)), senja=(2.6, (1., .56, .28)), malam=(.012, (.6, .7, 1.)))[mode]; keadaan = k
         for P, a, b in EMI: P.inputs['Emission Strength'].default_value = dict(siang=a, senja=a + (b - a) * .55, malam=b)[mode]
         for q in LMP: q.outputs[0].default_value = dict(siang=0., senja=.45, malam=1.)[mode]
-    malamLampu((p[0], p[2]), mode != 'siang'); rumputDekat(p, g, v.get('rumput', 0)); ex = [kapal(*q) for q in v.get('kapal', [])]
+    malamLampu((p[0], p[2]), mode != 'siang'); rumputDekat(p, g, v.get('rumput', 0)); ex = [o for q in v.get('kapal', []) for o in kapal(*q)] + (lintasUdara(*v['lintas']) if v.get('lintas') and M.get('lintas') and ACARA == 'p' else [])
     a, b = Vector((p[0], -p[2], p[1])), Vector((g[0], -g[2], g[1])); q = (b - a).to_track_quat('-Z', 'Y'); co.matrix_world = Matrix.Translation(a) @ q.to_matrix().to_4x4(); cam.lens = v.get('lens', 35); cam.shift_y = 0
     if v.get('tegak'):  # garis menegak kekal tegak, seperti lensa arkitek
         f = b - a; h = Vector((f.x, f.y, 0)); co.matrix_world = Matrix.Translation(a) @ h.to_track_quat('-Z', 'Y').to_matrix().to_4x4(); cam.shift_y = f.z / h.length * cam.lens / 36
