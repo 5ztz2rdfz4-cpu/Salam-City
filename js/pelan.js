@@ -49,7 +49,7 @@ export const TEMPAT=[
  {id:'taman',nama:'Taman tepi tasik',ket:'Taman permainan, trek joging dan jeti bot untuk keluarga.',p:[-215,34,745],t:[-90,2,600]},
 ];
 export function* bina(font,o={}){kompaun.length=0;
-const w=new World();w.font=font;w.hd=o.hd;w.siap=o.siap;templat(w);templatBaru(w);A.templatLapangan(w,(n,f)=>w.template(n,f));Z.templatHaiwan(w);const R=rng(77);
+const w=new World();w.font=font;w.hd=o.hd;w.dekat=o.dekat;w.siap=o.siap;templat(w);templatBaru(w);A.templatLapangan(w,(n,f)=>w.template(n,f));Z.templatHaiwan(w);const R=rng(77);
 const TASIK=smooth([[-130,-1210],[60,-1180],[150,-1000],[190,-760],[300,-520],[400,-260],[440,0],[420,260],[440,480],[520,760],[560,1020],[480,1260],[300,1330],[170,1180],[40,960],[-90,720],[-200,480],[-260,240],[-290,0],[-280,-260],[-230,-470],[-190,-700],[-220,-960]],22,true).slice(0,-1).map(p=>[p[0],p[1]]);
 // ---------- tanah
 w.chunk('tanah');{const h=(x,z)=>{const dx=Math.max(0,-3300-x,x-4750),dz=Math.max(0,-2000-z,z-2300),d=Math.hypot(dx,dz);if(!d)return 0;const k=Math.min(1,d/3200);const n=(a,b,s,q)=>Math.sin(a/s+q)*Math.cos(b/s*1.13+q*2.1)+.5*Math.sin(a/s*2.3+b/s*1.7+q);const lx=z<3300?-2965-Math.max(0,z)*.024:-3040-(z-3300)*.045,lm=Math.min(1,Math.max(0,(Math.abs(x-lx)-150)/420)),lmb=Math.abs(z)<9600?lm*lm*(3-2*lm):1;return lmb*Math.max(0,k*k*(3-2*k)*(190+150*n(x,z,1500,1.3)+95*n(x,z,620,4.2)+38*n(x,z,260,2.2)))+lmb*Math.min(1,d/500)*(6+5*n(x,z,300,1))};
@@ -218,7 +218,7 @@ yield 'Membina litar dan stadium';
 w.chunk('sukan');const LT=smooth([[-2625,-1165],[-2443,-1362],[-2130,-1351],[-1832,-1308],[-1618,-1110],[-1733,-966],[-1948,-995],[-2080,-894],[-1915,-786],[-1634,-822],[-1542,-678],[-1618,-552],[-1997,-480],[-2162,-570],[-2354,-786],[-2542,-678],[-2625,-822],[-2608,-1002]],9,true);
 const ringL=[[-1482,-930],[-1470,-800],[-1452,-640],[-1470,-500],[-1545,-438],[-1800,-430],[-2010,-432],[-2210,-505],[-2420,-560],[-2620,-610],[-2705,-760],[-2715,-1000],[-2690,-1260],[-2570,-1440],[-2350,-1500],[-1960,-1490],[-1760,-1470],[-1580,-1380],[-1500,-1180],[-1482,-990]];
 const halangL=[];{const j=(p,r)=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<l;t+=6)halangL.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l,r])}};j(ringL,14);j([[-1902,-1160],[-1940,-1185],[-2010,-1190],[-2090,-1186],[-2150,-1130],[-2150,-1040],[-2140,-960],[-2142,-880],[-2170,-800],[-2130,-735],[-2060,-690],[-2010,-655]],8);j([[-1990,-560],[-1880,-556],[-1760,-570],[-1660,-610],[-1650,-690],[-1700,-735],[-1760,-720],[-1890,-735],[-1935,-705],[-1975,-625],[-2050,-590],[-1990,-560]],14);j([[-2290,-1120],[-2440,-1085],[-2490,-1030],[-2500,-988]],6);j([[-2470,-930],[-2546,-930]],50)}
-const infield=inset(LT.slice(0,-1),-34);w.flat('rumput',infield,.12,1);const LIT=F1.litar(w,LT,halangL);
+const infield=inset(LT.slice(0,-1),-34);w.flat('rumput',infield,.12,1);const LIT=F1.litar(w,LT,halangL);w.sorot=[{p:LT,W:22,k:.78}];
 {const ry=-.09;w.at(-2140,-1398,ry,()=>B.tribun(w,360));w.at(-2150,-1300,ry,()=>F1.bangunanPit(w))}
 
 // kemudahan litar: tribun selekoh, lebuh keliling, jambatan paddock, parkir dan skrin
@@ -388,6 +388,9 @@ w.chunk('hiasan');{const muat=(x,z,W,D,lv)=>{for(let i=-W/2;i<=W/2+.1;i+=2)for(l
   for(const[k,a,b,ry=0]of[['pancut',-1165,0],['bunga',-1165,-40],['bunga',-1165,40],['asap',-1010,-235],['asap',-1010,235],['asap',-60,1240],['gazebo',-330,1200],['pondok',-350,1230]]){const[x,z]=sp(a,b);taruh(k,x,z,-.976+ry,1,90)}}
 // kawasan turapan yang kosong diisi taman poket, kolam, kafe, pergola dan pokok (Dataran dan medan perarakan memang dibiar lapang)
 w.chunk('poket');const kp=kompaun.map(p=>inset(p,5)),dlm=(x,z)=>kp.some(p=>inPoly(p,x,z));w.poket=[L.isiKosong(w,[-2720,-1500,2200,1650],(x,z)=>!dlm(x,z),1),L.isiKosong(w,[-2720,-1500,1476,1650],(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||Math.abs(z+560)<70&&x<-660&&x>-1345||z<-1380&&Math.abs(x+430)<180),L.isiKosong(w,[1476,-1500,3100,1700],larang),L.isiKosong(w,[440,-1326,1456,-850],(x,z)=>x<560&&z<-880,1)];
+// baki simen yang tidak digunakan jadi laman rumput; Dataran, laman masjid dan perkuburan dikekalkan
+const lapangKekal=(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||z<-1380&&Math.abs(x+430)<180||x>-2440&&x<-1850&&z>-1400&&z<-1180;
+for(const o of[{jenis:[1]},{jenis:[2,3],tepi:8}])for(const[r,f]of[[[-2720,-1500,1476,1650],lapangKekal],[[1476,-1500,3100,1700],larang]])(w.hijau=w.hijau||[]).push(L.hijaukan(w,r,f,o));
 // rumpun pokok di kawasan hijau bandar
 for(let i=0;i<26000;i++){const x=-1345+R()*2820,z=-1345+R()*2980;if(w.o(x,z))continue;const n=Math.sin(x/53+2)*Math.cos(z/61)+Math.sin(x/21-z/27)*.4;if(n<.12)continue;const k=R();w.trees.push([x,z,k<.16?'payungan':k<.24?'palma':'pokok',.8+R()*.5]);w.occ[Math.floor((z-w.oz)/w.cs)*w.nx+Math.floor((x-w.ox)/w.cs)]=1.0;w.cepat=(w.cepat||0)+1}
 const P=w.trees;w.trees=[];for(const[x,z,k,s]of P){const q=w.o(x,z);if(q<2&&!larang(x,z))w.put(k,x,z,R()*6.28,[s*(.92+R()*.16),s*(.88+R()*.26),s*(.92+R()*.16)],[.82+R()*.34,.85+R()*.25,.78+R()*.3],.15)}

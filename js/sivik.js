@@ -14,7 +14,7 @@ export function barisBendera(w,x0,z0,x1,z1,jrk,h=9,L=2.6){const D=Math.hypot(x1-
 export function stadium(w){const N=w.hd?160:96,f=ell(1,1,N,3),a0=45,b0=64,P=(i,k,y)=>{const q=f[((i%N)+N)%N];return[q[0]*(a0+k),y,q[1]*(b0+k)]},gl=a=>Math.cos(a*2);
   const cc=(m,k0,y0,k1,y1,o={})=>{const H=Math.hypot(k1-k0,y1-y0);w.surf(m,(u,v)=>P(Math.round(u*N),k0+(k1-k0)*v,y0+(y1-y0)*v),N,o.nv||1,{uv:(u,v)=>[u*(o.L||480),v*H],...o})};
   // laman, padang dan papan iklan
-  cc('turap',48,.24,86,.24,{back:null});w.mark(ell(a0+86,b0+86,40,2.6),1);w.mark(ell(a0+60,b0+60,40,3),2);w.flat('padang',ell(a0,b0,48,3),.26);w.quad('padangBola',[-37,.44,55.5],[37,.44,55.5],[37,.44,-55.5],[-37,.44,-55.5],[[0,0],[1,0],[1,1],[0,1]]);
+  cc('turap',48,.24,86,.24,{back:null});w.mark(ell(a0+86,b0+86,40,2.6),1);w.tapak('turap',ell(a0+86,b0+86,40,2.6),.24);w.mark(ell(a0+60,b0+60,40,3),2);w.flat('padang',ell(a0,b0,48,3),.26);w.quad('padangBola',[-37,.44,55.5],[37,.44,55.5],[37,.44,-55.5],[-37,.44,-55.5],[[0,0],[1,0],[1,1],[0,1]]);
   for(const s of[-1,1]){// gol dengan jaring, papan iklan LED
     w.at(0,s*52.5,s>0?0:Math.PI,()=>{for(const x of[-3.66,3.66])w.beam('putih',[x,.4,0],[x,2.9,0],.14);w.beam('putih',[-3.72,2.86,0],[3.72,2.86,0],.14);w.quad('jaring',[-3.66,.45,2.2],[3.66,.45,2.2],[3.66,2.8,1],[-3.66,2.8,1],[[0,0],[7.3,0],[7.3,2.6],[0,2.6]]);for(const x of[-3.66,3.66])w.quad('jaring',[x,.45,0],[x,.45,2.2],[x,2.8,1],[x,2.8,0],[[0,0],[2.2,0],[1,2.4],[0,2.4]]);w.quad('jaring',[-3.66,2.8,1],[3.66,2.8,1],[3.66,2.8,0],[-3.66,2.8,0],[[0,0],[7.3,0],[7.3,1],[0,1]]);
       for(let i=0;i<8;i++){w.box(['cityHijau','navy','autoHitam','merah'][i%4],-28+i*8,.3,6.4,7.9,1,.25,{mark:0});w.at(-28+i*8,6.25,Math.PI,()=>barisSalam(w,['CITY','AIRLINES','AUTOMOBILE',null][i%4],.52,0,.46))}});

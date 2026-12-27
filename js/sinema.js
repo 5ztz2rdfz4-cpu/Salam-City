@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 // kab: ketumpatan, tinggi lapisan, jarak; bl: kilauan, am: ambang; gred: angkat bayang, kuatkan terang, tepu, kontras
 export const GAYA={
- siang:{kab:[.00012,110,1700],sin:.5,bl:.07,am:3.2,ao:1,basah:0,bayang:[.95,1.0,1.06],terang:[1.03,1.005,.965],tepu:1.30,kon:1.17,ex:1.06},
+ siang:{kab:[.00012,110,1700],sin:.5,bl:.07,am:3.2,ao:1,basah:0,bayang:[1.02,1.0,.985],terang:[1.03,1.005,.965],tepu:1.30,kon:1.17,ex:1.06},
  senja:{kab:[.00055,55,1500],sin:.42,bl:.13,am:1.7,ao:1,basah:.45,bayang:[.90,.98,1.14],terang:[1.06,1.0,.93],tepu:1.30,kon:1.17,ex:1.02},
- malam:{kab:[.0005,40,900],sin:.7,bl:.13,am:1.1,ao:.9,basah:1,bayang:[.92,1.0,1.10],terang:[1.04,1.0,.95],tepu:1.22,kon:1.24,ex:1.12}};
+ malam:{kab:[.0005,40,900],sin:.7,bl:.13,am:1.25,ao:.95,basah:.32,bayang:[.96,1.0,1.07],terang:[1.03,1.0,.96],tepu:1.16,kon:1.16,ex:1.15}};
 const VS='varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 const AM=`varying vec2 vUv;uniform sampler2D tC,tD;uniform vec4 uC;uniform mat4 iV,uV;uniform vec2 px;
 float lz(float d){return uC.z*uC.w/(uC.w-d*(uC.w-uC.z));}
@@ -58,7 +58,7 @@ if(uGB>0.&&z>7.){vec4 w=iV*vec4((uv*2.-1.)*uC.xy*z,-z,1.);vec4 q=uPV*w;vec2 v=(u
 vec2 f=fract(uv/hp-.5),b=(floor(uv/hp-.5)+.5)*hp;vec2 gg=vec2(0.);float ww=0.;for(int i=0;i<4;i++){vec2 k=vec2(i==1||i==3?1.:0.,i>1?1.:0.);vec4 q=texture2D(tG,b+k*hp);vec2 m=mix(1.-f,f,k);float w=m.x*m.y/(.02+abs(q.b-z)/z);gg+=q.rg*w;ww+=w;}gg/=ww;
 vec3 c=s.rgb;vec4 r=texture2D(tR,uv);float ao=mix(1.,gg.r,uAO*(1.-.45*smoothstep(1.,5.,max(c.r,max(c.g,c.b)))));c*=mix(vec3(ao),vec3(1.),.12*(1.-ao)*vec3(1.,.8,.7));c=mix(c,r.rgb,r.a);
 vec3 V=normalize((iV*vec4((uv*2.-1.)*uC.xy,-1.,0.)).xyz);float m=dot(V,uSun),ph=.03+.42/(12.57*pow(max(1.5776-1.52*m,.02),1.5));c+=uSc*(gg.g*ph*uSi);
-c=c*uE+texture2D(tB,uv).rgb*uBl;c=agx(c);float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(uBy,uTr,smoothstep(.12,.78,l));c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,uSat);c=mix(c,c*c*(3.-2.*c),(uKon-1.)*2.6);c=agi(clamp(c,0.,1.));c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+c=c*uE+texture2D(tB,uv).rgb*uBl;c=agx(c);float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(uBy,uTr,smoothstep(.12,.78,l));c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,uSat*mix(.66,1.,smoothstep(.10,.52,l)));c=mix(c,c*c*(3.-2.*c),(uKon-1.)*2.6);c=agi(clamp(c,0.,1.));c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
 vec2 q=uv-.5;c*=1.-dot(q,q)*.42;c+=(ign(gl_FragCoord.xy+fract(uT)*61.)-.5)*.011;gl_FragColor=vec4(c,1.);}`,{tG:{value:null},tR:{value:P.texture},tB:{value:BU[0].texture},uSun:L.u.sun,uSc:{value:new THREE.Color()},uBy:{value:new THREE.Vector3()},uTr:{value:new THREE.Vector3()},uSi:{value:1},uBl:{value:.1},uE:{value:1},uAO:{value:1},uSat:{value:1},uKon:{value:1},uT:U.masa,uGB:{value:0},uPV:{value:new THREE.Matrix4()},hp:{value:new THREE.Vector2()}},o.kabur?{KABUR:1}:{});
   let gy=GAYA.siang,W=0,H=0;const v2=new THREE.Vector2(),pv=new THREE.Matrix4(),kosong=t=>{R.setRenderTarget(t);R.setClearColor(0,0);R.clear(true,false,false)};let hidup={ao:o.ao>0,pantul:o.pantul>0};
   const saiz=()=>{R.getDrawingBufferSize(v2);if(v2.x===W&&v2.y===H)return;W=v2.x;H=v2.y;A.setSize(W,H);const h=k=>[Math.max(1,Math.ceil(W/k)),Math.max(1,Math.ceil(H/k))];for(const t of[...G,P,P2])t.setSize(...h(2));B.forEach((t,i)=>t.setSize(...h(2**(i+1))));BU.forEach((t,i)=>t.setSize(...h(2**(i+1))))};

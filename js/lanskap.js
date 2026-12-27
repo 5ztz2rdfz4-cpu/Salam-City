@@ -1,5 +1,6 @@
 // Landskap bandar: taman poket yang mengisi kawasan turapan kosong, taman Salam HQ, laman ketibaan airport, pintu pagar kediaman dan taman keluarga
-import {rect,rrect,ell,smooth,rng} from './kit.js';
+import * as THREE from 'three';
+import {rect,rrect,ell,smooth,rng,area,inPoly} from './kit.js';
 import * as B from './bangunan.js';
 import {tandaSalam,logoMuat,tembokNama,teksMuat} from './tanda.js';
 import {lampuTali} from './komersial.js';
@@ -38,12 +39,12 @@ const M={
 };
 // cari kawasan turapan yang masih kosong dan letak modul yang muat. kecuali(x,z) = kawasan yang memang mesti lapang
 export function isiKosong(w,[x0,z0,x1,z1],kecuali,rumput=0){const cs=w.cs,I0=Math.floor((x0-w.ox)/cs),J0=Math.floor((z0-w.oz)/cs),nx=Math.floor((x1-x0)/cs),nz=Math.floor((z1-z0)/cs),F=new Uint8Array(nx*nz),K=new Uint8Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=(J0+j)*w.nx+I0+i,x=w.ox+(I0+i+.5)*cs,z=w.oz+(J0+j+.5)*cs;if((rumput||w.pav[k])&&w.occ[k]===1&&!kecuali(x,z))F[j*nx+i]=1;if(w.occ[k]>1)K[j*nx+i]=1}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=(J0+j)*w.nx+I0+i,x=w.ox+(I0+i+.5)*cs,z=w.oz+(J0+j+.5)*cs;if((rumput||w.pav[k]===1)&&w.occ[k]===1&&!kecuali(x,z))F[j*nx+i]=1;if(w.occ[k]>1)K[j*nx+i]=1}
   const letak={},r=rng(909);let n=0,kira=0;const muat=(i,j,a,b)=>{if(i<0||j<0||i+a>nx||j+b>nz)return 0;for(let q=j;q<j+b;q++)for(let p=i;p<i+a;p++)if(!F[q*nx+p])return 0;return 1};
   const S=rumput?[['taman',95],['laman',95],['pergola',120],['anak',160],['seni',150],['bunga',48],['rumpun',13]]:[['taman',150],['air',150],['laman',105],['kafe',130],['pergola',100],['anak',230],['bunga',60],['seni',110],['jalur',26],['basikal',150],['kecil',20],['kotak',0],['taman',90],['laman',70],['bunga',34],['jalur',0],['kecil',0]];
   for(const[nama,jarak]of S){const m=M[nama],pad=m.W>12?1:0,A=Math.ceil(m.W/cs)+pad*2,D=Math.ceil(m.D/cs)+pad*2,L=letak[nama]=letak[nama]||[];const lompat=nama==='kotak'?3:nama==='rumpun'?2:1;
     for(let j=0;j<nz;j+=lompat)for(let i=0;i<nx;i+=lompat){if(!F[j*nx+i])continue;for(const put of(i+j)%2?[0,1]:[1,0]){const a=put?D:A,b=put?A:D;if(!muat(i,j,a,b))continue;const x=w.ox+(I0+i+a/2)*cs,z=w.oz+(J0+j+b/2)*cs;if(jarak&&L.some(q=>Math.hypot(q[0]-x,q[1]-z)<jarak))continue;
-        L.push([x,z]);n++;w.at(x,z,put?Math.PI/2:0,()=>m.f(w,r,n));for(let q=j;q<j+b;q++)for(let p=i;p<i+a;p++)F[q*nx+p]=0;for(let q=j+pad;q<j+b-pad;q++)for(let p=i+pad;p<i+a-pad;p++)w.occ[(J0+q)*w.nx+I0+p]=1;kira++;break}}}
+        L.push([x,z]);n++;w.at(x,z,put?Math.PI/2:0,()=>m.f(w,r,n));for(let q=j;q<j+b;q++)for(let p=i;p<i+a;p++)F[q*nx+p]=0;for(let q=j+pad;q<j+b-pad;q++)for(let p=i+pad;p<i+a-pad;p++){const K=(J0+q)*w.nx+I0+p;w.occ[K]=1;w.pav[K]=2}kira++;break}}}
   return Object.entries(letak).map(([k,v])=>k+':'+v.length).join(' ')}
 // ---------- taman Salam HQ: dua taman besar di utara dan selatan menara, teres kafe menghadap tasik. asal = pusat menara
 export function tamanHQ(w){for(const s of[-1,1])w.at(0,s*121,s>0?0:Math.PI,()=>{const r=rng(61+s);petak(w,264,84,{r:12});w.mark(rect(262,82),1,0,0);
@@ -122,3 +123,28 @@ export function parkirMotor(w,n=14){w.flat('tar',rect(n*1.05+1,5),.27,2);w.quad(
 export function rumahSampah(w){w.flat('konkrit',rect(13,9),.26,2);w.box('dinding',0,.26,-1.4,11,3.2,5,{cap:'kelabu'});w.box('hijau',0,3.1,1.2,11.2,.5,.2,{mark:0});w.text('tanda','PUSAT KITAR SEMULA',0,3.2,1.32,.32,.03);for(let i=0;i<4;i++)w.box(['navy','oren','hijau','kelabu'][i],-3.9+i*2.6,.28,2.2,1.4,1.3,1,{mark:0});pagarRenek(w,-6.6,-4.8,6.6,-4.8,'renek',1,.2)}
 export function pencawang(w){w.flat('konkrit',rect(11,9),.26,2);w.box('dinding',0,.26,0,8,3.4,5.6,{cap:'kelabu'});for(const x of[-2,2])w.box('kelabu',x,.4,2.84,2.4,2.5,.06,{mark:0});w.box('kuning',0,1.6,2.86,.7,.7,.05,{mark:0});for(const s of[-1,1])w.beam('hijau',[-5.4,1.1,s*4.3],[5.4,1.1,s*4.3],.06,1.7)}
 export function kolamKondo(w){w.box('kayu',0,.2,0,46,.2,26,{mark:0});w.mark(rect(46,26),2);const p=smooth([[-18,-6],[-6,-8],[8,-5],[18,-7],[19,4],[6,7],[-8,5],[-18,7]],2.6,true).slice(0,-1);w.prism('granit',p.map(q=>[q[0]*1.04,q[1]*1.08]),.3,.52,{mark:0});w.flat('kolam',p,.56);w.prism('granit',ell(3.8,2.8,20).map(q=>[q[0]-14,q[1]+10]),.4,.62,{mark:0});w.flat('kolam',ell(3.4,2.4,20).map(q=>[q[0]-14,q[1]+10]),.66);for(let i=0;i<9;i++){const x=-18+i*4.5;w.at(x,-11,0,()=>{w.box('putih',0,.4,0,.8,.3,1.9,{mark:0});w.quad('putih',[-.4,.72,-.9],[.4,.72,-.9],[.4,1.3,-1.5],[-.4,1.3,-1.5])});if(i%2)w.put('payung',x+2.2,-11.4,i,1,[.95,.94,.9],.4)}w.at(14,10.6,0,()=>{w.box('kacaLobi',0,.4,0,13,3.2,4,{mark:0,cap:'putih'});w.text('tanda','GIM  |  SAUNA',0,2.9,2.06,.42,.04)});for(const s of[-1,1])w.tree(s*21,9,'palma',.95);B.orang(w,10,38,20,801,.42)}
+
+// ---------- simen yang tidak digunakan ditukar jadi laman rumput: ruang turapan kosong dicari pada grid, dibulatkan, diberi bebendul dan pokok teduhan
+export function hijaukan(w,[x0,z0,x1,z1],kecuali,{jenis=[1],tepi=4.2,pokok=1}={}){const g=2,nx=Math.floor((x1-x0)/g),nz=Math.floor((z1-z0)/g),D=new Float32Array(nx*nz);
+  // 0 = mesti jauh (bangunan, jalan, kereta); tepi-.6 = boleh rapat (taman poket, rumput sedia ada, laluan sebelah)
+  for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const x=x0+(i+.5)*g,z=z0+(j+.5)*g,k=Math.floor((z-w.oz)/w.cs)*w.nx+Math.floor((x-w.ox)/w.cs),q=w.kelas[k];D[j*nx+i]=kecuali(x,z)?0:w.pav[k]===2?tepi-.6:w.guna[k]||q===5||!q?0:jenis.includes(q)?1e3:tepi-(jenis[0]===1?1.6:.8)}
+  const a=g,b=g*1.414;for(let j=1;j<nz;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(D[k])D[k]=Math.min(D[k],D[k-1]+a,D[k-nx]+a,D[k-nx-1]+b,D[k-nx+1]+b)}for(let j=nz-2;j>=0;j--)for(let i=nx-2;i>0;i--){const k=j*nx+i;if(D[k])D[k]=Math.min(D[k],D[k+1]+a,D[k+nx]+a,D[k+nx+1]+b,D[k+nx-1]+b)}
+  {const T=new Float32Array(D);for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(T[k])D[k]=Math.min(T[k]+.5,(T[k]*6+(T[k-1]+T[k+1]+T[k-nx]+T[k+nx])*2+T[k-nx-1]+T[k-nx+1]+T[k+nx-1]+T[k+nx+1])/18)}}
+  // kontur pada jarak tepi
+  const E=new Map(),kel=[];const e=(i,j,d)=>(j*nx+i)*2+d;const titik=(k)=>{const d=k&1,q=k>>1,i=q%nx,j=q/nx|0,A=D[q],B=D[d?q+nx:q+1],t=(tepi-A)/(B-A);return[x0+(i+.5+(d?0:t))*g,z0+(j+.5+(d?t:0))*g]};const seg=(p,q)=>{(E.get(p)||E.set(p,[]).get(p)).push(q);(E.get(q)||E.set(q,[]).get(q)).push(p)};
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i,c=(D[k]>tepi?1:0)|(D[k+1]>tepi?2:0)|(D[k+nx+1]>tepi?4:0)|(D[k+nx]>tepi?8:0);if(!c||c===15)continue;const U=e(i,j,0),R=e(i+1,j,1),B=e(i,j+1,0),L=e(i,j,1);const S={1:[[L,U]],2:[[U,R]],3:[[L,R]],4:[[R,B]],5:[[L,U],[R,B]],6:[[U,B]],7:[[L,B]],8:[[B,L]],9:[[U,B]],10:[[U,R],[B,L]],11:[[R,B]],12:[[R,L]],13:[[U,R]],14:[[L,U]]}[c];for(const[p,q]of S)seg(p,q)}
+  const guna=new Set();for(const s of E.keys()){if(guna.has(s))continue;const P=[];let p=s,l=-1;while(p!==undefined&&!guna.has(p)){guna.add(p);P.push(titik(p));const n=E.get(p).find(q=>q!==l&&!guna.has(q));l=p;p=n}if(P.length>5)kel.push(ringkas(P,.22))}
+  const luar=[],lubang=[];for(const P of kel){const A=Math.abs(area(P));let x=P[0][0],z=P[0][1];const i=Math.floor((x-x0)/g-.5),j=Math.floor((z-z0)/g-.5);
+    // arah: titik sedikit ke dalam poligon berada pada nilai tinggi = laman, rendah = lubang
+    let q=null;for(let u=0;u<P.length&&!q;u++){const m=P[u],n=P[(u+1)%P.length],l=Math.hypot(n[0]-m[0],n[1]-m[1]);if(l<.5)continue;const s=area(P)>0?1:-1;for(const t of[1,-1]){const c=[(m[0]+n[0])/2-(n[1]-m[1])/l*t*.8,(m[1]+n[1])/2+(n[0]-m[0])/l*t*.8];if(inPoly(P,c[0],c[1])){q=c;break}}}if(!q)continue;const v=nilai(D,nx,nz,(q[0]-x0)/g-.5,(q[1]-z0)/g-.5);if(v>tepi){if(A>42)luar.push({P,A,H:[]})}else if(A>3)lubang.push(P)}
+  for(const h of lubang){let t=null;for(const o of luar)if((!t||o.A<t.A)&&inPoly(o.P,h[0][0],h[0][1]))t=o;t?.H.push(h)}
+  const r=rng(4141),tanam=w.trees.filter(t=>t[0]>x0&&t[0]<x1&&t[1]>z0&&t[1]<z1).map(t=>[t[0],t[1],4]);let luas=0;for(const{P,A,H}of luar){let cm=-128;for(const p of P)cm=Math.max(cm,w.tinggi(p[0],p[1]));if(cm<0||cm>90)cm=Math.min(90,Math.max(20,cm));const y=cm/100+.07;luas+=A-H.reduce((s,h)=>s+Math.abs(area(h)),0);
+    const B=w.buf('lamanAtas'),v=p=>new THREE.Vector2(p[0],p[1]),C=area(P)<0?[...P].reverse():P,Q=H.map(h=>area(h)>0?[...h].reverse():h),n=B.p.length/3,T=THREE.ShapeUtils.triangulateShape(C.map(v),Q.map(h=>h.map(v)));for(const p of[C,...Q].flat())w.v(B,p[0],y,p[1],0,1,0,p[0],-p[1]);for(const[i,j,k]of T)B.i.push(n+i,n+k,n+j);
+    for(const L of[P,...H])w.ribbon('granit',[...L,L[0]],.32,y+.07,{closed:true,side:.14,mark:0});
+    let ax=1e9,bx=-1e9,az=1e9,bz=-1e9;for(const p of P){ax=Math.min(ax,p[0]);bx=Math.max(bx,p[0]);az=Math.min(az,p[1]);bz=Math.max(bz,p[1])}const dl=(x,z)=>inPoly(P,x,z)&&!H.some(h=>inPoly(h,x,z)),nl=(x,z)=>nilai(D,nx,nz,(x-x0)/g-.5,(z-z0)/g-.5);
+    for(let x=Math.ceil(ax);x<bx;x++)for(let z=Math.ceil(az);z<bz;z++)if(nl(x+.5,z+.5)>tepi+1.3&&dl(x+.5,z+.5)){w.lembutkan(x+.5,z+.5);const k=Math.floor((z+.5-w.oz)/w.cs)*w.nx+Math.floor((x+.5-w.ox)/w.cs);w.hy[k]=Math.round(y*100);w.kelas[k]=4;w.pav[k]=0;if(w.occ[k]===2)w.occ[k]=1}
+    // pokok teduhan, renek dan bunga: jarak semula jadi, tidak rapat ke laluan
+    for(let i=0,m=Math.min(400,A/9);i<m;i++){const x=ax+r()*(bx-ax),z=az+r()*(bz-az),d=nl(x,z);if(!dl(x,z)||d<tepi+1.1)continue;const t=pokok&&d>tepi+2.2&&r()<.55,R=t?8.5:2.4;if(!t&&r()<.55)continue;if(tanam.some(q=>Math.hypot(q[0]-x,q[1]-z)<Math.max(R,q[2])))continue;tanam.push([x,z,t?3.2:4]);if(t){const k=r();w.tree(x,z,k<.10?'payungan':k<.24?'palma':'pokok',.72+r()*.4)}else {const bg=r()<.4;for(let q=0,c=7;q<c;q++){const a=q*.898,R=q?1.15:0;w.put(bg&&q%2?'bunga':'renek',x+Math.cos(a)*R,z+Math.sin(a)*R,r()*6,(q?.72:1.05)+r()*.2,null,y-.02)}}}}
+  return`${luar.length} laman, ${luas/1e4>>0}.${Math.round(luas/1e3)%10} ha`}
+const nilai=(D,nx,nz,u,v)=>{const i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=nx-1||j>=nz-1)return 0;const a=u-i,b=v-j,k=j*nx+i;return(D[k]*(1-a)+D[k+1]*a)*(1-b)+(D[k+nx]*(1-a)+D[k+nx+1]*a)*b};
+const ringkas=(P,e)=>{const n=P.length,h=n>>1,G=(a,b)=>{const o=[];const f=(i,j)=>{const A=P[i%n],B=P[j%n],L=Math.hypot(B[0]-A[0],B[1]-A[1])||1e-6;let m=0,q=-1;for(let k=i+1;k<j;k++){const p=P[k%n],d=Math.abs((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))/L;if(d>m){m=d;q=k}}if(m>e){f(i,q);o.push(P[q%n]);f(q,j)}};f(a,b);return o};return[P[0],...G(0,h),P[h],...G(h,n)]};
