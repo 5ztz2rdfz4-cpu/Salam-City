@@ -247,19 +247,34 @@ def licin(me, w, seg=2):
     a = me.attributes.get('custom_normal'); 
     if a: me.attributes.remove(a)
     me.shade_smooth(); me.set_sharp_from_angle(angle=.6); return me
-BULAT = dict(bas=.13, basEkspres=.13, tren=.16, bomba=.09, ambulan=.12, treler=.06, polis=.05, troli=.05, bot=.05)
-def orang(nama, seed, tudung=False, jalan=0.):
+BULAT = dict(bas=.13, basEkspres=.13, tren=.16, bomba=.09, ambulan=.12, treler=.06, polis=.05, troli=.05, bot=.05, kebal=.05, pengangkut=.06, trakBerat=.06, trakBot=.04, kudaPolis=.04, pemain=.025)
+def orang(nama, seed, tudung=False, jalan=0., kawad=None):  # kawad = (gaya, bahan topi): 'dada' batang ringkas di dada, 'ayun' tangan kosong, 'tabik' tabik hormat
     P = lambda *q: np.array(q, float); L = []
     def bola(c, r, k, n=10):
         th = np.linspace(0, math.pi, n); q = [tiub(P(c[0], c[1], c[2] + r[2] * math.cos(th[i])), P(c[0], c[1], c[2] + r[2] * math.cos(th[i + 1])), max(.002, r[0] * math.sin(th[i])), max(.002, r[0] * math.sin(th[i + 1])), 10) for i in range(n - 1)]
         for a, i in q: a[:, 1] = c[1] + (a[:, 1] - c[1]) * r[1] / r[0]; L.append((a, i, k))
     def lengan(a, b, c, r0, r1, r2, k, k2=None): L.append((*tiub(P(*a), P(*b), r0, r1, 8), k)); L.append((*tiub(P(*b), P(*c), r1, r2, 8), k if k2 is None else k2)); bola(b, (r1, r1, r1), k, 6)
     j = jalan
-    for s in (1, -1): lengan((0, s * .09, .9), (.09 * j * s + .03 * j, s * .095, .5), (.17 * j * s - .05 * j, s * .09, .09), .085, .062, .045, 1); bola((.17 * j * s - .05 * j + .05, s * .09, .05), (.13, .05, .05), 3, 6); lengan((0, s * .2, 1.4), (-.09 * j * s, s * .245, 1.13), (-.10 * j * s + .07, s * .23, .88), .052, .043, .033, 0); bola((-.10 * j * s + .08, s * .23, .82), (.04, .03, .06), 2, 6)
+    if kawad:
+        gy, tp = kawad
+        if gy == 'tabik':
+            for s in (1, -1): lengan((0, s * .09, .9), (.01, s * .092, .5), (0, s * .09, .09), .088, .066, .052, 0); bola((.05, s * .09, .05), (.13, .05, .05), 3, 8)
+            lengan((0, .2, 1.4), (-.01, .25, 1.13), (.03, .235, .88), .054, .045, .036, 0); bola((.03, .235, .82), (.035, .03, .06), 2, 8); lengan((0, -.2, 1.4), (.1, -.54, 1.37), (.12, -.24, 1.6), .054, .046, .036, 0); bola((.115, -.17, 1.655), (.02, .075, .04), 2, 8); L.append((*tiub(P(.005, 0, 1.68), P(.005, 0, 1.80), .108, .102, 14), 3)); L.append((*tiub(P(.005, 0, 1.799), P(.005, 0, 1.801), .102, .001, 14), 3))
+        else:
+            lengan((0, -.09, .9), (.16, -.092, .54), (.31, -.09, .19), .09, .066, .052, 0); bola((.37, -.09, .17), (.13, .052, .055), 3, 6); lengan((0, .09, .9), (-.05, .092, .5), (-.17, .09, .1), .09, .066, .052, 0); bola((-.12, .09, .05), (.13, .052, .05), 3, 6)
+            if gy == 'dada':
+                for s in (1, -1): h = (.245, -s * .1, 1.32 if s > 0 else 1.12); lengan((0, -s * .2, 1.4), (.03, -s * .27, 1.13), h, .054, .045, .036, 0); bola(h, (.04, .04, .04), 2, 6)
+                L.append((*tiub(P(.265, .2, 1.0), P(.265, -.2, 1.42), .024, .024, 6), 3))
+            else: lengan((0, -.2, 1.4), (-.12, -.25, 1.15), (-.22, -.25, .92), .054, .045, .036, 0); bola((-.24, -.25, .87), (.035, .035, .05), 2, 6); lengan((0, .2, 1.4), (.14, .25, 1.16), (.3, .22, 1.0), .054, .045, .036, 0); bola((.33, .22, .98), (.045, .035, .04), 2, 6)
+            a, k = tiub(P(0, 0, .9), P(0, 0, .96), .168, .166, 12); a[:, 0] *= .66; L.append((a, k, 3))
+            if tp == 4: bola((-.01, -.015, 1.715), (.125, .125, .042), tp, 8); L.append((*tiub(P(0, 0, 1.665), P(0, 0, 1.70), .102, .108, 12), 3))
+            elif tp == 0: bola((0, 0, 1.725), (.14, .125, .036), 0, 8); L.append((*tiub(P(0, 0, 1.66), P(0, 0, 1.715), .1, .115, 12), 0)); bola((.105, 0, 1.672), (.06, .075, .012), 3, 6)
+            else: bola((0, 0, 1.68), (.135, .118, .105), tp, 10)
+    for s in () if kawad else (1, -1): lengan((0, s * .09, .9), (.09 * j * s + .03 * j, s * .095, .5), (.17 * j * s - .05 * j, s * .09, .09), .085, .062, .045, 1); bola((.17 * j * s - .05 * j + .05, s * .09, .05), (.13, .05, .05), 3, 6); lengan((0, s * .2, 1.4), (-.09 * j * s, s * .245, 1.13), (-.10 * j * s + .07, s * .23, .88), .052, .043, .033, 0); bola((-.10 * j * s + .08, s * .23, .82), (.04, .03, .06), 2, 6)
     z = [.86, .95, 1.08, 1.25, 1.40, 1.47]; r = [.165, .165, .145, .185, .19, .09]
     for i in range(5): a, k = tiub(P(0, 0, z[i]), P(0, 0, z[i + 1]), r[i], r[i + 1], 12); a[:, 0] *= .62; L.append((a, k, 0))
     if tudung: a, k = tiub(P(0, 0, .28), P(0, 0, .92), .24, .165, 12); a[:, 0] *= .75; L.append((a, k, 0)); bola((0, 0, 1.6), (.125, .11, .15), 3); a, k = tiub(P(0, 0, 1.36), P(0, 0, 1.56), .19, .11, 12); L.append((a, k, 3)); bola((.035, 0, 1.605), (.10, .078, .105), 2)
-    else: L.append((*tiub(P(0, 0, 1.44), P(0, 0, 1.55), .055, .05, 8), 2)); bola((.01, 0, 1.62), (.098, .078, .118), 2); bola((-.018, 0, 1.66), (.105, .088, .105), 3)
+    else: L.append((*tiub(P(0, 0, 1.44), P(0, 0, 1.55), .055, .05, 8), 2)); bola((.01, 0, 1.62), (.098, .078, .118), 2); bola((-.018, 0, 1.66 if not kawad else 1.645), (.105 if not kawad else .098, .088 if not kawad else .083, .105 if not kawad else .085), 3)
     A_, I_, m = gabung(L); me = bpy.data.meshes.new(nama)
     for k in OM: me.materials.append(k)
     buat(me, A_, None, None, None, I_, m); me.shade_smooth(); return me
@@ -267,7 +282,8 @@ def warna(nama, c, r=.8, tint=False):
     m = bpy.data.materials.new(nama); m.use_nodes = True; p = [x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'][0]; p.inputs['Base Color'].default_value = rgb1(c); p.inputs['Roughness'].default_value = r
     if tint: m.node_tree.links.new(m.node_tree.nodes.new('ShaderNodeObjectInfo').outputs['Color'], p.inputs['Base Color'])
     return m
-OM = [warna('kain', (1, 1, 1), .9, True), warna('seluar', (.035, .04, .06), .9), warna('kulitOrang', (.33, .18, .11), .55), warna('gelap', (.018, .015, .014), .7)]
+OM = [warna('kain', (1, 1, 1), .9, True), warna('seluar', (.035, .04, .06), .9), warna('kulitOrang', (.33, .18, .11), .55), warna('gelap', (.018, .015, .014), .7), warna('baretOrang', (.13, .008, .014), .85), warna('topiTentera', (.075, .095, .045), .8), warna('topiKuning', (.75, .48, .03), .4), warna('topiOren', (.80, .20, .02), .6)]
+for n_, g_, t_ in (('askar', 'dada', 4), ('askarTopi', 'dada', 5), ('askarSeragam', 'dada', 0), ('anggota', 'ayun', 0), ('anggotaBomba', 'ayun', 6), ('anggotaJPAM', 'ayun', 7), ('tabik', 'tabik', 3)): G[n_] = [orang(n_, 9, kawad=(g_, t_))]
 G['orang'] = [orang('orang0', 1), orang('orang1', 2, False, 1.), orang('orang2', 3, True), orang('orang3', 4, False, -1.), orang('orang4', 5, True)]
 
 # ---------- templat dan salinan
@@ -275,7 +291,7 @@ YZ = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); ZY = 
 def tpl(n):
     if n not in G: G[n] = [jala(n, [(b['m'], *baca(b)) for b in M['templat'][n]])]; n in BULAT and licin(G[n][0], BULAT[n])
     return G[n]
-SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
+SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, **{k: 1500 for k in ('askar', 'askarTopi', 'askarSeragam', 'anggota', 'anggotaBomba', 'anggotaJPAM', 'pemain', 'panjiM', 'panjiN', 'panjiC')}, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py')).read()); ids = opt('--v', '').split(',') if '--v' in A else [v['id'] for v in PANDANGAN]
 KAM = np.array([(v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[::2] for v in PANDANGAN if v['id'] in ids], 'f8')  # benda kecil yang jauh dari semua kamera tidak dimuatkan
 TINGGI = any((v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[1] > 120 for v in PANDANGAN if v['id'] in ids)

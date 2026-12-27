@@ -100,5 +100,5 @@ export class World{
   catat(s,W,H,y=0){const e=this.M.elements;(this.daftar=this.daftar||[]).push([s,W,H,e[12]+e[4]*(y+H*.35),e[13]+e[5]*(y+H*.35),e[14]+e[6]*(y+H*.35),e[8],e[9],e[10]])}
   lebarHuruf(str,size){if(!this.font)return 0;let a=1e9,b=-1e9;for(const s of this.font.generateShapes(str,100))for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}return(b-a)*size/100}
 }
-// laluan trafik: bahagian jalan yang ditutup (tutup=[x0,x1]) dikeluarkan, baki dipecah dua
-export const laluanTrafik=w=>w.paths.flatMap(P=>{if(!P.tutup)return[P];const[a,b]=P.tutup,f=P.p,n=f.length;return[f.filter(q=>q[0]<=a),f.filter(q=>q[0]>=b)].filter(p=>p.length>1).map(p=>({...P,p,n:Math.max(2,Math.round((P.n||8)*p.length/n))}))});
+// laluan trafik: bahagian jalan yang ditutup (tutup=[x0,x1], atau z jika paksi=1) dikeluarkan, baki dipecah dua
+export const laluanTrafik=w=>w.paths.flatMap(P=>{if(!P.tutup)return[P];const[a,b]=P.tutup,f=P.p,n=f.length,k=P.paksi||0;return[f.filter(q=>q[k]<=a),f.filter(q=>q[k]>=b)].filter(p=>p.length>1).map(p=>({...P,p,n:Math.max(2,Math.round((P.n||8)*p.length/n))}))});
