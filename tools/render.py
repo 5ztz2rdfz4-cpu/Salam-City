@@ -45,14 +45,30 @@ class N:
         return s('ShaderNodeMapRange', {0: x, 1: a, 2: b, 3: c, 4: d}, interpolation_type='SMOOTHSTEP' if smooth else 'LINEAR').outputs[0]
     def noise(s, v, sc, det=3., r=.55, dist=0.): return s('ShaderNodeTexNoise', {'Vector': v, 'Scale': sc, 'Detail': det, 'Roughness': r, 'Distortion': dist}).outputs[0]
 rgb1 = lambda c: (*c[:3], 1.)
-RUMPUT = {'rumput', 'semak', 'padang', 'hutan'}; TURAP = {'turap', 'turapGelap', 'konkrit', 'apron', 'trek', 'pasir'}; JALAN = {'blv', 'd4', 'd2', 'hw', 'lokal', 'tar', 'taxi', 'runway'}
+RUMPUT = {'rumput', 'semak', 'padang', 'hutan'}; TURAP = {'turap', 'turapGelap', 'konkrit', 'apron', 'trek', 'pasir', 'kerikil', 'batuPasir'}; JALAN = {'blv', 'd4', 'd2', 'hw', 'lokal', 'tar', 'tar2', 'taxi', 'runway'}
 PO = dict(garis=-5, garisKuning=-5, garisTaxi=-6, bekasTayar=-4, hutan=12, semak=11, rumput=10, air=9, pasir=8, padang=6, trek=7, turap=5, turapGelap=4, apron=4, tar=2, blv=1, d4=1, d2=1, lokal=1, taxi=2, runway=1)
-TINT = {'kereta', 'baju', 'dinding'}; EMI = []  # (nod, siang, malam)
+TINT = {'kereta', 'baju', 'dinding'}; EMI = []; LMP = []  # (nod, siang, malam); LMP: pancaran peta cahaya malam
 imgs = {}
 def img(f, data=False):
     if f not in imgs:
         im = bpy.data.images.load(f'{SRC}/{f}'); im.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; imgs[f] = im
     return imgs[f]
+def suluh(n, t, sh, base):
+    # cahaya lampu jalan, taman, apron dan litar daripada peta yang sama dengan paparan 3D
+    ox, oz, lx, lz = M['cahaya']; g = n('ShaderNodeNewGeometry'); s = n('ShaderNodeSeparateXYZ', {0: g.outputs['Position']}); u = n.m('DIVIDE', n.m('SUBTRACT', s.outputs[0], ox), lx); v = n.m('SUBTRACT', 1., n.m('DIVIDE', n.m('SUBTRACT', n.m('MULTIPLY', s.outputs[1], -1.), oz), lz))
+    L = n('ShaderNodeTexImage', {'Vector': n('ShaderNodeCombineXYZ', {0: u, 1: v}).outputs[0]}, image=img('cahaya.png', True), extension='CLIP').outputs[0]; nz = n('ShaderNodeSeparateXYZ', {0: g.outputs['Normal']}).outputs[2]
+    f = n.m('MULTIPLY', n.m('EXPONENT', n.m('DIVIDE', n.m('MAXIMUM', n.m('SUBTRACT', s.outputs[2], 5.), 0.), -11.)), n.rmp(nz, -1., 1., .22, 1., False)); e = n('ShaderNodeEmission', {'Color': n.mul(base, L), 'Strength': 0.}); st = n('ShaderNodeValue'); st.outputs[0].default_value = 0.; LMP.append(st)
+    t.links.new(n.m('MULTIPLY', f, st.outputs[0]), e.inputs[1]); return n('ShaderNodeAddShader', {0: sh, 1: e.outputs[0]}).outputs[0]
+def tingkap(n, uv, pos, T, em):
+    # setiap tingkap hidup atau padam sendiri; pejabat ikut zon, rumah ikut bilik
+    NN, MM, p, rumah = T; s = n('ShaderNodeSeparateXYZ', {0: uv}); q = n('ShaderNodeSeparateXYZ', {0: pos}); fl = lambda x: n.m('FLOOR', x); bg = n.m('ADD', n.m('MULTIPLY', fl(n.m('DIVIDE', q.outputs[0], 83.)), 7.), n.m('MULTIPLY', fl(n.m('DIVIDE', q.outputs[1], 83.)), 31.))
+    cx = n.m('ADD', fl(n.m('MULTIPLY', s.outputs[0], float(NN))), n.m('MULTIPLY', bg, 3.)); cy = n.m('ADD', fl(n.m('MULTIPLY', s.outputs[1], float(MM))), bg); H = lambda a, b, z: n('ShaderNodeTexWhiteNoise', {'Vector': n('ShaderNodeCombineXYZ', {0: a, 1: b, 2: z}).outputs[0]}, noise_dimensions='3D').outputs[0]
+    if rumah:
+        on = n.m('LESS_THAN', H(cx, cy, 1.), p); w = n.mix(H(cx, cy, 2.), rgb1([1., .56, .27]), rgb1([1., .80, .55])); c = n.mix(n.m('LESS_THAN', H(cx, cy, 3.), .30), w, rgb1([.80, .92, 1.])); k = n.m('ADD', .22, n.m('MULTIPLY', n.m('POWER', H(cx, cy, 4.), 1.4), .78))
+    else:
+        rw = H(cy, bg, 5.); zw = n.m('ADD', 3., fl(n.m('MULTIPLY', rw, 5.))); z = fl(n.m('DIVIDE', n.m('ADD', cx, fl(n.m('MULTIPLY', rw, 13.))), zw)); on = n.m('MULTIPLY', n.m('LESS_THAN', H(z, cy, 6.), n.m('MULTIPLY', p, n.m('ADD', 1., n.m('MULTIPLY', n.m('GREATER_THAN', rw, .86), .7)))), n.m('GREATER_THAN', rw, .14)); on = n.m('MULTIPLY', on, n.m('GREATER_THAN', H(cx, cy, 7.), .07)); on = n.m('MAXIMUM', on, n.m('MULTIPLY', n.m('GREATER_THAN', H(cx, cy, 8.), .955), .7))
+        c = n.mix(H(z, cy, 9.), rgb1([1., .70, .40]), rgb1([1., .93, .82])); k = n.m('MULTIPLY', n.m('ADD', .38, n.m('MULTIPLY', H(z, cy, 10.), .62)), n.m('ADD', .82, n.m('MULTIPLY', H(cx, cy, 11.), .18)))
+    v = n('ShaderNodeVectorMath', {0: c}, operation='SCALE'); n.l.new(n.m('MULTIPLY', on, k), v.inputs['Scale']); return n.mul(em, v.outputs[0])
 mats = {}
 def mat(k):
     if k in mats: return mats[k]
@@ -102,7 +118,13 @@ def mat(k):
         if isinstance(v, bpy.types.NodeSocket): t.links.new(v, I[q])
         else: I[q].default_value = v
     if bump: t.links.new(bump, I['Normal'])
-    if b.get('emi'): t.links.new(tx('emi').outputs[0], I['Emission Color']); EMI.append((P, b.get('siang') or 0., 1.35))
+    if b.get('emi'):
+        em = tx('emi').outputs[0]
+        if b.get('tingkap'): em = tingkap(n, uv, pos, b['tingkap'], em)
+        t.links.new(em, I['Emission Color']); EMI.append((P, b.get('siang') or 0., 1.5 if b.get('tingkap') else 1.1))
+    elif k == 'kacaRumah':  # tingkap rumah: ikut rumah dan tingkat
+        oi = n('ShaderNodeObjectInfo').outputs['Random']; tg = n.m('GREATER_THAN', n('ShaderNodeSeparateXYZ', {0: pos}).outputs[2], 3.25); H = lambda z: n('ShaderNodeTexWhiteNoise', {'Vector': n('ShaderNodeCombineXYZ', {0: n.m('MULTIPLY', oi, 997.), 1: tg, 2: z}).outputs[0]}, noise_dimensions='3D').outputs[0]
+        on = n.m('MULTIPLY', n.m('LESS_THAN', H(1.), n.m('SUBTRACT', .68, n.m('MULTIPLY', tg, .22))), n.m('ADD', .10, n.m('MULTIPLY', H(2.), .32))); v = n('ShaderNodeVectorMath', {0: n.mix(H(3.), rgb1([1., .58, .30]), rgb1([1., .80, .56]))}, operation='SCALE'); n.l.new(on, v.inputs['Scale']); t.links.new(v.outputs[0], I['Emission Color']); EMI.append((P, 0., 1.1))
     elif b.get('e'): I['Emission Color'].default_value = rgb1(lin(b['e'])); EMI.append((P, .12 * b['ei'], {'lampuLitar': 60., 'led': 14., 'lampuDepan': 16., 'lampuBelakang': 5.}.get(k, 1.6 * b['ei'])))
     sh = P.outputs[0]
     if k == 'kacaJernih':
@@ -111,13 +133,14 @@ def mat(k):
     if k == 'buih': sh = n('ShaderNodeMixShader', {0: .42, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
     if b.get('alfa'):
         al = n.m('GREATER_THAN', mp.outputs[1], .4); sh = n('ShaderNodeMixShader', {0: al, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
+    if not (b.get('e') or b.get('water') or b.get('alfa') or k in ('kacaJernih', 'buih', 'cermin')) and isinstance(base, bpy.types.NodeSocket): sh = suluh(n, t, sh, base)
     t.links.new(sh, out.inputs[0]); return m
 
 def daunMat(nama, c1, c2, tr=.45, gl=.5, attr=True):
     m = bpy.data.materials.new(nama); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); n = N(t); out = n('ShaderNodeOutputMaterial'); oi = n('ShaderNodeObjectInfo'); r = n('ShaderNodeAttribute', attribute_name='rw').outputs['Fac']
     c = n.mix(r, rgb1(c1), rgb1(c2)); c = n.mul(c, n.mix(oi.outputs['Random'], rgb1([.72, .80, .72]), rgb1([1.28, 1.12, .92]))); c = n.mul(c, oi.outputs['Color'])
     p = n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': gl, 'Specular IOR Level': .35}); tl = n('ShaderNodeBsdfTranslucent', {'Color': n.mul(c, rgb1([1.45, 1.5, .55]))})
-    t.links.new(n('ShaderNodeMixShader', {0: tr, 1: p.outputs[0], 2: tl.outputs[0]}).outputs[0], out.inputs[0]); return m
+    t.links.new(suluh(n, t, n('ShaderNodeMixShader', {0: tr, 1: p.outputs[0], 2: tl.outputs[0]}).outputs[0], c), out.inputs[0]); m.cycles.emission_sampling = 'NONE'; return m
 
 # ---------- jasad
 def baca(e):
@@ -250,12 +273,16 @@ YZ = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); ZY = 
 def tpl(n):
     if n not in G: G[n] = [jala(n, [(b['m'], *baca(b)) for b in M['templat'][n]])]; n in BULAT and licin(G[n][0], BULAT[n])
     return G[n]
-SAL = []
-for n, c in M['inst'].items():
+SAL = []; KECIL = {'renek': 900, 'bunga': 900, 'penyekat': 1100, 'orang': 700, 'bangku': 700, 'kubur': 900, 'lampuTaman': 1200, 'kon': 700, 'motor': 900, 'bantalRel': 1200, 'payung': 1300, 'mejaTaman': 700, 'kusyen': 500, 'tong': 500}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py')).read()); ids = opt('--v', '').split(',') if '--v' in A else [v['id'] for v in PANDANGAN]
+KAM = np.array([(v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[::2] for v in PANDANGAN if v['id'] in ids], 'f8')  # benda kecil yang jauh dari semua kamera tidak dimuatkan
+TINGGI = any((v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[1] > 120 for v in PANDANGAN if v['id'] in ids)
+for n, c in sorted(M['inst'].items()):  # nama tersusun ikut abjad: Blender sisip di hujung senarai, bukan cari dari mula
     if n not in M['templat'] and n not in G: continue
     a = np.fromfile(f'{SRC}/i_{n}.bin', 'f4').reshape(-1, 19); mm = a[:, :16].reshape(-1, 4, 4).transpose(0, 2, 1); mm = YZ @ mm @ ZY; g = tpl(n)
-    for i in range(len(a)):
-        h = (i * 7919) % 104729; o = bpy.data.objects.new(f'{n}.{i}x', g[h % len(g)]); o.matrix_world = Matrix(mm[i]) if n not in ('pokok', 'hutan', 'payungan') else Matrix(mm[i]) @ Matrix.Diagonal((.86 + (h % 37) / 37 * .34, .86 + (h % 41) / 41 * .34, .80 + (h % 53) / 53 * .42, 1.)); o.color = (*map(float, a[i, 16:]), 1.); col.objects.link(o); SAL.append((n, o))
+    dekat = np.sqrt(((a[:, None, [12, 14]] - KAM[None]) ** 2).sum(2)).min(1) < KECIL.get(n, 2600 if n in ('sedan', 'suv', 'pokok', 'palma') and not TINGGI else 1e9)
+    for i in np.flatnonzero(dekat).tolist():
+        h = (i * 7919) % 104729; o = bpy.data.objects.new(f'zz{n}.{i:06d}x', g[h % len(g)]); o.matrix_world = Matrix(mm[i]) if n not in ('pokok', 'hutan', 'payungan') else Matrix(mm[i]) @ Matrix.Diagonal((.86 + (h % 37) / 37 * .34, .86 + (h % 41) / 41 * .34, .80 + (h % 53) / 53 * .42, 1.)); o.color = (*map(float, a[i, 16:]), 1.); col.objects.link(o); SAL.append((n, o))
 log('salinan', len(SAL))
 
 # ---------- trafik dan tren
@@ -305,9 +332,9 @@ def malamLampu(p, on):
     lampu.clear()
     if not on: return
     a = np.array([[x[0], x[1], x[2]] for x in M['lampu'] if x[3] == 'lampu']); d = np.hypot(a[:, 0] - p[0], a[:, 1] - p[1])
-    if 'jln' not in bpy.data.lights: l = bpy.data.lights.new('jln', 'SPOT'); l.energy = 5200; l.color = (1, .72, .42); l.spot_size = 2.5; l.spot_blend = .8; l.shadow_soft_size = .3
-    for i in np.argsort(d)[:420]:
-        if d[i] > 1500: break
+    if 'jln' not in bpy.data.lights: l = bpy.data.lights.new('jln', 'SPOT'); l.energy = 1500; l.color = (1, .72, .42); l.spot_size = 2.5; l.spot_blend = .8; l.shadow_soft_size = .3
+    for i in np.argsort(d)[:90]:
+        if d[i] > 420: break
         x, z, r = a[i]; lampu.append(obj(f'jln{i}x', bpy.data.lights['jln'], Matrix.Translation((x + math.cos(r) * 2.6, -(z - math.sin(r) * 2.6), 9.4))))
 
 # ---------- rumput dekat kamera
@@ -333,15 +360,16 @@ def rumputDekat(p, t, jar):
         for j in range(na):
             an = az + (j / na - .5) * 1.5 + r.normal() * .02; x, y = c[0] + math.cos(an) * q, c[1] + math.sin(an) * q; h = b.ray_cast(Vector((x, y, 60.)), Vector((0, 0, -1.)))
             if h[0] is None or not K[h[2]]: continue
+            tepi = [b.ray_cast(Vector((x + ex, y + ey, 60.)), Vector((0, 0, -1.))) for ex, ey in ((.95, .95), (-.95, .95), (.95, -.95), (-.95, -.95))]
+            if any(q_[0] is None or not K[q_[2]] or abs(q_[0].z - h[0].z) > .06 for q_ in tepi): continue
             rump.append(obj(f'rmp{m}x', G['rumputan'][m % 4], Matrix.Translation(h[0]) @ Matrix.Rotation(r.random() * 6.28, 4, 'Z') @ Matrix.Scale(r.uniform(.9, 1.35), 4))); m += 1
     log('rumput', m)
 
 # ---------- pandangan
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py')).read())
 C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = opt('--ad', .02); C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; C.max_bounces = 7; C.diffuse_bounces = 3; C.glossy_bounces = 4; C.transmission_bounces = 2; C.transparent_max_bounces = 12; C.sample_clamp_indirect = 6; C.sample_clamp_direct = 0; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True; C.blur_glossy = .6
 S.render.use_persistent_data = True; S.render.resolution_x, S.render.resolution_y = W, H; S.render.resolution_percentage = 100; vl = S.view_layers[0]; vl.use_pass_mist = True
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '16'
-ids = opt('--v', '').split(',') if '--v' in A else [v['id'] for v in PANDANGAN]; keadaan = None
+keadaan = None
 for v in PANDANGAN:
     if v['id'] not in ids: continue
     t = next((q for q in M['tempat'] if q['id'] == v.get('dari', v['id'])), None); p, g = v.get('p') or t['p'], v.get('t') or t['t']; mode = v.get('m', 'siang'); el, az = v.get('mat', dict(siang=(40, 200), senja=(5, 262), malam=(30, 120))[mode]); el, az = math.radians(el), math.radians(az)
@@ -349,6 +377,7 @@ for v in PANDANGAN:
     if k != keadaan:
         dunia(sun, mode); so.matrix_world = Vector(sun).to_track_quat('Z', 'Y').to_matrix().to_4x4(); sl.energy, sl.color = dict(siang=(4.3, (1., .93, .83)), senja=(2.6, (1., .56, .28)), malam=(.012, (.6, .7, 1.)))[mode]; keadaan = k
         for P, a, b in EMI: P.inputs['Emission Strength'].default_value = dict(siang=a, senja=a + (b - a) * .55, malam=b)[mode]
+        for q in LMP: q.outputs[0].default_value = dict(siang=0., senja=.45, malam=1.)[mode]
     malamLampu((p[0], p[2]), mode != 'siang'); rumputDekat(p, g, v.get('rumput', 0)); ex = [kapal(*q) for q in v.get('kapal', [])]
     a, b = Vector((p[0], -p[2], p[1])), Vector((g[0], -g[2], g[1])); q = (b - a).to_track_quat('-Z', 'Y'); co.matrix_world = Matrix.Translation(a) @ q.to_matrix().to_4x4(); cam.lens = v.get('lens', 35); cam.shift_y = 0
     if v.get('tegak'):  # garis menegak kekal tegak, seperti lensa arkitek
