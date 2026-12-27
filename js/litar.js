@@ -1,0 +1,64 @@
+// Litar ikut kriteria utama litar Formula 1: trek 15 m, grid 22 petak berselang 8 m, pit lane 12 m,
+// kawasan larian asfalt dan kerikil pada selekoh, TecPro, pagar serpihan, pos marshal, jalan servis.
+import {rect,rrect,ell,rng} from './kit.js';
+import {teksMuat,barisSalam} from './tanda.js';
+import * as B from './bangunan.js';
+const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+export function litar(w,LT,halang){
+  const N=LT.length-1,M=i=>(i%N+N)%N;let A=0;for(let i=0;i<N;i++)A+=LT[i][0]*LT[i+1][1]-LT[i+1][0]*LT[i][1];const arah=Math.sign(A);
+  const T=[],K=[],S=[0];for(let i=0;i<N;i++){const a=LT[M(i-2)],b=LT[M(i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);T.push([(b[0]-a[0])/l,(b[1]-a[1])/l]);S.push(S[i]+Math.hypot(LT[i+1][0]-LT[i][0],LT[i+1][1]-LT[i][1]))}
+  for(let i=0;i<N;i++){const a=LT[M(i-3)],b=LT[i],c=LT[M(i+3)],L=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);K.push(2*((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/(L(a,b)*L(b,c)*L(a,c))*arah)}
+  const n=i=>{const t=T[M(i)];return[t[1]*arah,-t[0]*arah]},P=(i,o)=>{const p=LT[M(i)],q=n(i);return[p[0]+q[0]*o,p[1]+q[1]*o]};
+  const D=(s,o)=>{s=(s%S[N]+S[N])%S[N];let i=0;while(S[i+1]<s)i++;const t=(s-S[i])/(S[i+1]-S[i]),a=P(i,o),b=P(i+1,o),h=T[M(i)];return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,h:-Math.atan2(h[1],h[0])}};
+  const PIT=[30,108],pit=i=>i>PIT[0]&&i<PIT[1];
+  // jarak penghadang setiap sisi: rapat di laluan lurus, luas pada selekoh, ikut ruang yang ada
+  const bebas=(x,z,i,r)=>{for(const h of halang)if(Math.abs(h[0]-x)<r+h[2]&&Math.abs(h[1]-z)<r+h[2]&&Math.hypot(h[0]-x,h[1]-z)<r+h[2])return false;for(let j=0;j<N;j+=2){const d=Math.min(M(i-j),M(j-i));if(d>30&&Math.hypot(LT[j][0]-x,LT[j][1]-z)<30)return false}return true};
+  const BR={};for(const s of[1,-1]){const had=[],mau=[];for(let i=0;i<N;i++){let m=15;while(m<54&&bebas(...P(i,s*(m+10)),i,2))m+=2;had.push(m);let k=0;for(let j=i-7;j<=i+8;j++)k=Math.max(k,K[M(j)]*s);mau.push(k>1/240?25+Math.min(28,k*1400):15)}let b=mau.map((q,i)=>Math.min(q,had[i]));for(let r=0;r<3;r++)b=b.map((q,i)=>{let t=0;for(let j=-4;j<=4;j++)t+=b[M(i+j)];return Math.min(had[i],t/9)});BR[s]=b}
+  const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],petak=(m,i,s,a0,b0,a1,b1,y,mk=0)=>w.flat(m,[P(i,s*a0),P(i+1,s*a1),P(i+1,s*b1),P(i,s*b0)],y,mk);
+  for(const s of[1,-1]){const b=BR[s],pg=[];for(let i=0;i<N;i++){const j=M(i+1),dl=s<0&&pit(i);
+      const lebar=!dl&&b[i]>20&&b[j]>20;petak('padang',i,s,7,dl?18:lebar?9.4:b[i]+1,7,dl?18:lebar?9.4:b[j]+1,.2,2);if(dl)continue;
+      if(!(s<0&&pit(j)))petak('tar2',i,s,b[i]+3.2,b[i]+7.4,b[j]+3.2,b[j]+7.4,.24,2);petak('rumput',i,s,b[i]+1,b[i]+3.2,b[j]+1,b[j]+3.2,.19,2);
+      if(lebar){const a0=9+(b[i]-11)*.5,a1=9+(b[j]-11)*.5;petak('tar2',i,s,8.6,a0,8.6,a1,.27,2);petak('kerikil',i,s,a0-.05,b[i]+1,a1-.05,b[j]+1,.24,2);
+        // jalur cat pada asfalt larian
+        for(const q of[.2]){const u=lerp(P(i,s*9),P(i+1,s*9),q),v=lerp(P(i,s*9),P(i+1,s*9),q+.36),e0=9+(a0-9)*.55,e1=9+(a1-9)*.55,u1=lerp(P(i,s*e0),P(i+1,s*e1),q),v1=lerp(P(i,s*e0),P(i+1,s*e1),q+.36);w.flat(i%2?'biruPolis':'garis',[u,v,v1,u1],.31)}
+        const p=P(i,s*(b[i]-1)),q=P(i+1,s*(b[j]-1));w.beam(i%5===2?'garis':'biruPolis',[p[0],.62,p[1]],[q[0],.62,q[1]],1.3,1.2);w.beam('merah',[p[0],1.26,p[1]],[q[0],1.26,q[1]],1.32,.12)}
+      // pagar serpihan 3.8 m di belakang penghadang
+      const p=P(i,s*(b[i]+.7)),q=P(i+1,s*(b[j]+.7)),l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(s>0||b[i]>20){w.quad('jaring',[p[0],.9,p[1]],[q[0],.9,q[1]],[q[0],4.5,q[1]],[p[0],4.5,p[1]],[[0,0],[l/1.6,0],[l/1.6,2.2],[0,2.2]]);w.beam('keluli',[p[0],4.5,p[1]],[q[0],4.5,q[1]],.07);w.box('keluli',p[0],0,p[1],.13,4.6,.13,{mark:0})}pg.push(P(i,s*b[i]))}
+    const br=s>0?[...pg,pg[0]]:[];if(s>0)w.ribbon('keluli',br,.3,1.05,{closed:1,side:.9,mu:1,mark:0});else{const q=[];for(let i=PIT[1];i<=N+PIT[0];i++)q.push(P(i,-BR[-1][M(i)]));w.ribbon('keluli',q,.3,1.05,{side:.9,mu:1,mark:0})}}
+  // kerb merah putih pada selekoh sahaja, panjang jalur sebenar
+  for(let i=0;i<N;i++){let k=0;for(let j=-4;j<=5;j++)k=Math.max(k,Math.abs(K[M(i+j)]));if(k<1/330)continue;for(const s of[1,-1]){if(s<0&&pit(i))continue;for(let q=0;q<4;q++){const a=P(i,s*7.5),b=P(i+1,s*7.5),c=P(i,s*8.9),d=P(i+1,s*8.9);w.flat((i*4+q)%2?'garis':'merah',[lerp(a,b,q/4),lerp(a,b,(q+1)/4),lerp(c,d,(q+1)/4),lerp(c,d,q/4)],.365)}}}
+  // trek
+  w.ribbon('tar',LT,15,.33,{closed:1,mu:1,mark:2});for(const s of[-1,1])w.ribbon('garis',LT,.25,.38,{closed:1,off:s*7.3,mu:1,mark:0});
+  {const j=[];for(let i=0;i<=N;i++){let k=0;for(let q=-6;q<=6;q++)k+=K[M(i+q)]/13;j.push(P(i,-4.6*Math.max(-1,Math.min(1,k*90))*1))}w.ribbon('getahTrek',j,3.4,.352,{closed:1,mu:1,mark:0})}// garisan lumba: bekas tayar
+  // grid mula: 22 petak berselang, 8 m setiap kereta
+  const s0=S[73],R=rng(77);for(let k=0;k<22;k++){const d=D(s0-3-k*8,k%2?-3.3:3.3);w.at(d.x,d.z,d.h,()=>{w.flat('garis',rect(.18,2.7),.385);for(const e of[-1,1])w.flat('garis',rect(1.3,.16).map(p=>[p[0]-.6,p[1]+e*1.3]),.385)});const c=[[.75,.06,.07],[.05,.13,.33],[.92,.42,.05],[.02,.36,.33],[.86,.87,.88],[.04,.27,.6],[.05,.3,.2],[.12,.13,.15],[.55,.05,.1],[.9,.72,.1],[.35,.38,.42]][k>>1];w.put('kumba',...(q=>[q.x,q.z])(D(s0-6.1-k*8,k%2?-3.3:3.3)),d.h,1,c,.345)}
+  {const d=D(s0+1.2,0);w.at(d.x,d.z,d.h,()=>{w.flat('garis',rect(1.8,14.6),.386);for(let i=0;i<24;i++)for(let k=0;k<3;k++)if((i+k)%2)w.flat('hitam',rect(.6,.608).map(p=>[p[0]-.6+k*.6,p[1]-6.99+i*.608]),.39)})}
+  {const d=D(s0+9,0);w.at(d.x,d.z,d.h,()=>{for(const s of[-1,1])for(const e of[-.7,.7]){w.beam('putih',[e,0,s*12],[e,10.5,s*12],.28);for(let i=0;i<5;i++)w.beam('putih',[e,i*2.1,s*12],[-e,(i+1)*2.1,s*12],.14)}w.box('navy',0,7.6,0,1.6,2.9,24.6,{under:true,mark:0});w.box('emas',0,10.5,0,1.8,.14,24.8,{mark:0});for(const s of[-1,1])barisSalam(w,'AUTOMOBILE',8.5,0,1.02,s*Math.PI/2,s*.84);
+      for(let i=0;i<5;i++){w.box('hitam',-1.15,5.8,-3.2+i*1.6,.4,1.7,.9,{under:true,mark:0});for(const y of[6.05,6.8])w.cyl('hitam',-1.38,y,-3.2+i*1.6,.3,.3,.02,10);for(const y of[6.1,6.85])w.box('merahLampu',-1.37,y,-3.2+i*1.6,.06,.42,.42,{mark:0})}})}
+  // pit lane 12 m bersambung ke trek di kedua-dua hujung
+  const of=i=>6+22*Math.min(sm((i-PIT[0])/15),sm((PIT[1]-i)/17)),pl=[];for(let i=PIT[0];i<=PIT[1];i++)pl.push(P(i,-of(i)));w.ribbon('padang',pl,20,.21,{mu:1,mark:2});w.ribbon('tar',pl,12,.336,{mu:1,mark:2});for(const e of[-5.7,5.7])w.ribbon('garis',pl.slice(6,-6),.2,.385,{off:e,mu:1,mark:0});w.ribbon('garis',pl.slice(16,-18),.16,.385,{off:arah*0,mu:1,mark:0});
+  for(const i of[45,92]){const a=P(i,-22.3),b=P(i,-33.7);w.beam('garis',[a[0],.385,a[1]],[b[0],.385,b[1]],.5,.02);const c=P(i,-20);w.at(c[0],c[1],D(S[i],0).h+(i<60?-1:1)*Math.PI/2*1,()=>{w.cyl('keluli',0,.2,0,.07,.07,3,6);w.cyl('merah',0,2.4,0,0,0,.01,3);w.box('garis',0,2.3,0,1.3,1.3,.08,{under:true,mark:0});teksMuat(w,'tanda','80',0,2.62,.05,.7,1.1,.03);teksMuat(w,'tanda','80',0,2.62,-.05,.7,1.1,.03,Math.PI)})}
+  // dinding pit, pagar dan pos pasukan
+  const dp=[];for(let i=46;i<=91;i++)dp.push(P(i,-18));w.ribbon('garis',dp,.45,1.2,{side:1.1,mu:1,mark:0});for(let i=0;i<dp.length-1;i++){const p=dp[i],q=dp[i+1];w.quad('jaring',[p[0],1.2,p[1]],[q[0],1.2,q[1]],[q[0],3.4,q[1]],[p[0],3.4,p[1]],[[0,0],[5,0],[5,1.4],[0,1.4]]);w.box('keluli',p[0],1.1,p[1],.1,2.35,.1,{mark:0})}
+  const WP=['merah','navy','oren','teal','garis','biruPolis','hijau','hitam','merah','kuning','kelabu'];for(let k=0;k<11;k++){const d=D(S[73]-140+k*20,-20);w.at(d.x,d.z,d.h,()=>{w.box('kelabu',0,.33,0,5.4,.9,1.6,{mark:0});w.box(WP[k],0,3.2,.1,6,.18,2.6,{mark:0,under:true});for(const e of[-2.7,2.7])w.beam('hitam',[e,1.2,-.6],[e,3.2,-.6],.1);w.box('skrin',0,1.7,-.5,4.6,.8,.08,{mark:0})})}
+  // pos marshal bernombor dengan panel lampu, setiap 200 m
+  let no=0;for(let i=9;i<N-4;i+=22){no++;const p=P(i,BR[1][i]+2);w.at(p[0],p[1],D(S[i],0).h,()=>{w.box('kelabu',0,0,0,3.4,.9,2.4,{mark:0});w.box('oren',0,.9,.55,3,2.1,1.2,{mark:0});w.box('putih',0,3.3,0,3.8,.16,2.9,{mark:0,under:true});for(const e of[-1.7,1.7])w.beam('kelabu',[e,.9,-1.1],[e,3.3,-1.1],.1);teksMuat(w,'tanda',String(no),0,1.4,-.06,1.1,2.4,.05,arah>0?Math.PI:0);w.cyl('keluli',3.2,0,-1,.08,.08,3.4,6);w.box('hitam',3.2,3.3,-1,1.3,1.3,.25,{mark:0,under:true});w.box('hijauLampu',3.2,3.45,-1.14,1,1,.04,{mark:0})})}
+  // papan jarak brek 150/100/50 sebelum selekoh tajam
+  for(let i=0;i<N;i++){if(!(Math.abs(K[i])>1/90&&Math.abs(K[M(i-1)])<=1/90))continue;for(const m of[150,100,50]){const s=K[i]>0?1:-1,d=D(S[i]-22-m,s*11);w.at(d.x,d.z,d.h-Math.PI/2,()=>{for(const e of[-.5,.5])w.cyl('keluli',e,.2,0,.04,.04,1.2,5);w.box('garis',0,.9,0,1.5,1.1,.08,{under:true,mark:0});teksMuat(w,'tanda',String(m),0,1.18,.05,.62,1.3,.02);teksMuat(w,'tanda',String(m),0,1.18,-.05,.62,1.3,.02,Math.PI)})}}
+  return{P,D,S,BR,K}}
+// ---------- bangunan pit: 22 garaj, suite VIP, podium, pusat media, menara kawalan perlumbaan. Hadapan -z ke pit lane
+export function bangunanPit(w){const WP=['merah','navy','oren','teal','garis','biruPolis','hijau','hitam','merah','kuning','kelabu'];w.flat('konkrit',rect(400,64),.3,2);
+  w.box('konkrit',0,.3,-2,264,.12,16.4,{mark:2});w.box('dinding',0,.3,3,264,5.6,6,{mark:0});for(let i=0;i<=22;i++)w.box('dinding',-132+i*12,.3,-5,.6,5.6,10.4,{mark:0});w.box('putih',0,5.9,-2.6,266,.9,18,{under:'kelabu',mark:0});
+  for(let i=0;i<22;i++){const x=-126+i*12,k=i>>1;w.box('garis',x,.42,-.1,11.4,5.4,.1,{mark:0,cap:null});w.box(WP[k],x,2.6,-.2,11.4,1.1,.1,{mark:0,cap:null});if(i%3!==1)w.put('kumba',x,-5.6,Math.PI/2*(i%2?1:1),1,[[.75,.06,.07],[.05,.13,.33],[.92,.42,.05],[.02,.36,.33],[.86,.87,.88],[.04,.27,.6],[.05,.3,.2],[.12,.13,.15],[.55,.05,.1],[.9,.72,.1],[.35,.38,.42]][k],.43);for(const e of[-4.6,4.6])w.box(e>0?'merah':'hitam',x+e,.42,-1.2,1.3,1.1,.7,{mark:0});w.box('led',x,5.7,-4,7,.12,.5,{under:true,mark:0});w.box(WP[k],x,5.3,-10.25,11.4,.62,.14,{under:true,mark:0});
+    // petak berhenti pit
+    if(i%2===0){const X=x+6;for(const[a,b,W,D]of[[0,-12.4,14,.2],[0,-17.2,14,.2],[-7,-14.8,.2,5],[7,-14.8,.2,5]])w.flat('kuning',rect(W,D).map(p=>[p[0]+X+a,p[1]+b]),.345)}}
+  w.prism('kacaLobi',rect(258,13).map(p=>[p[0],p[1]-1.5]),6.8,11,{snap:3,mark:0,cap:null});w.box('cermin',0,6.8,-11.3,266,1.15,.08,{cap:'keluli',mark:0});w.box('putih',0,11,-2.6,266,.6,18.4,{under:'kayu',mark:0});w.prism('kacaLobi',rect(200,11).map(p=>[p[0]+14,p[1]-1]),11.6,15.4,{snap:3,mark:0,cap:null});w.box('cermin',14,11.6,-11.3,206,1.15,.08,{cap:'keluli',mark:0});
+  w.surf('logamPutih',(u,v)=>[(u-.5)*276,16.2+2.4*Math.sin(u*Math.PI)+1.6*(1-v)-v*.2,-15+v*25],40,5,{back:'putih',thick:.4});for(let i=0;i<=16;i++){const x=-128+i*16;w.beam('putih',[x,6.8,-10.8],[x,17.4,-13.4],.3);w.beam('putih',[x,11.4,5.6],[x,16.6,7.6],.26)}for(let i=0;i<18;i++)w.box('solar',-116+i*13.6,18+1.8*Math.sin((i+.5)/18*Math.PI),1,10,.12,8,{mark:0});
+  B.orang(w,60,240,3,171,6.85);B.orang(w,40,190,3,172,11.65);
+  // podium di atas pit lane
+  w.at(-30,-13.5,0,()=>{w.box('putih',0,6.2,0,22,.6,7,{under:'putih',mark:0});for(const e of[-9,9])w.beam('putih',[e,.3,2.6],[e,6.3,0],.6);[[0,1.5],[-3.4,1],[3.4,.6]].forEach(([x,h],i)=>{w.box('garis',x,6.8,.6,3.2,h,2.4,{mark:0});teksMuat(w,'tanda',String(i+1),x,6.95,-.62,.7*Math.min(1,h),2,.04,Math.PI)});w.box('autoHitam',0,6.8,3.1,15,5,.3,{mark:0});barisSalam(w,'AUTOMOBILE',8.6,0,1.3,Math.PI,-2.9);w.box('cermin',0,6.8,-3.4,22,1.1,.06,{cap:'keluli',mark:0})});
+  // menara kawalan perlumbaan
+  w.at(151,-3,0,()=>{w.prism('kacaLobi',rrect(22,18,4,4),.3,17,{snap:3,cap:'putih'});w.prism('putih',rrect(26,22,6,5),17,17.8,{under:'putih',mark:0});w.prism('cermin',rrect(25,21,6,5),17.8,22.4,{mark:0,cap:null});w.prism('putih',rrect(28,24,7,5),22.4,23.3,{under:'putih',cap:'solar',mark:0});w.box('navy',0,13.4,-9.3,20,2.6,.3,{under:true,mark:0});teksMuat(w,'tanda','RACE CONTROL',0,14.1,-9.5,1.3,18,.08,Math.PI);w.cyl('keluli',0,23.3,0,.2,.08,8,6);w.cyl('putih',5,23.3,2,1.1,.9,1.2,14)});
+  w.at(-151,-3,0,()=>{w.prism('kacaLobi',rrect(24,18,4,4),.3,11,{snap:3,cap:'kelabu'});w.prism('putih',rrect(28,22,6,5),11,11.8,{under:'kayu',cap:'solar',mark:0});w.box('navy',0,8,-9.3,20,2.4,.3,{under:true,mark:0});teksMuat(w,'tanda','MEDIA CENTRE',0,8.6,-9.5,1.2,18,.08,Math.PI)});
+  // paddock: treler, rumah pasukan dan laluan peminat
+  for(let i=0;i<14;i++)w.put('treler',-176+i*20,22,Math.PI/2,1,i%3?null:[.9,.9,.92],.32);w.flat('laman',rect(300,42).map(p=>[p[0]-45,p[1]+53]),.29,2);for(let i=0;i<11;i++)w.at(-182+i*27,56,0,()=>{const m=WP[i];w.box('kacaLobi',0,.3,0,21,3.6,13,{cap:null,mark:0});w.box('putih',0,3.9,0,22.4,.5,15,{under:'putih',mark:0});w.box(i%2?'kacaLobi':'cermin',0,4.4,.8,20,3.3,11,{cap:null,mark:0});w.box(m,0,7.7,.4,22.4,.8,14,{cap:'solar',under:'putih',mark:0});w.box(m,0,3.95,-7.6,22.5,.45,.2,{mark:0});for(const e of[-7,0,7])w.put('payung',e,-11,i+e,.9,m==='hitam'?[.15,.16,.18]:null,.3);for(const e of[-11.6,11.6])w.put('renek',e,-7,i,.8,null,.3)});B.orang(w,70,290,10,173,.32,0)}
