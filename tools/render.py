@@ -124,7 +124,7 @@ def mat(k):
         t.links.new(em, I['Emission Color']); EMI.append((P, b.get('siang') or 0., 1.5 if b.get('tingkap') else 1.1))
     elif k == 'kacaRumah':  # tingkap rumah: ikut rumah dan tingkat
         oi = n('ShaderNodeObjectInfo').outputs['Random']; q = n('ShaderNodeSeparateXYZ', {0: pos}); tg = n.m('GREATER_THAN', q.outputs[2], 3.25); blk = n.m('ADD', n.m('FLOOR', n.m('DIVIDE', q.outputs[0], 3.7)), n.m('MULTIPLY', n.m('FLOOR', n.m('DIVIDE', q.outputs[1], 3.7)), 57.)); H = lambda z: n('ShaderNodeTexWhiteNoise', {'Vector': n('ShaderNodeCombineXYZ', {0: n.m('ADD', n.m('FLOOR', n.m('MULTIPLY', oi, 997.)), blk), 1: tg, 2: z}).outputs[0]}, noise_dimensions='3D').outputs[0]
-        on = n.m('MULTIPLY', n.m('LESS_THAN', H(1.), n.m('SUBTRACT', .74, n.m('MULTIPLY', tg, .18))), n.m('ADD', .22, n.m('MULTIPLY', H(2.), .55))); v = n('ShaderNodeVectorMath', {0: n.mix(H(3.), rgb1([1., .58, .30]), rgb1([1., .80, .56]))}, operation='SCALE'); n.l.new(on, v.inputs['Scale']); t.links.new(v.outputs[0], I['Emission Color']); EMI.append((P, 0., 1.1))
+        on = n.m('MULTIPLY', n.m('LESS_THAN', H(1.), n.m('SUBTRACT', .74, n.m('MULTIPLY', tg, .18))), n.m('ADD', .22, n.m('MULTIPLY', H(2.), .55))); v = n('ShaderNodeVectorMath', {0: n.mix(H(3.), rgb1([.62, .27, .09]), rgb1([.66, .40, .19]))}, operation='SCALE'); n.l.new(on, v.inputs['Scale']); t.links.new(v.outputs[0], I['Emission Color']); EMI.append((P, 0., 1.1))
     elif b.get('e'): I['Emission Color'].default_value = rgb1(lin(b['e'])); EMI.append((P, .12 * b['ei'], {'lampuLitar': 60., 'led': 14., 'lampuDepan': 16., 'lampuBelakang': 5.}.get(k, 1.6 * b['ei'])))
     sh = P.outputs[0]
     if k == 'kacaJernih':
