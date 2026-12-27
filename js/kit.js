@@ -16,6 +16,12 @@ export const ell=(a,b,n=32,e=2)=>Array.from({length:n},(_,i)=>{const t=i/n*Math.
 class Senarai{constructor(T){this.a=new T(96);this.length=0}
   push(){const n=arguments.length,k=this.length;if(k+n>this.a.length){const b=new this.a.constructor(Math.max(k+n,Math.ceil(this.a.length*1.6)));b.set(this.a);this.a=b}for(let i=0;i<n;i++)this.a[k+i]=arguments[i];return this.length=k+n}
   get isi(){return this.a.subarray(0,this.length)}}
+// salinan templat dalam satu tatasusunan padat: 16 nombor kedudukan + 3 nombor warna setiap satu
+export class Salinan{constructor(n=32){this.a=new Float32Array(19*n);this.length=0}
+  tambah(e,c){const k=this.length*19;if(k+19>this.a.length){const b=new Float32Array(Math.ceil(this.a.length/19*1.6)*19);b.set(this.a);this.a=b}this.a.set(e,k);this.a.set(c,k+16);this.length++}
+  satu(i){const k=i*19;return{m:{elements:this.a.subarray(k,k+16)},c:this.a.subarray(k+16,k+19)}}
+  *[Symbol.iterator](){for(let i=0;i<this.length;i++)yield this.satu(i)}
+  filter(f){const s=new Salinan(this.length||1);for(const o of this)if(f(o))s.tambah(o.m.elements,o.c);return s}}
 export const isi=b=>b.p.isi?{p:b.p.isi,n:b.n.isi,u:b.u.isi,c:b.c.isi,i:b.i.isi}:b;
 // bahan lantai keras: petak yang masih kosong di atasnya diisi taman poket (lanskap.js)
 const TURAP=new Set(['turap','granit','konkrit','turapGelap','marmar']);
@@ -29,7 +35,7 @@ export class World{
   template(n,fn){const c=this.cur,o=this.markOn,s=this.stack;this.cur=new Map();this.stack=[new THREE.Matrix4()];this.markOn=false;fn();this.tpl.set(n,this.cur);this.cur=c;this.markOn=o;this.stack=s}
   buf(m){let b=this.cur.get(m);if(!b)this.cur.set(m,b={p:new Senarai(Float32Array),n:new Senarai(Float32Array),u:new Senarai(Float32Array),c:new Senarai(Float32Array),i:new Senarai(Uint32Array)});return b}
   tint(r=1,g=r,b=r){this.color=[r,g,b];return this}
-  put(name,x,z,ry=0,s=1,col=null,y=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),typeof s==='number'?V(s,s,s):V(...s));if(!this.inst.has(name))this.inst.set(name,[]);const mm=this.M.clone().multiply(m);this.inst.get(name).push({m:mm,c:col||[1,1,1]});if(this.markOn&&!/^(orang|bunga|renek|lampuTaman)$/.test(name)){const e=mm.elements,q=/^(kedai|kd|teres|semi|banglo|apt)/.test(name)?9.5:/^(bas|treler|bomba)/.test(name)?5:.5;this.pakai([[e[12]-q,e[14]-q],[e[12]+q,e[14]-q],[e[12]+q,e[14]+q],[e[12]-q,e[14]+q]])}}
+  put(name,x,z,ry=0,s=1,col=null,y=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),typeof s==='number'?V(s,s,s):V(...s));if(!this.inst.has(name))this.inst.set(name,new Salinan());const mm=this.M.clone().multiply(m);this.inst.get(name).tambah(mm.elements,col||[1,1,1]);if(this.markOn&&!/^(orang|bunga|renek|lampuTaman)$/.test(name)){const e=mm.elements,q=/^(kedai|kd|teres|semi|banglo|apt)/.test(name)?9.5:/^(bas|treler|bomba)/.test(name)?5:.5;this.pakai([[e[12]-q,e[14]-q],[e[12]+q,e[14]-q],[e[12]+q,e[14]+q],[e[12]-q,e[14]+q]])}}
   tree(x,z,kind='pokok',s=1){const p=V(x,0,z).applyMatrix4(this.M);this.trees.push([p.x,p.z,kind,s])}
   lamp(x,z,ry=0,k='lampu'){const p=V(x,0,z).applyMatrix4(this.M);const f=V(1,0,0).applyAxisAngle(V(0,1,0),ry).transformDirection(this.M);this.lamps.push([p.x,p.z,Math.atan2(-f.z,f.x),k])}
   w2(x,z){const e=this.M.elements;return[e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14]]}

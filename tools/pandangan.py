@@ -19,7 +19,7 @@ PANDANGAN = [
  dict(id='perarakan-kebal', p=[-706,5.5,-538.5], t=[-778,5,-572], lens=22, mat=(38,150)),
  dict(id='perarakan-balai', p=[-776.6,15.1,-609.4], t=[-800,3,-560], lens=18, mat=(38,115)),
  dict(id='perarakan-laut', p=[-946,5.2,-540.5], t=[-985,3,-562], lens=22, mat=(38,150)),
- dict(id='perarakan-polis', p=[-1131,5.5,-540.5], t=[-1165,2,-560], lens=22, mat=(38,150)),
+ dict(id='perarakan-polis', p=[-1137.5,4.6,-544.5], t=[-1160,2.2,-561], lens=22, mat=(38,150)),
  dict(id='perarakan-udara', p=[-575,70,-450], t=[-745,0,-568], lens=24, mat=(38,150)),
  dict(id='majlis', lens=28, mat=(38,200)),
  dict(id='jambatan', lens=30, mat=(32,330)),
