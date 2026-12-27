@@ -30,6 +30,7 @@ const sekali=(n,v,o={})=>{if(v<.01||!X||X.state!=='running')return false;const b
 const Z={airport:[['terminal',1,340]],satelit:[['terminal',.75,430]],hangar:[['jetjauh',.4,320]],kargo:[['jetjauh',.35,420]],spotter:[['riuh',.55,150],['budak',.4,150,'s']],'spotter-timur':[['riuh',.5,150],['budak',.35,150,'s']],
   central:[['terminal',1,250]],konvensyen:[['riuh',.9,200]],mall:[['riuh',1,240]],hq:[['pejabat',1,200],['air',.3,170]],teknologi:[['pejabat',1,300]],majlis:[['pejabat',.9,210],['air',.3,160]],niaga:[['pejabat',.7,240],['riuh',.5,240]],
   masjid:[['air',.6,270],['burung',1,300,'s']],dakwah:[['burung',.9,230,'s'],['riuh',.3,200,'s']],kubur:[['burung',1,260,'s'],['angin',.5,260]],showroom:[['riuh',.4,150]],auto:[['riuh',.35,220]],
+  restoran:[['riuh',.8,130],['budak',.3,130,'s']],minyak:[['riuh',.25,140]],bengkel:[['riuh',.3,130]],
   selera:[['riuh',1,220],['pasar',.45,220]],pasaraya:[['riuh',.9,210]],pasar:[['pasar',1,270]],santai:[['pasar',.75,270],['budak',.6,270,'s'],['burung',.5,270,'s']],
   hospital:[['hospital',1,190]],universiti:[['riuh',.55,300],['burung',.7,300,'s']],sekolah:[['sekolah',1,290,'s']],dewan:[['budak',.7,190,'s'],['riuh',.5,190]],timur:[['sekolah',.5,420,'s'],['riuh',.4,420]],
   landed:[['burung',.8,300,'s'],['budak',.4,260,'s']],banglo:[['burung',.9,280,'s'],['air',.25,280]],kondo:[['budak',.5,230,'s'],['air',.3,230]],apartment:[['budak',.6,250,'s'],['riuh',.25,250]],

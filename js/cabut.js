@@ -1,8 +1,8 @@
 // Pokok, bunga dan lampu yang jatuh tepat di atas jalan atau lorong kereta: dibuang selepas bandar siap dibina. Senarai dijana oleh ujian permukaan.
 export const CABUT=[[-2977,-2264],[-2932,-1652],[-2468,-912],[-2079,-639],[-2051,-884],[-1985,98],[-1985,99],[-1663,519],[-1662,233],[-1661,230],[-1661,233],[-1661,521],[-1661,522],[-1660,517],[-1659,235],[-1658,518],[-1658,521],[-1657,232],[-1643,-1434],[-1609,297],[-1526,231],[-1526,521],[-1402,0],[-1395,0],[-1362,-551],[-1362,648],[-1362,901],[-1362,1656],[-1361,1643],[-1360,61],[-1340,61],[-1201,-289],[-1200,-289],[-1079,-1240],[-1078,-959],[-1078,-921],[-998,-418],[-987,662],[-944,-241],[-944,-240],[-943,-241],[-943,-240],[-942,-240],[-904,423],[-685,-237],[-675,-237],[-668,0],[-651,662],[-633,904],[-591,1545],[-559,617],[-432,-444],[-386,640],[51,1545],[458,-556],[638,-696],[669,-695],[1310,-765],[1332,-765],[1336,-765],[1472,756],[1476,1009],[1478,1008],[1480,1261],[1492,756],[1494,756],[1501,1345],[1501,1373],[1502,1303],[1502,1332],[1502,1345],[1502,1359],[1503,1303],[1503,1318],[1564,1523],[1753,1207],[1761,1537],[1767,716],[1896,757],[1922,663],[1922,670],[1924,666],[1924,673],[2119,1263],[3462,-1023]];
 // ruang di hadapan papan nama besar: tiada pokok, supaya papan nampak penuh [x tengah, z tengah, separuh lebar, separuh dalam]
-const PAPAN=[[850,200,27,24],[980,-692,21,30]];const depan=(x,z)=>PAPAN.some(p=>Math.abs(x-p[0])<p[2]&&Math.abs(z-p[1])<p[3]);
-export function cabut(w){
+const PAPAN=[[850,192,31,32],[980,-692,21,30]];
+export function cabut(w){const papan=[...PAPAN,...(w.tamanKom||[]).map(t=>[t[0],t[1]+20,25,13])],depan=(x,z)=>papan.some(p=>Math.abs(x-p[0])<p[2]&&Math.abs(z-p[1])<p[3]);
   // tanaman yang jatuh di atas laluan taman yang baru disambungkan
   const G=new Map();for(const S of w.laluanBaru||[])for(const p of S){const k=(p[0]>>2)+','+(p[1]>>2);G.has(k)?G.get(k).push(p):G.set(k,[p])}
   const atas=(x,z,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of G.get(((x>>2)+i)+','+((z>>2)+j))||[])if(Math.hypot(p[0]-x,p[1]-z)<r)return true;return false};

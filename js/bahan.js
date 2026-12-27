@@ -116,6 +116,7 @@ export const BAHAN={
   tar:{t:()=>{const[a,g]=flat3(512,512,'#505256');noise(g,512,512,24,1);blobs(g,512,512,50,20,80,['#424448','#66686c'],.12);return a},r:.92,tile:[14,14]},tar2:{t:()=>{const[a,g]=flat3(512,512,'#6a6c6f');noise(g,512,512,24,1);blobs(g,512,512,50,20,80,['#5c5e62','#7a7c80'],.12);return a},r:.92,tile:[14,14]},getahTrek:{t:()=>{const[a,g]=flat3(128,512,'#505256');for(const[x,W]of[[34,34],[82,34]]){const G=g.createLinearGradient(x-W/2,0,x+W,0);G.addColorStop(0,'rgba(34,35,38,0)');G.addColorStop(.5,'rgba(34,35,38,.62)');G.addColorStop(1,'rgba(34,35,38,0)');g.fillStyle=G;g.fillRect(x-W/2,0,W*1.5,512)}noise(g,128,512,24,1);return a},r:.8,tile:[3.4,14]},merahLampu:{c:[220,30,28],r:.4,e:[255,40,30],ei:5},
   apron:{t:()=>panel([158,158,152],128,128,2,12,.09),r:.85,tile:[30,30]},
   konkrit:{t:()=>panel([190,188,182],256,128,2,12,.05),r:.82,tile:[8,8]},
+  cncMerah:{c:[122,38,45],r:.45},cncJingga:{c:[222,134,40],r:.45},
   putih:{t:()=>panel([238,238,234],256,128,2,5,.03),r:.42,tile:[6,6]},
   dinding:{t:()=>{const[a,g]=flat3(256,256,'#efece4');noise(g,256,256,10,1);blobs(g,256,256,20,20,70,['#dcd8cc','#fff'],.08);return a},r:.85,tile:[5,5]},
   kelabu:{t:()=>panel([96,100,104],256,128,2,8,.05),r:.55,tile:[6,6]},hitam:{c:[34,37,41],r:.4,m:.3},trim:{c:[226,226,222],r:.6},
