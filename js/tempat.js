@@ -43,7 +43,7 @@ export const TEMPAT=[
  {k:'Rumah',id:'landed',nama:'Rumah landed',ket:'Taman berpagar dengan satu pintu masuk berpengawal, kelab penduduk, surau dan taman permainan.',p:[-905,19,866],t:[-934,4,940]},
  {id:'banglo',nama:'Banglo tepi tasik',ket:'Banglo dan rumah berkembar berpagar, dengan taman tepi tasik.',p:[-330,20,960],t:[-250,3,1080]},
  {id:'kondo',nama:'Kondo',ket:'Menara kondo berpagar dan berpengawal, dengan lobi, kolam, gelanggang tenis dan parking podium.',p:[-1395,70,235],t:[-1590,28,420]},
- {id:'apartment',nama:'Apartment',ket:'Apartment berpagar dengan pondok guard, lobi, taman permainan, surau dan parking setiap blok.',p:[-1330,60,-1010],t:[-1175,16,-1180]},
+ {id:'apartment',nama:'Apartment',ket:'Apartment berpagar dengan pondok guard, lobi, taman permainan, surau dan parking setiap blok.',p:[-930,46,-1105],t:[-1070,12,-1185]},
  {id:'timur',nama:'Bandar timur',ket:'Kejiranan lengkap di sebelah airport: sekolah rendah dan menengah, kedai, Salam Mart, klinik, stesen minyak, pasar, apartment dan kondo.',p:[1440,150,1560],t:[1760,4,1010]},
  {k:'Riadah',id:'keluarga',nama:'Taman Keluarga dan zoo',ket:'Zoo dengan kawasan haiwan luas, rumah burung berkubah, tasik, taman permainan air dan laluan teduh untuk keluarga.',p:[-2560,92,640],t:[-2390,4,390]},
  {id:'taman',nama:'Taman tepi tasik',ket:'Taman permainan, trek joging dan jeti bot untuk keluarga.',p:[-215,34,745],t:[-90,2,600]},
