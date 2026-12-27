@@ -39,7 +39,7 @@ const M={
 };
 // cari kawasan turapan yang masih kosong dan letak modul yang muat. kecuali(x,z) = kawasan yang memang mesti lapang
 export function isiKosong(w,[x0,z0,x1,z1],kecuali,rumput=0){const cs=w.cs,I0=Math.floor((x0-w.ox)/cs),J0=Math.floor((z0-w.oz)/cs),nx=Math.floor((x1-x0)/cs),nz=Math.floor((z1-z0)/cs),F=new Uint8Array(nx*nz),K=new Uint8Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=(J0+j)*w.nx+I0+i,x=w.ox+(I0+i+.5)*cs,z=w.oz+(J0+j+.5)*cs;if((rumput||w.pav[k]===1)&&w.occ[k]===1&&!kecuali(x,z))F[j*nx+i]=1;if(w.occ[k]>1)K[j*nx+i]=1}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=(J0+j)*w.nx+I0+i,x=w.ox+(I0+i+.5)*cs,z=w.oz+(J0+j+.5)*cs;if((rumput||w.pav[k]===1)&&w.occ[k]===1&&!kecuali(x,z))F[j*nx+i]=w.guna[k]?0:1;if(w.occ[k]>1)K[j*nx+i]=1}
   const letak={},r=rng(909);let n=0,kira=0;const muat=(i,j,a,b)=>{if(i<0||j<0||i+a>nx||j+b>nz)return 0;for(let q=j;q<j+b;q++)for(let p=i;p<i+a;p++)if(!F[q*nx+p])return 0;return 1};
   const S=rumput?[['taman',95],['laman',95],['pergola',120],['anak',160],['seni',150],['bunga',48],['rumpun',13]]:[['taman',150],['air',150],['laman',105],['kafe',130],['pergola',100],['anak',230],['bunga',60],['seni',110],['jalur',26],['basikal',150],['kecil',20],['kotak',0],['taman',90],['laman',70],['bunga',34],['jalur',0],['kecil',0]];
   for(const[nama,jarak]of S){const m=M[nama],pad=m.W>12?1:0,A=Math.ceil(m.W/cs)+pad*2,D=Math.ceil(m.D/cs)+pad*2,L=letak[nama]=letak[nama]||[];const lompat=nama==='kotak'?3:nama==='rumpun'?2:1;

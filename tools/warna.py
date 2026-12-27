@@ -14,7 +14,11 @@ def kabur(a, r):  # gaussian melalui fft-less: skala kecil, kabur, skala semula
 for n in ids:
     J = json.load(open(f'{src}/{n}.json')); parts = OpenEXR.File(f'{src}/{n}.exr').parts; ch = {k: v for q in parts for k, v in q.channels.items()}; g = lambda s: next(ch[k].pixels for k in ch if s in k)
     a = np.array(g('Combined'))[:, :, :3].astype('f4'); mist = np.array(g('Mist')).astype('f4'); mist = mist[:, :, 0] if mist.ndim == 3 else mist; d = mist * 40000; mode = J['mode']; h, w = d.shape
-    sky = d > 39500; L = a @ np.array([.2126, .7152, .0722])
+    sky = d > 39500
+    # kaca jernih memberi jarak berbintik dalam pas kabus: guna jarak kaca itu sendiri
+    kc = next((np.array(ch[k].pixels).astype('f4') for k in ch if 'kaca' in k), None)
+    if kc is not None: kc = kc[:, :, 0] if kc.ndim == 3 else kc; q = kc > 2; d = np.where(q, np.minimum(kc, d), d); sky = sky & ~q
+    L = a @ np.array([.2126, .7152, .0722])
     # langit di bawah garis ufuk ikut warna ufuk, supaya tiada jalur gelap di belakang gunung
     V = next((v for v in PANDANGAN if v['id'] == n), {}); P, T = J['p'], J['t']; yh = int(round(h / 2 + (T[1] - P[1]) / max(1e-6, math.hypot(T[0] - P[0], T[2] - P[2])) * V.get('lens', 35) / 36 * w))
     if 16 < yh < h:

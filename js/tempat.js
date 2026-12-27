@@ -15,7 +15,7 @@ export const TEMPAT=[
  {id:'dakwah',nama:'Dakwah centre',ket:'Auditorium, blok pembelajaran, perpustakaan dan surau mengelilingi satu laman hijau di tepi tasik.',p:[650,72,20],t:[790,8,-230]},
  {id:'kubur',nama:'Perkuburan Islam',ket:'Tanah perkuburan yang tenang dan berpagar: pintu gerbang, surau jenazah, laluan berbumbung, pokok kemboja dan parking.',p:[-330,22,-1392],t:[-460,3,-1500]},
  {k:'Beli-belah',id:'showroom',nama:'Salam Automobile',ket:'Showroom kaca dan pusat servis di tepi persiaran utama, dengan kereta pameran di bawah lampu.',p:[-1330,20,34],t:[-1246,7,108]},
- {id:'auto',nama:'Auto Avenue',ket:'Deretan showroom Proton, Perodua, Honda dan Toyota, stesen minyak, dan hab pengecas EV.',p:[-1880,24,58],t:[-2040,6,152]},
+ {id:'auto',nama:'Auto Avenue',ket:'Deretan showroom Proton, Perodua, Honda dan Toyota, stesen minyak, dan hab pengecas EV.',p:[-1925,40,52],t:[-2090,2,150]},
  {id:'mall',nama:'Salam Mall',ket:'Mall lima aras berfasad beralun, atrium kubah kaca, portal masuk setinggi 33 m dan taman bumbung.',p:[-985,46,455],t:[-815,16,315]},
  {id:'niaga',nama:'Pusat perniagaan',ket:'Deretan kedai pejabat dua hingga empat tingkat, setiap deret dengan gaya sendiri: restoran, bank dan klinik di aras jalan, parking di hadapan kedai.',p:[-1290,44,640],t:[-1165,4,480]},
  {id:'selera',nama:'Medan selera',ket:'Empat pavilion terbuka menghadap tasik, dengan meja luar untuk waktu malam.',p:[-600,34,610],t:[-485,4,500]},

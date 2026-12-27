@@ -123,13 +123,14 @@ def mat(k):
         if b.get('tingkap'): em = tingkap(n, uv, pos, b['tingkap'], em)
         t.links.new(em, I['Emission Color']); EMI.append((P, b.get('siang') or 0., 1.5 if b.get('tingkap') else 1.1))
     elif k == 'kacaRumah':  # tingkap rumah: ikut rumah dan tingkat
-        oi = n('ShaderNodeObjectInfo').outputs['Random']; tg = n.m('GREATER_THAN', n('ShaderNodeSeparateXYZ', {0: pos}).outputs[2], 3.25); H = lambda z: n('ShaderNodeTexWhiteNoise', {'Vector': n('ShaderNodeCombineXYZ', {0: n.m('MULTIPLY', oi, 997.), 1: tg, 2: z}).outputs[0]}, noise_dimensions='3D').outputs[0]
-        on = n.m('MULTIPLY', n.m('LESS_THAN', H(1.), n.m('SUBTRACT', .68, n.m('MULTIPLY', tg, .22))), n.m('ADD', .10, n.m('MULTIPLY', H(2.), .32))); v = n('ShaderNodeVectorMath', {0: n.mix(H(3.), rgb1([1., .58, .30]), rgb1([1., .80, .56]))}, operation='SCALE'); n.l.new(on, v.inputs['Scale']); t.links.new(v.outputs[0], I['Emission Color']); EMI.append((P, 0., 1.1))
+        oi = n('ShaderNodeObjectInfo').outputs['Random']; q = n('ShaderNodeSeparateXYZ', {0: pos}); tg = n.m('GREATER_THAN', q.outputs[2], 3.25); blk = n.m('ADD', n.m('FLOOR', n.m('DIVIDE', q.outputs[0], 3.7)), n.m('MULTIPLY', n.m('FLOOR', n.m('DIVIDE', q.outputs[1], 3.7)), 57.)); H = lambda z: n('ShaderNodeTexWhiteNoise', {'Vector': n('ShaderNodeCombineXYZ', {0: n.m('ADD', n.m('FLOOR', n.m('MULTIPLY', oi, 997.)), blk), 1: tg, 2: z}).outputs[0]}, noise_dimensions='3D').outputs[0]
+        on = n.m('MULTIPLY', n.m('LESS_THAN', H(1.), n.m('SUBTRACT', .74, n.m('MULTIPLY', tg, .18))), n.m('ADD', .22, n.m('MULTIPLY', H(2.), .55))); v = n('ShaderNodeVectorMath', {0: n.mix(H(3.), rgb1([1., .58, .30]), rgb1([1., .80, .56]))}, operation='SCALE'); n.l.new(on, v.inputs['Scale']); t.links.new(v.outputs[0], I['Emission Color']); EMI.append((P, 0., 1.1))
     elif b.get('e'): I['Emission Color'].default_value = rgb1(lin(b['e'])); EMI.append((P, .12 * b['ei'], {'lampuLitar': 60., 'led': 14., 'lampuDepan': 16., 'lampuBelakang': 5.}.get(k, 1.6 * b['ei'])))
     sh = P.outputs[0]
     if k == 'kacaJernih':
         lw = n('ShaderNodeLayerWeight', {'Blend': .28}).outputs['Fresnel']; gl = n('ShaderNodeBsdfGlossy', {'Color': rgb1([1, 1, 1]), 'Roughness': .015}).outputs[0]; tr = n('ShaderNodeBsdfTransparent', {'Color': rgb1([.86, .93, .92])}).outputs[0]
         sh = n('ShaderNodeMixShader', {0: n.m('ADD', n.m('MULTIPLY', lw, .8), .05, clamp=True), 1: tr, 2: gl}).outputs[0]
+        ao = n('ShaderNodeOutputAOV'); ao.aov_name = 'kaca'; t.links.new(n('ShaderNodeCameraData').outputs['View Distance'], ao.inputs['Value'])  # jarak kaca untuk warna.py
     if k == 'buih': sh = n('ShaderNodeMixShader', {0: .42, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
     if b.get('alfa'):
         al = n.m('GREATER_THAN', mp.outputs[1], .4); sh = n('ShaderNodeMixShader', {0: al, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: sh}).outputs[0]
@@ -232,6 +233,7 @@ D1 = daunMat('daun1', [.060, .118, .022], [.150, .230, .048]); D2 = daunMat('dau
 G = {'pokok': [pokok(f'pokok{i}', 2.7, 5, 3.9 + .2 * i, 8.4, 15000, .27, [kulit, [D1, D3, D1][i]], 11 + i) for i in range(3)],
      'hutan': [pokok(f'hutan{i}', 5.6, 5, 5.0, 14.6 + i * .5, 13000, .42, [kulit, [D2, D1, D2][i]], 31 + i, .36) for i in range(3)],
      'payungan': [pokok(f'payungan{i}', 3.5, 7, 7.3, 10.2, 34000, .27, [kulit, D2], 51 + i, .46, 1.25) for i in range(2)],
+     'kemboja': [pokok(f'kemboja{i}', 1.5, 4, 1.9, 3.9, 2600, .26, [kulit, daunMat(f'kemb{i}', [.07, .15, .03], [.75, .72, .60], .4, .5)], 61 + i, .13, 1.2) for i in range(2)],
      'palma': [palma(f'palma{i}', 7.8 + i * .7, [kpalma, DP, DP], 71 + i) for i in range(2)],
      'renek': [renek(f'renek{i}', 2600, .13, [D1], 81 + i) for i in range(2)], 'bunga': [renek(f'bunga{i}', 1800, .12, [D1, BG], 91 + i, .42) for i in range(2)]}
 log('tumbuhan')
@@ -367,7 +369,7 @@ def rumputDekat(p, t, jar):
 
 # ---------- pandangan
 C = S.cycles; C.device = 'CPU'; C.samples = SPP; C.use_adaptive_sampling = True; C.adaptive_threshold = opt('--ad', .02); C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; C.max_bounces = 7; C.diffuse_bounces = 3; C.glossy_bounces = 4; C.transmission_bounces = 2; C.transparent_max_bounces = 12; C.sample_clamp_indirect = 6; C.sample_clamp_direct = 0; C.caustics_reflective = C.caustics_refractive = False; C.use_light_tree = True; C.blur_glossy = .6
-S.render.use_persistent_data = True; S.render.resolution_x, S.render.resolution_y = W, H; S.render.resolution_percentage = 100; vl = S.view_layers[0]; vl.use_pass_mist = True
+S.render.use_persistent_data = True; S.render.resolution_x, S.render.resolution_y = W, H; S.render.resolution_percentage = 100; vl = S.view_layers[0]; vl.use_pass_mist = True; av = vl.aovs.add(); av.name = 'kaca'; av.type = 'VALUE'
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '16'
 keadaan = None
 for v in PANDANGAN:

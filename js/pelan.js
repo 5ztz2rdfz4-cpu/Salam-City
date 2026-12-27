@@ -1,4 +1,5 @@
 // Pelan induk Salam City. 1 unit = 1 meter, x timur, z selatan, asal = Masjid Darussalam di tengah tasik.
+import {cabut} from './cabut.js';
 import * as G from './ragam.js';
 import {World,rng,rect,rrect,ell,smooth,inset,inPoly,area} from './kit.js';
 import {tandaSalam,barisSalam,logoRasmi} from './tanda.js';
@@ -132,7 +133,7 @@ w.chunk('perkhidmatan');w.at(-1167,-322,0,()=>B.hospital(w));w.at(-1254,-120,0,(
 w.chunk('niaga');w.at(-1240,112,Math.PI,()=>0);w.at(-1172,112,Math.PI,()=>{});w.at(-1240,108,Math.PI,()=>Q.showroomSalam(w));mn(-1045,75,'kotak',38,34,88,K[0]);mn(-1045,155,'susun',40,30,72,K[3]);
 const kedai=(x,z,ry,n,s=0,g=0)=>w.at(x,z,ry,()=>{for(let i=0;i<n;i++)w.put((g?`kd${g}_`:'kedai')+((i*3+s+(i*i>>2))%7),(i-(n-1)/2)*6.6,0,0,1,null,.2);for(let i=0;i<n;i++)w.put(g===1?'kdblk1':g===2?'kdblk2':'kdblk0',(i-(n-1)/2)*6.6,0,0,1,null,.2);w.mark(rect(n*6.6,20),2);const H=[12.4,8.6,15.2,13][g],m=g===3?'bata':'dinding';for(const e of[-1,1]){w.box(m,e*(n*3.3+.1),.2,-1,.3,H,18.6,{mark:0});for(let k=0;k<3;k++)for(let q=0;q<Math.floor(H/3.6)-1;q++)w.box('cermin',e*(n*3.3+.27),4.8+q*3.5,-6+k*5,.06,1.7,1.8,{mark:0});w.box(papanW[(s+g+(e>0?3:0))%7],e*(n*3.3+.3),3.2,5,.1,1.1,5.4,{mark:0})}});const papanW=['navy','merah','hijau','kuning','teal','oren','hitam'];let nK=0;
 w.flat('tar',[[-1335,226],[-1000,226],[-1000,420],[-1335,420]],.22,1);w.flat('tar',[[-1335,440],[-1000,440],[-1000,632],[-1335,632]],.22,1);
-for(const z0 of[226,440])for(let k=0;k<2;k++){const zc=z0+30+k*98;for(const x of[-1252,-1083]){const gk=[0,2,1,3,3,1,2,0][nK%8];kedai(x,zc,Math.PI,22,k+((x&1)),gk);kedai(x,zc+34,0,22,k*2+1,gk);nK++}for(const x of[-1252,-1083]){w.at(x,zc+59,0,()=>B.parkir(w,150,18,{y:.27,seed:(x+z0+k)|0,pokok:0}));for(let i=0;i<9;i++)w.put('pokok',x-68+i*17,zc+49,i,.62)}w.at(-1168,zc+17,0,()=>B.orang(w,20,330,60,zc|0,.4))}
+for(const z0 of[226,440])for(let k=0;k<2;k++){const zc=z0+30+k*98;for(const x of[-1252,-1083]){const gk=[0,2,1,3,3,1,2,0][nK%8];kedai(x,zc,Math.PI,22,k+((x&1)),gk);kedai(x,zc+34,0,22,k*2+1,gk);nK++}for(const x of[-1252,-1083]){w.at(x,zc+59,0,()=>B.parkir(w,150,18,{y:.27,seed:(x+z0+k)|0,pokok:0}));for(let i=0;i<9;i++){w.put('petakPokok',x-68+i*17,zc+49,0,.9,null,.28);w.put('pokok',x-68+i*17,zc+49,i,.62)}}w.at(-1168,zc+17,0,()=>B.orang(w,20,330,60,zc|0,.4))}
 w.chunk('mall');w.flat('turap',[[-972,224],[-672,224],[-672,420],[-972,420]],.24,1);w.at(-822,302,0,()=>B.mall(w));w.at(-822,400,0,()=>B.parkir(w,270,18,{seed:61}));
 w.chunk('selera');mn(-880,500,'kotak',38,32,84,K[2]);mn(-800,500,'susun',44,34,104,K[0]);mn(-715,505,'potong',36,34,120,K[1]);w.at(-825,585,0,()=>B.parkir(w,270,53,{seed:62,solar:1}));w.flat('turap',[[-972,440],[-674,440],[-674,545],[-972,545]],.23,1);
 w.at(-490,520,0,()=>B.medanSelera(w));mn(-590,275,'pintal',38,36,188,K[1]);mn(-505,275,'sirip',40,32,116,K[3]);mn(-420,275,'potong',40,36,168,K[0]);mn(-590,365,'kotak',38,34,104,K[1]);mn(-480,365,'susun',48,34,92,K[2]);w.flat('turap',[[-645,226],[-360,226],[-345,420],[-645,420]],.23,1);w.at(-480,600,0,()=>B.parkir(w,300,36,{seed:63}));
@@ -235,7 +236,7 @@ w.chunk('apartmen');apartmen(-1173,-1205,0,'APARTMENT SALAM PERDANA',['apt_b','a
 apartmen(-1964,335,0,'KONDO SALAM HEIGHTS',['apt_c','apt_e','apt_b','apt_c','apt_e','apt_a']);apartmen(-1964,602,0,'APARTMENT SALAM MURNI',['apt_a','apt_b','apt_d','apt_a','apt_b','apt_a'],{pondok:2,main:'tamanMain2'});
 // ---------- Auto Avenue: showroom jenama lain, stesen minyak dan hab EV
 w.chunk('auto');w.mark([[-2141,31],[-1787,31],[-1787,83],[-2141,83]],2);w.flat('rumput',[[-2141,31],[-1787,31],[-1787,83],[-2141,83]],.13);for(let i=0;i<40;i++)w.put(i%3?'renek':'bunga',-2134+i*8.7,80,i,1.1,null,.15);
-[['PROTON','navy','neonPutih',1,[0,3,4,2]],['PERODUA','teal','neonPutih',0,[5,6,0,7]],['HONDA','merah','neonMerah',2,[1,0,3]],['TOYOTA','merah','neonPutih',3,[4,0,2,5]]].forEach(([nama,m,neon,gaya,c],i)=>w.at(-2106+i*70,150,Math.PI,()=>Q.showroomJenama(w,{nama,m,neon,gaya,c})));w.at(-1824,150,Math.PI,()=>Q.stesenMinyak(w));
+[['PROTON','navy','neonPutih',1,[0,3,4,2]],['PERODUA','merah','neonPutih',0,[0,4,7,0]],['HONDA','merah','neonMerah',2,[1,0,3]],['TOYOTA','merah','neonPutih',3,[4,0,2,5]]].forEach(([nama,m,neon,gaya,c],i)=>w.at(-2106+i*70,150,Math.PI,()=>Q.showroomJenama(w,{nama,m,neon,gaya,c})));w.at(-1824,150,Math.PI,()=>Q.stesenMinyak(w));
 w.at(-1964,56,0,()=>{for(const s of[1,-1])w.at(0,0,s>0?0:Math.PI,()=>{w.box('autoHitam',0,.2,0,30,3.6,.5,{mark:0});w.box('emas',0,3.8,0,30.2,.12,.7,{mark:0});w.text('tanda','AUTO AVENUE',0,1.2,.27,1.7,.12)});V.barisBendera(w,-170,16,170,16,20,9,2.8)});
 // ---------- Taman Keluarga
 w.chunk('keluarga');w.at(-2388,395,0,()=>Z.tamanKeluarga(w));w.at(-2388,612,0,()=>B.parkir(w,360,71,{seed:501,solar:1}));w.ribbon('tar',[[-2146,398],[-2164,397],[-2184,395]],9,.33,{mark:2});w.ribbon('d2',[[-2146,612],[-2180,612],[-2210,612]],9,.33,{mark:2});
@@ -354,7 +355,7 @@ w.chunk('hiasan');{const muat=(x,z,W,D,lv)=>{for(let i=-W/2;i<=W/2+.1;i+=2)for(l
   // airport: di hadapan terminal dan di deck spotting
   for(const[k,a,b,ry=0]of[['pancut',-1165,0],['bunga',-1165,-40],['bunga',-1165,40],['asap',-1010,-235],['asap',-1010,235],['asap',-60,1240],['gazebo',-330,1200],['pondok',-350,1230]]){const[x,z]=sp(a,b);taruh(k,x,z,-.976+ry,1,90)}}
 // kawasan turapan yang kosong diisi taman poket, kolam, kafe, pergola dan pokok (Dataran dan medan perarakan memang dibiar lapang)
-w.chunk('poket');const kp=kompaun.map(p=>inset(p,5)),dlm=(x,z)=>kp.some(p=>inPoly(p,x,z));w.poket=[L.isiKosong(w,[-2720,-1500,2200,1650],(x,z)=>!dlm(x,z),1),L.isiKosong(w,[-2720,-1500,1476,1650],(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||Math.abs(z+560)<70&&x<-660&&x>-1345||z<-1380&&Math.abs(x+430)<180),L.isiKosong(w,[1476,-1500,3100,1700],larang),L.isiKosong(w,[440,-1326,1456,-850],(x,z)=>x<560&&z<-880,1)];
+w.chunk('poket');const kp=kompaun.map(p=>inset(p,5)),dlm=(x,z)=>kp.some(p=>inPoly(p,x,z));w.poket=[L.isiKosong(w,[-2720,-1500,2200,1650],(x,z)=>!dlm(x,z)||Math.abs(x+945)<26&&Math.abs(z+236)<22,1),L.isiKosong(w,[-2720,-1500,1476,1650],(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||Math.abs(z+560)<70&&x<-660&&x>-1345||Math.abs(x+945)<26&&Math.abs(z+236)<22||z<-1380&&Math.abs(x+430)<180),L.isiKosong(w,[1476,-1500,3100,1700],larang),L.isiKosong(w,[440,-1326,1456,-850],(x,z)=>x<560&&z<-880,1)];
 // baki simen yang tidak digunakan jadi laman rumput; Dataran, laman masjid dan perkuburan dikekalkan
 const lapangKekal=(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,z)<215||z<-1380&&Math.abs(x+430)<180||x>-2440&&x<-1850&&z>-1400&&z<-1180;
 for(const o of[{jenis:[1]},{jenis:[2,3],tepi:8}])for(const[r,f]of[[[-2720,-1500,1476,1650],lapangKekal],[[1476,-1500,3100,1700],larang]])(w.hijau=w.hijau||[]).push(L.hijaukan(w,r,f,o));
@@ -365,5 +366,6 @@ const zon=(x,z)=>x>-2700&&x<2050&&z>-1720&&z<1950||x>1400&&x<4650&&z>-1500&&z<18
 let nf=0;for(let i=0;i<60000&&nf<15000;i++){const x=-3500+R()*8300,z=-2300+R()*4900;if(w.o(x,z)||larang(x,z)||!zon(x,z)&&R()<.35)continue;const n=Math.sin(x/170)*Math.cos(z/140)+Math.sin(x/61+z/83)*.5;if(n<-.35&&zon(x,z))continue;const city=x>-1350&&x<1480&&z>-1350&&z<1650;if(city&&R()<.55)continue;w.put(city?'pokok':'hutan',x,z,R()*6.28,(city?.9:.85)+R()*.5,[.75+R()*.45,.8+R()*.32,.7+R()*.4],-.2);nf++}
 for(let i=0;i<46;i++)for(let k=0;k<26;k++){const x=-2740+i*9.4+(k%2)*4.7,z=760+k*8.2;if(!w.o(x,z)&&!larang(x,z))w.put('palma',x,z,R()*6,1.05+R()*.2,[.7,.85,.6],-.3)}
 for(const[x,z,a,k]of w.lamps)if(w.o(x,z)<2||k==='lampuTaman')w.put(k,x,z,a,1,null,.2);
+cabut(w);
 for(const t of TEMPAT)if(t.id==='landed')t.ket=`${unit.t} rumah teres berpagar dengan pondok guard di pintu masuk, kelab penduduk, surau dan taman permainan.`;else if(t.id==='banglo')t.ket=`${unit.b} banglo di Tasik Residensi. Satu pintu masuk berpengawal, pagar keliling dan taman sendiri.`;
 return w}
