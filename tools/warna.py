@@ -25,12 +25,16 @@ for n in ids:
         r0 = sky[yh - 14:yh - 3]
         if r0.sum() > 50: c0 = a[yh - 14:yh - 3][r0].mean(0); m0 = sky.copy(); m0[:yh - 3] = False; a[m0] = c0
     # warna kabus = langit berhampiran ufuk
-    hor = np.array(dict(siang=[.78, .90, 1.06], senja=[1.25, .78, .56], malam=[.075, .07, .085])[mode]) * (1 if mode == 'malam' else np.percentile(L[sky], 50) if sky.mean() > .02 else np.percentile(L, 75)); dens = dict(siang=1 / 21000, senja=1 / 9000, malam=1 / 14000)[mode] * J['haze']; f = 1 - np.exp(-np.minimum(d, 22000) * dens * np.array([.8, 1., 1.25])[None, None].T.reshape(3, 1, 1)).transpose(1, 2, 0); f = f * (~sky)[:, :, None]; a = a * (1 - f) + hor * f
+    hor = np.array(dict(siang=[.78, .90, 1.06], senja=[1.25, .78, .56], malam=[.075, .07, .085])[mode]) * (1 if mode == 'malam' else np.percentile(L[sky], 50) if sky.mean() > .02 else np.percentile(L, 75)); dens = dict(siang=1 / 21000, senja=1 / 9000, malam=1 / 14000)[mode] * J['haze']; f = 1 - np.exp(-np.minimum(d, 22000) * dens * np.array([.8, 1., 1.25])[None, None].T.reshape(3, 1, 1)).transpose(1, 2, 0); f = f * (~sky)[:, :, None]; atas = np.zeros_like(sky)
+    if V.get('lintas'):  # asap jet lut sinar di langit: kabus ikut kelegapan asap, bukan jarak langit di belakangnya
+        F = np.subtract(T, P).astype('f8'); F /= np.linalg.norm(F); Rr = np.cross(F, [0, 1, 0]); Rr /= np.linalg.norm(Rr); U = np.cross(Rr, F); yy, xx = np.mgrid[0:h, 0:w]; kl = 36 / V.get('lens', 35); D = F + ((xx / w - .5) * kl)[:, :, None] * Rr + ((.5 - yy / h) * h / w * kl)[:, :, None] * U
+        atas = D[:, :, 1] / np.linalg.norm(D, axis=2) > .075; g0 = 1 - np.exp(-np.minimum(d, 700) * dens); f = np.where(atas[:, :, None], np.minimum(f, (g0 * (1 - np.clip(mist, 0, 1)))[:, :, None]), f)
+    a = a * (1 - f) + hor * f
     a = a * np.array(dict(siang=[1.045, 1., .925], senja=[1.0, 1., 1.0], malam=[1., 1., 1.])[mode])
     # silau lensa
     k = w / 1920; a = a * .93 + kabur(np.minimum(a, 30), 7 * k) * .045 + kabur(np.minimum(a, 60), 60 * k) * .025
     # dedahan ikut kawasan bukan langit
-    L = a @ np.array([.2126, .7152, .0722]); m = ~sky if sky.mean() < .85 else np.ones_like(sky); key = np.exp(np.log(np.maximum(L[m], 1e-4)).mean()); ev = np.log2(dict(siang=.185, senja=.13, malam=.06)[mode] / key); ev = float(np.clip(ev, -4, 5)) + J['ev']
+    L = a @ np.array([.2126, .7152, .0722]); m = ~sky & ~atas if sky.mean() < .85 else np.ones_like(sky); key = np.exp(np.log(np.maximum(L[m], 1e-4)).mean()); ev = np.log2(dict(siang=.185, senja=.13, malam=.06)[mode] / key); ev = float(np.clip(ev, -4, 5)) + J['ev']
     y, x = np.mgrid[0:h, 0:w]; r2 = ((x / w - .5) ** 2 + ((y / h - .5) * h / w) ** 2); a *= (1 - .42 * r2)[:, :, None]
     im = bpy.data.images.new(n, w, h, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'; im.pixels.foreach_set(np.concatenate([a, np.ones((h, w, 1))], 2)[::-1].astype('f4').ravel()); v = S.view_settings; S.display_settings.display_device = 'sRGB'; v.view_transform = 'AgX'; v.look = 'AgX - High Contrast'; v.exposure = ev; S.render.image_settings.media_type = 'IMAGE'; S.render.image_settings.file_format = 'PNG'; im.save_render(f'{out}/{n}.png', scene=S)
     i = np.asarray(Image.open(f'{out}/{n}.png').convert('RGB')).astype('f4') / 255; l = (i @ np.array([.3, .59, .11]))[:, :, None]; i = l + (i - l) * 1.17; i = Image.fromarray((np.clip(i, 0, 1) * 255).astype('u1')).filter(ImageFilter.UnsharpMask(1.1, 45, 2)); r = np.random.default_rng(1).normal(0, 1.3, (h, w, 1)); i = Image.fromarray(np.clip(np.asarray(i) + r, 0, 255).astype('u1')); i.save(f'{out}/{n}.jpg', quality=93); os.remove(f'{out}/{n}.png'); print(n, 'ev %.2f' % ev, 'langit %.2f' % sky.mean(), flush=True)

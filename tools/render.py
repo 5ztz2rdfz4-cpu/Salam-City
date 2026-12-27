@@ -365,11 +365,11 @@ def asapJet(c, L=330., nx=150, K=28):
     al = n.m('MULTIPLY', n.m('POWER', n.m('SUBTRACT', 1., lw), 1.5), n.m('MULTIPLY', n.rmp(u, .35, 1., 1., 0.), n.m('ADD', .62, n.m('MULTIPLY', n.noise(p, .22, 5., .62), .7)), clamp=True), clamp=True)
     d = n('ShaderNodeAddShader', {0: n('ShaderNodeBsdfDiffuse', {0: rgb1(c)}).outputs[0], 1: n('ShaderNodeEmission', {0: rgb1(c), 1: .5}).outputs[0]}); t.links.new(n('ShaderNodeMixShader', {0: al, 1: n('ShaderNodeBsdfTransparent').outputs[0], 2: d.outputs[0]}).outputs[0], n('ShaderNodeOutputMaterial').inputs[0])
     me = bpy.data.meshes.new('asap'); me.materials.append(b); buat(me, A_, None, None, None, I_, np.zeros(len(I_), 'i4')); me.shade_smooth(); return me
-def lintasUdara(dx=0., dy=0.):
-    # kapal lintasan hormat; dx, dy menganjak seluruh formasi untuk sudut kamera
+def lintasUdara(dx=0., dy=0., dz=0.):
+    # kapal lintasan hormat; dx, dy, dz menganjak seluruh formasi untuk sudut kamera
     o = M['lintas']['o']; R = []
     for e in M['lintas']['L']:
-        T_ = Matrix.Translation((o[0] + e['x'] + dx, -(o[1] + e['z']), e['y'] + dy)); R.append(obj(e['n'], tpl(e['n'])[0], T_ @ Matrix.Rotation(-.035, 4, 'Y') @ Matrix.Scale(e['s'], 4)))
+        T_ = Matrix.Translation((o[0] + e['x'] + dx, -(o[1] + e['z'] + dz), e['y'] + dy)); R.append(obj(e['n'], tpl(e['n'])[0], T_ @ Matrix.Rotation(-.035, 4, 'Y') @ Matrix.Scale(e['s'], 4)))
         if e.get('asap'):
             k = 'asap%s' % e['asap']
             if k not in G: G[k] = [asapJet(e['asap'])]
