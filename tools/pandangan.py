@@ -63,7 +63,7 @@ PANDANGAN = [
  dict(id='sekolah', mat=(38,190), rumput=50),
  dict(id='dewan', lens=28, mat=(38,215)),
  dict(id='teknologi', lens=28, mat=(36,190)),
- dict(id='landed', p=[-940,5.5,893], t=[-926,3,934], lens=23, mat=(40,330), rumput=30),
+ dict(id='landed', p=[-938.6,5.4,899], t=[-926.5,3.2,936], lens=20, mat=(40,330), rumput=30),
  dict(id='landed-jalan', p=[-1062,9.5,1109], t=[-960,1,1107], lens=26, mat=(40,160), rumput=30),
  dict(id='landed-malam', p=[-330,9,962], t=[-270,3,1010], lens=28, m='malam'),
  dict(id='surau1', p=[-921,15,1348], t=[-962,4.5,1300], lens=30, mat=(38,215), rumput=40),
