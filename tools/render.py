@@ -167,7 +167,9 @@ def obj(nama, me, mw=None, c=None):
     if c is not None: o.color = c
     col.objects.link(o); return o
 TANAH = []
+ACARA = 'b' if '--v' in A and opt('--v', '').endswith('-biasa') else 'p'  # perarakan atau hari biasa, satu jenis bagi setiap larian
 for e in M['jasad']:
+    if e['nama'].split('/')[0] == ('perarakan' if ACARA == 'b' else 'biasa'): continue
     if e['m'] in ('hutan',) and 0: continue
     b = (e['m'], *baca(e)); obj(e['nama'], jala(e['nama'], [b], 1)); 
     if e['nama'].split('/')[0]: TANAH.append((e['m'], b[1], b[5]))
@@ -323,11 +325,12 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pandangan.py
 KAM = np.array([(v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[::2] for v in PANDANGAN if v['id'] in ids], 'f8')  # benda kecil yang jauh dari semua kamera tidak dimuatkan
 TINGGI = any((v.get('p') or next(q for q in M['tempat'] if q['id'] == v['id'])['p'])[1] > 120 for v in PANDANGAN if v['id'] in ids)
 for n, c in sorted(M['inst'].items()):  # nama tersusun ikut abjad: Blender sisip di hujung senarai, bukan cari dari mula
-    if n not in M['templat'] and n not in G: continue
-    a = np.fromfile(f'{SRC}/i_{n}.bin', 'f4').reshape(-1, 19); mm = a[:, :16].reshape(-1, 4, 4).transpose(0, 2, 1); mm = YZ @ mm @ ZY; g = tpl(n)
+    nf = n; n, _, lp = n.partition('@')
+    if n not in M['templat'] and n not in G or lp and lp != ACARA: continue
+    a = np.fromfile(f'{SRC}/i_{nf}.bin', 'f4').reshape(-1, 19); mm = a[:, :16].reshape(-1, 4, 4).transpose(0, 2, 1); mm = YZ @ mm @ ZY; g = tpl(n)
     dekat = np.sqrt(((a[:, None, [12, 14]] - KAM[None]) ** 2).sum(2)).min(1) < KECIL.get(n, 2600 if n in ('sedan', 'suv', 'pokok', 'palma') and not TINGGI else 1e9)
     for i in np.flatnonzero(dekat).tolist():
-        h = (i * 7919) % 104729; o = bpy.data.objects.new(f'zz{n}.{i:06d}x', g[h % len(g)]); o.matrix_world = Matrix(mm[i]) if n not in ('pokok', 'hutan', 'payungan') else Matrix(mm[i]) @ Matrix.Diagonal((.86 + (h % 37) / 37 * .34, .86 + (h % 41) / 41 * .34, .80 + (h % 53) / 53 * .42, 1.)); o.color = (*map(float, a[i, 16:]), 1.); col.objects.link(o); SAL.append((n, o))
+        h = (i * 7919) % 104729; o = bpy.data.objects.new(f'zz{nf}.{i:06d}x', g[h % len(g)]); o.matrix_world = Matrix(mm[i]) if n not in ('pokok', 'hutan', 'payungan') else Matrix(mm[i]) @ Matrix.Diagonal((.86 + (h % 37) / 37 * .34, .86 + (h % 41) / 41 * .34, .80 + (h % 53) / 53 * .42, 1.)); o.color = (*map(float, a[i, 16:]), 1.); col.objects.link(o); SAL.append((n, o))
 log('salinan', len(SAL))
 
 # ---------- trafik dan tren
@@ -339,6 +342,7 @@ def titik(L, d, o):
     p, s = L; i = min(len(s) - 2, max(0, int(np.searchsorted(s, d) - 1))); a, b = p[i], p[i + 1]; t = (d - s[i]) / max(1e-6, s[i + 1] - s[i]); dx, dz = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dz) or 1; return a[0] + dx * t + dz / l * -o, a[1] + dz * t + dx / l * o, a[2] + (b[2] - a[2]) * t, math.atan2(-dz, dx)
 nk = 0
 for P in M['jalan']:
+    if P.get('acara') and P['acara'] != ACARA: continue
     L = laluan(P['p']); l = L[1][-1]
     if l < 50: continue
     n = int(1.5 * (P['n'] or l / dict(hw=46, blv=48, d4=42).get(P['t'], 95))); sh = P['sehala']; guna = {}

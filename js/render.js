@@ -18,6 +18,7 @@ export const RENDER=[
  {f:'perarakan-laut',t:'persiaran',s:'Tentera Laut',n:'Perarakan: Tentera Laut dan bot peronda'},
  {f:'perarakan-polis',t:'persiaran',s:'Polis',n:'Perarakan: polis, polis berkuda dan bomba'},
  {f:'perarakan-udara',t:'persiaran',s:'Udara',n:'Perarakan dari udara'},
+ {f:'persiaran-biasa',t:'persiaran',s:'Hari biasa',n:'Persiaran Merdeka pada hari biasa'},
  {f:'majlis',t:'majlis',s:'Majlis',n:'Majlis Bandaraya Salam City'},
  {f:'jambatan',t:'jambatan',s:'Jambatan',n:'Jambatan kabel merentas tasik'},
  {f:'masjid',t:'masjid',s:'Siang',n:'Masjid Darussalam'},

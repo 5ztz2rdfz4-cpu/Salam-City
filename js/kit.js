@@ -35,7 +35,7 @@ export class World{
   template(n,fn){const c=this.cur,o=this.markOn,s=this.stack;this.cur=new Map();this.stack=[new THREE.Matrix4()];this.markOn=false;fn();this.tpl.set(n,this.cur);this.cur=c;this.markOn=o;this.stack=s}
   buf(m){let b=this.cur.get(m);if(!b)this.cur.set(m,b={p:new Senarai(Float32Array),n:new Senarai(Float32Array),u:new Senarai(Float32Array),c:new Senarai(Float32Array),i:new Senarai(Uint32Array)});return b}
   tint(r=1,g=r,b=r){this.color=[r,g,b];return this}
-  put(name,x,z,ry=0,s=1,col=null,y=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),typeof s==='number'?V(s,s,s):V(...s));if(!this.inst.has(name))this.inst.set(name,new Salinan());const mm=this.M.clone().multiply(m);this.inst.get(name).tambah(mm.elements,col||[1,1,1]);if(this.markOn&&!/^(orang|bunga|renek|lampuTaman)$/.test(name)){const e=mm.elements,q=/^(kedai|kd|teres|semi|banglo|apt)/.test(name)?9.5:/^(bas|treler|bomba)/.test(name)?5:.5;this.pakai([[e[12]-q,e[14]-q],[e[12]+q,e[14]-q],[e[12]+q,e[14]+q],[e[12]-q,e[14]+q]])}}
+  put(name,x,z,ry=0,s=1,col=null,y=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromAxisAngle(V(0,1,0),ry),typeof s==='number'?V(s,s,s):V(...s));const kn=this.lapis?name+'@'+this.lapis:name;if(!this.inst.has(kn))this.inst.set(kn,new Salinan());const mm=this.M.clone().multiply(m);this.inst.get(kn).tambah(mm.elements,col||[1,1,1]);if(this.markOn&&!/^(orang|bunga|renek|lampuTaman)$/.test(name)){const e=mm.elements,q=/^(kedai|kd|teres|semi|banglo|apt)/.test(name)?9.5:/^(bas|treler|bomba)/.test(name)?5:.5;this.pakai([[e[12]-q,e[14]-q],[e[12]+q,e[14]-q],[e[12]+q,e[14]+q],[e[12]-q,e[14]+q]])}}
   tree(x,z,kind='pokok',s=1){const p=V(x,0,z).applyMatrix4(this.M);this.trees.push([p.x,p.z,kind,s])}
   lamp(x,z,ry=0,k='lampu'){const p=V(x,0,z).applyMatrix4(this.M);const f=V(1,0,0).applyAxisAngle(V(0,1,0),ry).transformDirection(this.M);this.lamps.push([p.x,p.z,Math.atan2(-f.z,f.x),k])}
   w2(x,z){const e=this.M.elements;return[e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14]]}
@@ -107,4 +107,5 @@ export class World{
   lebarHuruf(str,size){if(!this.font)return 0;let a=1e9,b=-1e9;for(const s of this.font.generateShapes(str,100))for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}return(b-a)*size/100}
 }
 // laluan trafik: bahagian jalan yang ditutup (tutup=[x0,x1], atau z jika paksi=1) dikeluarkan, baki dipecah dua
-export const laluanTrafik=w=>w.paths.flatMap(P=>{if(!P.tutup)return[P];const[a,b]=P.tutup,f=P.p,n=f.length,k=P.paksi||0;return[f.filter(q=>q[k]<=a),f.filter(q=>q[k]>=b)].filter(p=>p.length>1).map(p=>({...P,p,n:Math.max(2,Math.round((P.n||8)*p.length/n))}))});
+// setiap laluan yang boleh ditutup diberi dua versi: acara 'p' (dipecah di tempat perarakan) dan acara 'b' (penuh, hari biasa)
+export const laluanTrafik=w=>w.paths.flatMap(P=>{if(!P.tutup)return[P];const[a,b]=P.tutup,f=P.p,n=f.length,k=P.paksi||0;return[{...P,acara:'b',n:Math.round((P.n||8)*2.1)},...[f.filter(q=>q[k]<=a),f.filter(q=>q[k]>=b)].filter(p=>p.length>1).map(p=>({...P,p,acara:'p',n:Math.max(2,Math.round((P.n||8)*p.length/n))}))]});

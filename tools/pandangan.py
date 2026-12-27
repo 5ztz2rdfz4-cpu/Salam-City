@@ -15,6 +15,7 @@ PANDANGAN = [
  dict(id='central', mat=(38,200)),
  dict(id='konvensyen', mat=(36,140)),
  dict(id='persiaran', p=[-470,19,-541], t=[-640,1,-562], lens=25, mat=(38,150)),
+ dict(id='persiaran-biasa', p=[-640,7.5,-536.5], t=[-790,4,-572], lens=24, mat=(38,150)),
  dict(id='perarakan', p=[-520,4.2,-541], t=[-560,2.6,-556], lens=24, mat=(38,150)),
  dict(id='perarakan-kebal', p=[-706,5.5,-538.5], t=[-778,5,-572], lens=22, mat=(38,150)),
  dict(id='perarakan-balai', p=[-776.6,15.1,-609.4], t=[-800,3,-560], lens=18, mat=(38,115)),

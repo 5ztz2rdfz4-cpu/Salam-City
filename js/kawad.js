@@ -32,7 +32,7 @@ export function templatKawad(w){const T=(n,f)=>w.template(n,f),b=(m,x,y,z,W,H,D,
   T('heli',()=>{const P=[[2.6,.35,.5],[2.2,.8,.95],[1,1.05,1.05],[-1.2,1.05,1.05],[-2.6,.5,.75],[-6.4,.16,.24]];for(let i=0;i<5;i++){const[a,z0,h0]=P[i],[c,z1,h1]=P[i+1],R=(x,z,h)=>ell(z,h,10).map(p=>[x,1.25+p[1]+(x<-1?(-1-x)*.12:0),p[0]]),A=R(a,z0,h0),C=R(c,z1,h1);for(let k=0;k<10;k++){const m=(k+1)%10,ky=A[k][1]+A[m][1]>2.6;w.quad(i<2&&ky?'kacaGelap':i===2&&!ky?'merah':'putih',A[k],A[m],C[m],C[k]);w.quad(i<2&&ky?'kacaGelap':i===2&&!ky?'merah':'putih',C[k],C[m],A[m],A[k])}}b('putih',-.4,2.2,0,2.2,.45,1);w.cyl('keluli',-.3,2.6,0,.1,.1,.4,6);for(let i=0;i<4;i++){const a=.4+i*Math.PI/2;beam('hitam',[-.3,3,0],[-.3+Math.cos(a)*5.6,3.02,Math.sin(a)*5.6],.26,.04)}beam('merah',[-6.2,1.8,0],[-7,3.3,0],.1,.7);w.cyl('hitam',-6.9,3.1,.2,.05,.05,.05,5);beam('hitam',[-6.9,2.3,.22],[-6.9,3.9,.22],.05,.16);for(const s of[-1,1]){beam('keluli',[-1.6,-.25,s*1.1],[2,-.25,s*1.1],.09);for(const x of[-.9,1])beam('keluli',[x,.4,s*.7],[x,-.25,s*1.1],.07)}b('lampuBelakang',-.4,.12,0,.2,.1,.2)});
 }
 // asal = tengah persiaran di hadapan pintu Balai; x -520..430, z -19.9..19.9 (utara = Balai)
-export function perarakan(w){const Y=.31,r=rng(3108),tanda=w.markOn;w.markOn=false;const HIJAU=[.17,.21,.11],PUTIH=[.93,.93,.92],UDARA=[.24,.33,.46],POLIS=[.035,.05,.12],BOMBA=[.05,.06,.1],JPAM=[.07,.13,.3];
+export function perarakan(w){const Y=.31,r=rng(3108),tanda=w.markOn;w.markOn=false;w.lapis='p';const HIJAU=[.17,.21,.11],PUTIH=[.93,.93,.92],UDARA=[.24,.33,.46],POLIS=[.035,.05,.12],BOMBA=[.05,.06,.1],JPAM=[.07,.13,.3];
   const kibar=(m,x,z,L=2.2,h=3.9,y=Y)=>{w.cyl('putih',x,y,z,.035,.03,h,5);w.surf(m,(u,v)=>[x-u*L,h+y-L*.5*(1-v)-.1-u*u*.16,z+Math.sin(u*6.4+x+z)*.13*u],5,1,{back:null,uv:(u,v)=>[u,v]})};
   const panji=(m,x,z,s=1)=>{w.put(m,x,z,0,s,null,Y);if(w.hd)w.put('pembawa',x,z,0,s,PUTIH,Y)},pemain=(x,z,s=1)=>w.put('pemain',x,z,0,s,[.62,.045,.07],Y);
   // kain rentang nama pasukan, dibawa sebaris anggota
@@ -43,6 +43,8 @@ export function perarakan(w){const Y=.31,r=rng(3108),tanda=w.markOn;w.markOn=fal
   const barisan=(n,k,x,z,d,o={})=>{for(let a=0;a<n;a++)for(let i=0;i<k;i++)o.f(x-a*d,(i-(k-1)/2)*z,a*k+i)};
   const kecil=(m,x,y,z,i)=>{w.cyl('putih',x,y,z,.025,.02,1.9,5);w.surf(m,(u,v)=>[x-u*1.3,y+1.15+v*.68-u*u*.07,z+Math.sin(u*6+i)*.09*u],4,1,{back:null,uv:(u,v)=>[u,v]})};
   const motor=(x,z)=>{w.put('motor',x,z,0,1.1,[.9,.91,.93],Y);w.put('anggota',x-.25,z,0,.92,POLIS,Y+.12)};
+  // beranda Balai (z -62 dari tengah jalan, lantai 11.5 m): tengah dikosongkan untuk tabik hormat, tetamu di kiri kanan
+  w.at(0,-62,0,()=>{const H=11.5;w.box('karpet',0,H+.56,15,3.6,.5,2.2,{mark:0});w.box('emas',0,H+.98,15,3.66,.07,2.26,{mark:0,cap:'karpet'});w.put('tabik',0,15.2,-Math.PI/2,1.06,[.035,.04,.06],H+1.06);w.box('kayu',7.5,H+.5,15.3,1.1,1.2,.6,{mark:0});for(let i=0;i<14;i++)w.put('orang',(i<7?-1:1)*(4.6+(i%7)*1.7),12.6+(i%2)*.8,-Math.PI/2,1.05,i%3?[.08,.09,.14]:[.12,.24,.42],H+.55);for(const s of[-1,1])for(let i=0;i<18;i++)w.put('orang',s*(18+i*1.6),13.5,-Math.PI/2,1.02,[[.1,.12,.2],[.85,.75,.5],[.55,.12,.16],[.9,.9,.88]][i%4],H+.5)});
   // kepala perarakan: motor pengiring, kain rentang utama, tiga panji besar, lautan bendera, pancaragam
   barisan(2,9,424,3.4,5,{f:motor});
   w.box('merah',411,1,0,.07,2.5,32,{mark:0});for(const y of[.95,3.5])w.box('emas',411,y,0,.09,.08,32.1,{mark:0});w.at(411.06,0,0,()=>teksMuat(w,'neonPutih','HARI KEBANGSAAN',0,1.6,0,1.7,28,.03,Math.PI/2));for(let i=0;i<25;i++)pemain(410.4,-15.6+i*1.3);
@@ -76,5 +78,13 @@ export function perarakan(w){const Y=.31,r=rng(3108),tanda=w.markOn;w.markOn=fal
     const zb=z-s*1;for(const h of[.2,1.1])w.beam('kelabu',[a,Y+h,zb],[b,Y+h,zb],.06);for(let q=a;q<=b;q+=2.4){w.box('kelabu',q,Y,zb,.05,1.12,.05,{mark:0});w.box('kelabu',q,Y,zb,.05,.04,.62,{mark:0});if(w.hd)for(let k=1;k<12;k++)w.box('kelabu',q+k*.2,Y+.2,zb,.022,.9,.022,{mark:0})}}
   // jalan ditutup di kedua-dua hujung, merentas kedua-dua hala, dan di mulut dua jalan lintang
   const sekat=(X,Z,ry,n)=>w.at(X,Z,ry,()=>{for(let i=0;i<n;i++)w.box(i%2?'putih':'merah',0,Y+.35,(i-(n-1)/2)*3.6,.35,.75,3.5,{mark:0});for(let i=0;i<n;i++)w.put('kon',2.6,(i-(n-1)/2)*3.8,0,1.3,null,Y);for(const z of n>8?[-10.4,10.4]:[0])w.at(.2,z,0,()=>{w.box('merah',0,1.5,0,.1,.8,4.6,{mark:0});for(const s of[-1,1])w.cyl('kelabu',0,Y,s*1.9,.05,.05,1.3,6);teksMuat(w,'neonPutih','JALAN DITUTUP',.07,1.74,0,.42,4.2,.02,Math.PI/2)})});
-  sekat(433,0,0,11);sekat(-524,0,Math.PI,11);for(const a of[-220,220]){sekat(a,-38,Math.PI/2,5);sekat(a,38,-Math.PI/2,5)}w.markOn=tanda}
+  sekat(433,0,0,11);sekat(-524,0,Math.PI,11);for(const a of[-220,220]){sekat(a,-38,Math.PI/2,5);sekat(a,38,-Math.PI/2,5)}w.markOn=tanda;w.lapis=''}
 const J0='cityHijau';
+// Hari biasa: jalan dibuka dua hala, orang berjalan kaki, menunggu dan bergambar di hadapan Balai. asal sama dengan perarakan
+export function hariBiasa(w){const Y=.31,r=rng(909),tanda=w.markOn;w.markOn=false;w.lapis='b';const CB=[[.85,.2,.2],[.95,.95,.95],[.16,.3,.55],[.9,.75,.3],[.2,.45,.35],[.1,.1,.12],[.85,.6,.65],[.45,.62,.78],[.6,.55,.45]],o=(x,z,a,y=Y)=>w.put('orang',x,z,a,.9+r()*.14,CB[r()*9|0],y);
+  // kumpulan kecil di kaki lima, tangga dan tugu
+  for(let i=0;i<120;i++){const x=-500+r()*910,z=(r()<.5?-1:1)*(23.6+r()*4.6),n=1+(r()*3|0);for(let k=0;k<n;k++)o(x+k*.7,z+(r()-.5)*.9,r()*6.28)}
+  for(let i=0;i<70;i++)o(-44+r()*88,-35+r()*8,r()*6.28);for(let i=0;i<60;i++)o(-26+r()*52,46+r()*20,r()*6.28);
+  // pejalan kaki dua arah: dalam halaman web mereka bergerak, dalam render mereka diletak di sepanjang kaki lima
+  const M=w.w2(0,0);w.kaki=[-22.5,22.5].map(z=>({p:[[M[0]-505,M[1]+z],[M[0]+418,M[1]+z]],t:'kaki',W:3,n:120,lorong:[.1,.25,.4,.55],acara:'b'}));
+  if(w.hd)for(const z of[-22.5,22.5])for(let i=0;i<260;i++)o(-505+r()*923,z+(r()-.5)*1.1,r()<.5?0:Math.PI,.23);w.markOn=tanda;w.lapis=''}

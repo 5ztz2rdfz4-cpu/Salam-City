@@ -19,7 +19,7 @@ Kemudian buka `http://localhost:8123`.
 | `index.html` | Page: peta tempat, 3D, render, galeri |
 | `js/pelan.js`, `js/tempat.js` | Pelan induk: jalan, zon, senarai tempat dan sudut kamera |
 | `js/bangunan.js`, `js/ragam.js`, `js/sivik.js`, `js/komersial.js` | Bangunan, showroom, Salam Central, Majlis Bandaraya |
-| `js/kawad.js` | Perarakan Hari Kebangsaan: barisan, kenderaan dan orang ramai |
+| `js/kawad.js` | Persiaran Merdeka: perarakan Hari Kebangsaan, dan versi hari biasa dengan orang ulang-alik |
 | `js/lapangan.js`, `js/litar.js`, `js/teknologi.js`, `js/zoo.js` | Airport, litar, taman teknologi, taman keluarga |
 | `js/lanskap.js`, `js/cabut.js` | Taman, laman rumput dan semakan pokok atas jalan |
 | `js/templat.js`, `js/templat2.js` | Benda berulang: rumah, kedai, kereta, kapal terbang |

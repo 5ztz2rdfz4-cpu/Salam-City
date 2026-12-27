@@ -35,7 +35,7 @@ h1{font-size:23px;line-height:1.15;font-weight:700;margin:0 0 6px;text-wrap:bala
 .kad p{margin:0;font-size:15px;color:#dfe8e3}
 .pilih{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pilih .set{background:var(--g2)}
-#lain:empty{display:none}
+#lain:empty,#acara[hidden]{display:none}#lain{flex-wrap:wrap}
 .muat[hidden],.bar[hidden]{display:none}.kad .putus{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--ma)}.muat{margin-top:10px;font-size:13px;color:var(--ma)}
 .bar{height:5px;border-radius:3px;background:var(--g2);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:3%;background:var(--em);transition:width .3s}
@@ -89,7 +89,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <div class="set"><button id="nama" class="hanya3d" aria-pressed="false">Nama</button><button id="lawat" class="hanya3d" aria-pressed="false">Lawatan</button><button id="galeri">Galeri</button></div>
 </div></header>
 <footer><section class="kad" aria-live="polite"><h1 id="tajuk">Salam City</h1><p id="ket">Bandar moden di Labu, Negeri Sembilan. Pilih tempat di bawah untuk tengok dari dekat.</p>
-<div class="pilih"><div class="set" role="group" aria-label="Paparan"><button id="bRender" aria-pressed="true">Render</button><button id="b3d" aria-pressed="false" disabled>3D</button></div><div class="set" id="lain" role="group" aria-label="Sudut render"></div></div>
+<div class="pilih"><div class="set" role="group" aria-label="Paparan"><button id="bRender" aria-pressed="true">Render</button><button id="b3d" aria-pressed="false" disabled>3D</button></div><div class="set hanya3d" id="acara" role="group" aria-label="Acara di Persiaran Merdeka" hidden><button data-acara="p" aria-pressed="true">Perarakan</button><button data-acara="b" aria-pressed="false">Hari biasa</button></div><div class="set" id="lain" role="group" aria-label="Sudut render"></div></div>
 <div class="muat" id="muat"><span id="mt">Menyiapkan model 3D</span><div class="bar"><i id="mb"></i></div></div></section>
 <nav class="cip" id="cip" aria-label="Tempat"></nav></footer>
 <button id="buka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1.4-3.2 5-7 10-7s8.6 3.8 10 7c-1.4 3.2-5 7-10 7s-8.6-3.8-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Tunjuk butang</button>
@@ -102,13 +102,14 @@ const fon=matchMedia('(pointer:coarse)').matches;let kini='bandar',A=null,mahu3d
 const senarai=id=>RENDER.filter(r=>r.t===id);
 const foto=r=>{if(!r||fail===r.f)return;fail=r.f;const g=$('gambar'),n=new Image();n.onload=()=>{if(fail!==r.f)return;g.src=n.src;g.alt='Render '+r.n;const f=$('foto');requestAnimationFrame(()=>f.scrollLeft=(f.scrollWidth-f.clientWidth)/2)};n.src=`img/render/${r.f}.jpg`;for(const b of $('lain').children)b.setAttribute('aria-pressed',b.dataset.f===r.f)};
 const mod=t=>{B.classList.toggle('tiga',t);$('b3d').setAttribute('aria-pressed',t);$('bRender').setAttribute('aria-pressed',!t);$('lain').style.display=t?'none':''};
-const papar=t=>{kini=t.id;$('tajuk').textContent=t.id==='bandar'?'Salam City':t.nama;$('ket').textContent=t.ket;const L=senarai(t.id);$('lain').replaceChildren(...(L.length>1?L.map(r=>{const b=document.createElement('button');b.textContent=r.s;b.dataset.f=r.f;b.onclick=()=>foto(r);return b}):[]));for(const b of $('cip').querySelectorAll('button')){const on=b.dataset.id===t.id;b.setAttribute('aria-current',on);if(on)$('cip').scrollTo({left:b.offsetLeft-$('cip').clientWidth/2+b.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}foto(L[0]||senarai('bandar')[0]);history.replaceState(null,'','#'+t.id)};
+const papar=t=>{kini=t.id;$('tajuk').textContent=t.id==='bandar'?'Salam City':t.nama;$('ket').textContent=t.ket;$('acara').hidden=t.id!=='persiaran';const L=senarai(t.id);$('lain').replaceChildren(...(L.length>1?L.map(r=>{const b=document.createElement('button');b.textContent=r.s;b.dataset.f=r.f;b.onclick=()=>foto(r);return b}):[]));for(const b of $('cip').querySelectorAll('button')){const on=b.dataset.id===t.id;b.setAttribute('aria-current',on);if(on)$('cip').scrollTo({left:b.offsetLeft-$('cip').clientWidth/2+b.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}foto(L[0]||senarai('bandar')[0]);history.replaceState(null,'','#'+t.id)};
 const pergi=id=>{if(A)A.pilih(id);else papar(TEMPAT.find(t=>t.id===id)||TEMPAT[0])};
 $('cip').append(...TEMPAT.flatMap(t=>{const b=document.createElement('button');b.textContent=t.nama;b.dataset.id=t.id;b.onclick=()=>{henti();pergi(t.id)};if(!t.k)return[b];const k=document.createElement('span');k.className='kum';k.textContent=t.k;return[k,b]}));
 const henti=()=>{A?.henti();$('lawat').setAttribute('aria-pressed',false)};
 document.addEventListener('tempat',e=>papar(e.detail));
 $('bRender').onclick=()=>{sentuh=true;henti();mod(false);simpan('salam-jaga',null)};$('b3d').onclick=()=>{sentuh=true;if(A){mod(true);jaga()}else{$('mb').parentElement.hidden=false;buka3d()}};
 for(const b of document.querySelectorAll('[data-masa]'))b.onclick=()=>{A?.set(b.dataset.masa);for(const c of document.querySelectorAll('[data-masa]'))c.setAttribute('aria-pressed',c===b)};
+for(const b of $('acara').children)b.onclick=()=>{A?.acara(b.dataset.acara);for(const c of $('acara').children)c.setAttribute('aria-pressed',c===b)};
 $('nama').onclick=()=>$('nama').setAttribute('aria-pressed',B.classList.toggle('nama'));
 $('lawat').onclick=()=>{if(B.classList.contains('lawat'))henti();else{A?.lawat();$('lawat').setAttribute('aria-pressed',true)}};
 $('kanvas').addEventListener('pointerdown',()=>$('lawat').setAttribute('aria-pressed',false));

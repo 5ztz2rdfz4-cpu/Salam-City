@@ -6,7 +6,7 @@ import {tandaSalam,barisSalam,logoRasmi} from './tanda.js';
 import {templat} from './templat.js';
 import {templatBaru} from './templat2.js';
 import * as V from './sivik.js';
-import {templatKawad,perarakan} from './kawad.js';
+import {templatKawad,perarakan,hariBiasa} from './kawad.js';
 import * as Q from './komersial.js';
 import * as L from './lanskap.js';
 import * as F1 from './litar.js';
@@ -50,7 +50,7 @@ for(const x of[-1000,-560]){jalan('d2',[[x,-1350],[x,-900],[x,-430]]);Object.ass
 jalan('d2',[[-640,650],[-640,1000],[-640,1650]]);jalan('d2',[[-1350,900],[-1000,900],[-640,900]],{lampu:4});
 // Persiaran Merdeka: laluan perarakan lurus 40 m tanpa pembahagi tinggi, juga jalan utama harian
  const PM=[];for(let x=-1341;x<=-318;x+=31)PM.push([x,-560]);w.ribbon('turapGelap',PM,66,.17,{mu:1,mark:1});for(const s of[-1,1]){const pp=PM.map(([x,z])=>[x,z+s*10.4]);w.ribbon('blv',s>0?pp:[...pp].reverse(),19,.3,{mark:2});w.ribbon('granit',PM,11,.2,{off:s*26,mu:1,mark:1})}w.ribbon('tar',PM,2.2,.31,{mark:2});for(const o of[-.55,.55])w.ribbon('garisKuning',PM,.22,.36,{off:o,mu:1,mark:0});
- for(let i=0;i<PM.length;i++){const x=PM[i][0]+12;if([-1350,-1000,-560,-311].some(q=>Math.abs(q-x)<17))continue;const depan=x>-870&&x<-690;for(const s of[-1,1]){if(!(depan&&s<0)){w.tree(x,-560+s*30.5,'pokok',1.1);w.tree(x+15,-560+s*30.5,'palma',1.15)}if(i%2===0)w.lamp(x+8,-560+s*21.6,s>0?-Math.PI/2:Math.PI/2);const f=['bendera','benderaN9','benderaCity'][((i%3)+3)%3];w.cyl('putih',x+3,.2,-560+s*23.4,.1,.06,10.5,6);w.surf(f,(u,v)=>[x+3.1+u*3.4,8.8+v*1.7-u*u*.2,-560+s*23.4+Math.sin(u*6+i)*u*.2],6,1,{back:null,uv:(u,v)=>[u,v]})}}
+ for(let i=0;i<PM.length;i++){const x=PM[i][0]+12;if([-1350,-1000,-560,-311].some(q=>Math.abs(q-x)<17))continue;const depan=x>-870&&x<-690;for(const s of[-1,1]){if(!(depan&&s<0)){w.tree(x,-560+s*30.5,'pokok',1.1);w.tree(x+15,-560+s*30.5,'palma',1.15)}if(i%2===0)w.lamp(x+8,-560+s*21.6,s>0?-Math.PI/2:Math.PI/2);if(s<0&&Math.abs(x+783)<42)continue;const f=['bendera','benderaN9','benderaCity'][((i%3)+3)%3];w.cyl('putih',x+3,.2,-560+s*23.4,.1,.06,10.5,6);w.surf(f,(u,v)=>[x+3.1+u*3.4,8.8+v*1.7-u*u*.2,-560+s*23.4+Math.sin(u*6+i)*u*.2],6,1,{back:null,uv:(u,v)=>[u,v]})}}
  // satu jambatan kabel merentas tasik, sambungan persiaran ke tebing timur
  const JB=[];for(let i=0;i<=62;i++){const x=-318+i*12.33,k=Math.min(1,Math.max(0,(x+306)/150)),q=Math.min(1,Math.max(0,(434-x)/150));const h=t=>t*t*(3-2*t);JB.push([x,-560,8.6*Math.min(h(k),h(q))])}w.chunk('jambatan');V.jambatanKabel(w,JB,55);w.chunk('jalan');
  for(const s of[-1,1]){const g=[...PM.map(([x,z])=>[x,z+s*6.4,0]),...JB.map(([x,z,y])=>[x,z+s*4.6,y])];const tutup=[-1400,-312];/* kedua-dua hala ditutup untuk perarakan */w.paths.push({p:s>0?[...g].reverse():g,t:'d4',W:9,sehala:1,n:26,lorong:[-1.7,1.9],tutup});const h=PM.map(([x,z])=>[x,z+s*14]);w.paths.push({p:s>0?[...h].reverse():h,t:'d4',W:9,sehala:1,n:12,lorong:[-1.7,1.9],tutup})}
@@ -140,7 +140,7 @@ w.chunk('selera');mn(-880,500,'kotak',38,32,84,K[2]);mn(-800,500,'susun',44,34,1
 w.at(-490,520,0,()=>B.medanSelera(w));mn(-590,275,'pintal',38,36,188,K[1]);mn(-505,275,'sirip',40,32,116,K[3]);mn(-420,275,'potong',40,36,168,K[0]);mn(-590,365,'kotak',38,34,104,K[1]);mn(-480,365,'susun',48,34,92,K[2]);w.flat('turap',[[-645,226],[-360,226],[-345,420],[-645,420]],.23,1);w.at(-480,600,0,()=>B.parkir(w,300,36,{seed:63}));
 // ---------- pentadbiran
 w.chunk('pentadbiran');w.at(-780,-880,0,()=>{B.pentadbiran(w);V.mukaMajlis(w)});for(const s of[-1,1]){w.at(-780+s*70,-560,0,()=>{});mn(-780+s*165,-1040,s>0?'kotak':'susun',44,26,s>0?48:56,s>0?'pejabatKrim':'pejabat',0,{pod:0})}
-w.chunk('persiaran');w.at(-780,-622,0,()=>V.balaiMerdeka(w));w.at(-780,-485,0,()=>V.medanPerarakan(w));w.at(-780,-560,0,()=>perarakan(w));
+w.chunk('persiaran');w.at(-780,-622,0,()=>V.balaiMerdeka(w));w.at(-780,-485,0,()=>V.medanPerarakan(w));w.chunk('perarakan');w.at(-780,-560,0,()=>perarakan(w));w.chunk('biasa');w.at(-780,-560,0,()=>hariBiasa(w));w.chunk('persiaran');
 mn(-1262,-484,'kotak',96,28,40,'pejabat',0,{pod:0});mn(-1096,-484,'susun',90,30,48,'pejabatBatu',0,{pod:0});mn(-1262,-648,'susun',92,30,52,'pejabatKrim',0,{pod:0});mn(-1096,-648,'kotak',92,28,44,'pejabat',0,{pod:0});w.flat('turap',[[-1336,-790],[-1010,-790],[-1010,-594],[-1336,-594]],.22,1);w.flat('turap',[[-1336,-526],[-1010,-526],[-1010,-445],[-1336,-445]],.22,1);w.at(-1173,-712,0,()=>B.parkir(w,290,53,{seed:64,solar:1}));w.at(-1173,-768,0,()=>B.orang(w,14,260,8,412,.3));
 w.at(-780,-1220,0,()=>{w.flat('rumput',rrect(400,220,20,5),.2);for(let i=0;i<70;i++)w.tree((R()-.5)*380,(R()-.5)*200,'pokok',1+R()*.4);w.put('tamanMain',-90,0,0,1.1,null,.25);w.put('tamanMain',90,20,1,1.1,null,.25);w.ribbon('trek',[...ell(165,82,40),ell(165,82,40)[0]],3.4,.3,{closed:1,mu:1,mark:1})});
 // dataran merdeka
@@ -362,7 +362,7 @@ const lapangKekal=(x,z)=>Math.abs(x+435)<104&&Math.abs(z+820)<216||Math.hypot(x,
 for(const o of[{jenis:[1]},{jenis:[2,3],tepi:8}])for(const[r,f]of[[[-2720,-1500,1476,1650],lapangKekal],[[1476,-1500,3100,1700],larang]])(w.hijau=w.hijau||[]).push(L.hijaukan(w,r,f,o));
 // rumpun pokok di kawasan hijau bandar
 for(let i=0;i<26000;i++){const x=-1345+R()*2820,z=-1345+R()*2980;if(w.o(x,z))continue;const n=Math.sin(x/53+2)*Math.cos(z/61)+Math.sin(x/21-z/27)*.4;if(n<.12)continue;const k=R();w.trees.push([x,z,k<.16?'payungan':k<.24?'palma':'pokok',.8+R()*.5]);w.occ[Math.floor((z-w.oz)/w.cs)*w.nx+Math.floor((x-w.ox)/w.cs)]=1.0;w.cepat=(w.cepat||0)+1}
-const P=w.trees;w.trees=[];for(const[x,z,k,s]of P){const q=w.o(x,z);if(q<2&&!larang(x,z))w.put(k,x,z,R()*6.28,[s*(.92+R()*.16),s*(.88+R()*.26),s*(.92+R()*.16)],[.82+R()*.34,.85+R()*.25,.78+R()*.3],.15)}
+const P=w.trees;w.trees=[];for(const[x,z,k,s]of P){const q=w.o(x,z);if(q<2&&!larang(x,z)){const a=[k,x,z,R()*6.28,[s*(.92+R()*.16),s*(.88+R()*.26),s*(.92+R()*.16)],[.82+R()*.34,.85+R()*.25,.78+R()*.3],.15];/* depan papan nama Balai Merdeka dibiarkan terbuka */if(!(Math.abs(x+780)<34&&z>-612&&z<-582))w.put(...a)}}
 const zon=(x,z)=>x>-2700&&x<2050&&z>-1720&&z<1950||x>1400&&x<4650&&z>-1500&&z<1850;
 let nf=0;for(let i=0;i<60000&&nf<15000;i++){const x=-3500+R()*8300,z=-2300+R()*4900;if(w.o(x,z)||larang(x,z)||!zon(x,z)&&R()<.35)continue;const n=Math.sin(x/170)*Math.cos(z/140)+Math.sin(x/61+z/83)*.5;if(n<-.35&&zon(x,z))continue;const city=x>-1350&&x<1480&&z>-1350&&z<1650;if(city&&R()<.55)continue;w.put(city?'pokok':'hutan',x,z,R()*6.28,(city?.9:.85)+R()*.5,[.75+R()*.45,.8+R()*.32,.7+R()*.4],-.2);nf++}
 for(let i=0;i<46;i++)for(let k=0;k<26;k++){const x=-2740+i*9.4+(k%2)*4.7,z=760+k*8.2;if(!w.o(x,z)&&!larang(x,z))w.put('palma',x,z,R()*6,1.05+R()*.2,[.7,.85,.6],-.3)}
