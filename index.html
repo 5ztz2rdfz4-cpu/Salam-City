@@ -132,7 +132,7 @@ $('sorok').onclick=()=>fokus(true);$('buka').onclick=()=>{fokus(false);$('sorok'
 addEventListener('pointerdown',()=>B.classList.contains('fokus')&&mata(),true);addEventListener('keydown',e=>{if(!B.classList.contains('fokus'))return;if(e.key==='Escape')fokus(false);else mata()});
 // resolution: disimpan hanya selepas ia jalan elok beberapa saat
 // telefon berhenti pada resolution skrinnya sendiri: lebih daripada itu tak nampak beza, cuma makan memori
-const asal=Math.min(screen.width,screen.height)*devicePixelRatio;const RES=[[0,'Auto',fon?'Ikut kemampuan telefon':'Ikut kemampuan peranti'],[720,'720p','Paling laju'],[1080,'1080p','Tajam'],[1440,'1440p','Lebih tajam'],[2160,'4K','Paling tajam, boleh jadi berat']].filter(r=>!fon||r[0]<=Math.max(1080,asal));
+const asal=Math.min(screen.width,screen.height)*devicePixelRatio;const RES=[[0,'Auto',fon?'Ikut kemampuan telefon':'Sekurang-kurangnya Full HD, ikut skrin'],[720,'720p','Paling laju'],[1080,'1080p','Full HD'],[1440,'1440p','Lebih tajam'],[2160,'4K','Ultra HD, paling tajam, perlu kad grafik kuat']].filter(r=>!fon||r[0]<=Math.max(1080,asal));
 const ingat=v=>{try{if(v===undefined){const n=+localStorage.getItem('salam-resolution')||0;return RES.some(r=>r[0]===n)?n:0}localStorage.setItem('salam-resolution',v)}catch{return 0}};let jr=0;
 const tulisPx=()=>{const c=$('kanvas');$('px').textContent=`Sekarang ${c.width} × ${c.height} piksel. Tetapan ini untuk paparan 3D sahaja, gambar render tidak berubah.`};
 const guna=n=>{A?.res(n);for(const i of $('pr').querySelectorAll('input'))i.checked=+i.value===n;tulisPx();clearTimeout(jr);jr=setTimeout(()=>ingat(n),4000)};
