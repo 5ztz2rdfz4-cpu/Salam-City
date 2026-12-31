@@ -35,19 +35,20 @@ Kemudian buka `http://localhost:8123`.
 | `js/bahan.js`, `js/ayat.js`, `js/logo.js` | Bahan, tekstur, ayat dan logo |
 | `js/paparan.js`, `js/dunia.js`, `js/langit.js`, `js/sinema.js`, `js/cahaya.js`, `js/dekat.js` | Kamera, trafik, cahaya siang, senja dan malam |
 | `js/render.js` | Senarai gambar render |
-| `img/render/` | Gambar akhir daripada Blender Cycles |
-| `tools/` | Eksport model dan render |
+| `img/render/` | Gambar galeri, diambil daripada paparan 3D |
+| `tools/` | Gambar galeri, eksport model dan render Blender |
 
 ## Render semula
 
-Perlu Node dengan Playwright, dan Python dengan `bpy`, `numpy`, `Pillow` dan `OpenEXR`.
+Gambar galeri diambil terus daripada paparan 3D. Perlu Node dengan Playwright, dan Python dengan `Pillow`.
 
 ```
-node tools/eksport.cjs eksport
-python3 tools/render.py eksport exr --v masjid,gerbang --w 1600 --h 900 --spp 24
-python3 tools/warna.py exr jpg
+python3 -c "import sys,json;sys.path.insert(0,'tools');from pandangan import PANDANGAN as P;print(json.dumps(P))" > pandangan.json
+node tools/galeri.cjs pandangan.json jpg masjid gerbang
 python3 tools/gambar.py jpg img/render
 ```
+
+Render dengan Blender Cycles juga boleh, tetapi tanpa orang ramai yang bergerak dan kawasan Labu. Perlu `bpy`, `numpy` dan `OpenEXR`: `tools/eksport.cjs`, `tools/render.py`, `tools/warna.py`, kemudian `tools/gambar.py`.
 
 Sudut kamera ada dalam `tools/pandangan.py`.
 
