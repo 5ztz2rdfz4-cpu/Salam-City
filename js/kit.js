@@ -108,7 +108,7 @@ export class World{
 }
 // laluan trafik: setiap jalan yang bersentuh dengan laluan perarakan diberi dua versi, acara 'p' (dipotong di laluan perarakan)
 // dan acara 'b' (penuh, hari biasa)
-export const laluanTrafik=w=>{const A=w.arak,sel=new Map(),K=16;for(const q of A.R){const k=Math.floor(q[0]/K)+','+Math.floor(q[1]/K);let a=sel.get(k);if(!a)sel.set(k,a=[]);a.push(q)}
-  const dekat=q=>{const i=Math.floor(q[0]/K),j=Math.floor(q[1]/K);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const r of sel.get((i+a)+','+(j+b))||[])if(Math.hypot(r[0]-q[0],r[1]-q[1])<(r[3]>.6?26:15)&&Math.abs((q[2]||0)-r[2])<4.5)return true;return false};
+export const laluanTrafik=w=>{const A=w.arak,sel=new Map(),K=28;for(const q of A.R){const k=Math.floor(q[0]/K)+','+Math.floor(q[1]/K);let a=sel.get(k);if(!a)sel.set(k,a=[]);a.push(q)}
+  const dekat=q=>{const i=Math.floor(q[0]/K),j=Math.floor(q[1]/K);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const r of sel.get((i+a)+','+(j+b))||[])if(Math.hypot(r[0]-q[0],r[1]-q[1])<(r[3]>.6?54:15)&&Math.abs((q[2]||0)-r[2])<4.5)return true;return false};
   return w.paths.flatMap(P=>{if(P.t==='kaki'||P.t==='rel')return[P];/* rapatkan titik dahulu supaya potongan tepat */const f=[];P.p.forEach((q,i)=>{const r=P.p[i+1];f.push(q);if(!r)return;const n=Math.floor(Math.hypot(r[0]-q[0],r[1]-q[1])/12);for(let k=1;k<n;k++)f.push([q[0]+(r[0]-q[0])*k/n,q[1]+(r[1]-q[1])*k/n,(q[2]||0)+((r[2]||0)-(q[2]||0))*k/n])});
     const T=f.map(dekat);if(!T.some(Boolean))return[P];const pc=[];let c=null;f.forEach((q,i)=>{if(T[i])c=null;else{if(!c)pc.push(c=[]);c.push(q)}});return[{...P,acara:'b',n:P.n?Math.round(P.n*(P.tutup?2.1:1)):P.n},...pc.filter(p=>p.length>5).map(p=>({...P,p,acara:'p',n:P.n?Math.max(2,Math.round(P.n*p.length/f.length)):0}))]})};

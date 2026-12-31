@@ -1,4 +1,4 @@
-# Bina bunyi bandar daripada rakaman Freesound berlesen CC0 (set FSD50K) dan siren yang disintesis.
+# Bina bunyi bandar daripada rakaman Freesound (senarai dan lesen dalam bunyi/SUMBER.md) dan siren yang disintesis.
 # Guna: python3 tools/bunyi.py <folder rakaman asal .wav bernama nombor Freesound> <folder keluar>
 import sys,os,subprocess,numpy as np
 from concurrent.futures import ThreadPoolExecutor
@@ -166,11 +166,41 @@ def siren_eskort():
     z=np.zeros(int(.35*SR));y=siren(np.concatenate([salak(1.8,6),np.full(len(z),700.),salak(.5,4),np.full(len(z),700.),salak(1.8,6),np.full(int(1.6*SR),700.)]),.0);a=[(0,1.8),(1.8+.35,.5),(2.65+.35,1.8)];m=np.zeros(len(y))
     for s,d in a:m[int(s*SR):int((s+d)*SR)]=1
     k=int(.02*SR);m=np.convolve(m,np.hanning(k)/np.hanning(k).sum(),'same');return aras(gema(y*m,1.2,.35,3000,.03),-20)
-LINGKAR='terminal riuh pasar budak sekolah burung aviari cengkerik air jalan lebuhraya angin jet jetjauh heli stadium pejabat hospital kawad siren_polis siren_ambulans siren_bomba siren_eskort'.split()
+# ---------- suara manusia: azan, bacaan Al-Quran, selawat, himpunan, menara kawalan. Rakaman sebenar, tidak diubah suai selain aras, potongan dan gema.
+# Bacaan tidak dipotong di tengah ayat dan sentiasa bermula dari awal (lihat TUNGGAL dalam js/bunyi.js).
+def mampat(x,sasar=-20,n=.35,maks=9):    # ratakan aras perlahan-lahan
+    m=int(n*SR);e=np.sqrt(np.convolve(x**2,np.hanning(m)/np.hanning(m).sum(),'same'))+1e-5;g=np.minimum(db(sasar)/np.maximum(e,db(sasar-22)),db(maks));return aras(x*g**.6,sasar)
+def senyap(s):return np.zeros(int(s*SR))
+@bunyi
+def azan():return np.concatenate([aras(gema(np.concatenate([pudar(mampat(tapis(baca(255231,9.4,156.5),170,6500,1),-19),.4,2),senyap(2.5)]),2.4,.3,3600,.05),-19),senyap(.5)])
+@bunyi
+def mengaji():return aras(gema(np.concatenate([pudar(tapis(baca(454757),90),.03,.2),senyap(4)]),2.,.3,3800,.04),-20)
+@bunyi
+def selawat():return aras(gema(np.concatenate([pudar(tapis(baca(171928,0,82.4),70),.05,.9),senyap(1.2)]),1.5,.2,4200,.04),-18.5)
+@bunyi
+def palestin():                          # tiga rakaman himpunan yang dihantar pemilik bandar; kad penutup TikTok (4 s akhir) dibuang
+    a=[pudar(mampat(tapis(baca(n,p,q),70),-19),1.4,1.4) for n,p,q in(('pal_v2',2,46),('pal_v3',0,23.6),('pal_v2',60,96),('pal_v1',4,52))];L=sum(len(x) for x in a)-len(a)*int(1.2*SR);y=np.zeros(L);t=0
+    for x in a:letak(y,x,t/SR);t+=len(x)-int(1.2*SR)
+    return aras(gema(y,1.2,.2),-18)
+@bunyi
+def mac():                               # lagu kawad asli (dijana ElevenLabs Music), 104 rentak pada 116 rentak seminit
+    return aras(gema(gelung(baca('mac',.62),104*60/116,.12),1.1,.15),-17.5)
+@bunyi
+def atc():                               # radio menara: senyap panjang dipendekkan
+    x=baca(249498);m=int(.05*SR);e=np.array([np.abs(x[i:i+m]).max() for i in range(0,len(x)-m,m)])>.004;out=[];i=0
+    while i<len(e):
+        j=i
+        while j<len(e) and e[j]==e[i]:j+=1
+        p=x[i*m:j*m];out.append(pudar(p,.005,.01) if e[i] and len(p)>.1*SR else senyap(min(1.6,len(p)/SR)));i=j
+    y=np.concatenate(out)[:int(78*SR)];return aras(tapis(pudar(y,.01,.3),280,3400),-21)
+@bunyi
+def meriam():
+    x=np.concatenate([baca(467883),senyap(3.6)]);n=len(x);t=np.arange(n)/SR;b=np.sin(2*np.pi*(46*t+9*(1-np.exp(-t/.05))))*np.exp(-t/.28);y=x/np.abs(x).max()+.8*b;return pudar(aras(gema(y,2.8,.38,1400,.09),-17),.001,1.5)
+LINGKAR='terminal riuh pasar budak sekolah burung aviari cengkerik air jalan lebuhraya angin jet jetjauh heli stadium pejabat hospital kawad siren_polis siren_ambulans siren_bomba siren_eskort azan mengaji selawat palestin mac atc'.split()
 def simpan(n):
     y=had(B[n]());L=len(y)/SR
     if n in LINGKAR:y=np.concatenate([y,y[:int(.3*SR)]])          # ekor supaya titik gelung tak kena pelapik MP3
-    kb='48k' if n in('jetjauh','angin','lebuhraya') else '64k'
+    kb='48k' if n in('jetjauh','angin','lebuhraya','azan','mengaji','atc') else '64k'
     p=subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',kb,'-map_metadata','-1',f'{OUT}/{n}.mp3'],input=y.astype(np.float32).tobytes(),capture_output=True)
     assert not p.returncode,p.stderr
     return n,round(L,4),round(np.abs(y).max(),2),round(20*np.log10(rms(y)),1),os.path.getsize(f'{OUT}/{n}.mp3')//1024
@@ -178,4 +208,5 @@ import json
 mahu=sys.argv[3].split(',') if len(sys.argv)>3 else list(B);T={}
 for n in mahu:
     r=simpan(n);print(*r);T[n]=r[1]
-if len(sys.argv)<=3:json.dump({n:T[n] for n in LINGKAR},open(f'{OUT}/gelung.json','w'),separators=(',',':'))
+J=f'{OUT}/gelung.json';G=json.load(open(J)) if os.path.exists(J) else {}
+G.update({n:T[n] for n in LINGKAR if n in T});json.dump(G,open(J,'w'),separators=(',',':'))
