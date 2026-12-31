@@ -106,6 +106,9 @@ export class World{
   catat(s,W,H,y=0){const e=this.M.elements;(this.daftar=this.daftar||[]).push([s,W,H,e[12]+e[4]*(y+H*.35),e[13]+e[5]*(y+H*.35),e[14]+e[6]*(y+H*.35),e[8],e[9],e[10]])}
   lebarHuruf(str,size){if(!this.font)return 0;let a=1e9,b=-1e9;for(const s of this.font.generateShapes(str,100))for(const p of s.getPoints(3)){a=Math.min(a,p.x);b=Math.max(b,p.x)}return(b-a)*size/100}
 }
-// laluan trafik: bahagian jalan yang ditutup (tutup=[x0,x1], atau z jika paksi=1) dikeluarkan, baki dipecah dua
-// setiap laluan yang boleh ditutup diberi dua versi: acara 'p' (dipecah di tempat perarakan) dan acara 'b' (penuh, hari biasa)
-export const laluanTrafik=w=>w.paths.flatMap(P=>{if(!P.tutup)return[P];const[a,b]=P.tutup,f=P.p,n=f.length,k=P.paksi||0;return[{...P,acara:'b',n:Math.round((P.n||8)*2.1)},...[f.filter(q=>q[k]<=a),f.filter(q=>q[k]>=b)].filter(p=>p.length>1).map(p=>({...P,p,acara:'p',n:Math.max(2,Math.round((P.n||8)*p.length/n))}))]});
+// laluan trafik: setiap jalan yang bersentuh dengan laluan perarakan diberi dua versi, acara 'p' (dipotong di laluan perarakan)
+// dan acara 'b' (penuh, hari biasa)
+export const laluanTrafik=w=>{const A=w.arak,sel=new Map(),K=16;for(const q of A.R){const k=Math.floor(q[0]/K)+','+Math.floor(q[1]/K);let a=sel.get(k);if(!a)sel.set(k,a=[]);a.push(q)}
+  const dekat=q=>{const i=Math.floor(q[0]/K),j=Math.floor(q[1]/K);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const r of sel.get((i+a)+','+(j+b))||[])if(Math.hypot(r[0]-q[0],r[1]-q[1])<(r[3]>.6?26:15)&&Math.abs((q[2]||0)-r[2])<4.5)return true;return false};
+  return w.paths.flatMap(P=>{if(P.t==='kaki'||P.t==='rel')return[P];/* rapatkan titik dahulu supaya potongan tepat */const f=[];P.p.forEach((q,i)=>{const r=P.p[i+1];f.push(q);if(!r)return;const n=Math.floor(Math.hypot(r[0]-q[0],r[1]-q[1])/12);for(let k=1;k<n;k++)f.push([q[0]+(r[0]-q[0])*k/n,q[1]+(r[1]-q[1])*k/n,(q[2]||0)+((r[2]||0)-(q[2]||0))*k/n])});
+    const T=f.map(dekat);if(!T.some(Boolean))return[P];const pc=[];let c=null;f.forEach((q,i)=>{if(T[i])c=null;else{if(!c)pc.push(c=[]);c.push(q)}});return[{...P,acara:'b',n:P.n?Math.round(P.n*(P.tutup?2.1:1)):P.n},...pc.filter(p=>p.length>5).map(p=>({...P,p,acara:'p',n:P.n?Math.max(2,Math.round(P.n*p.length/f.length)):0}))]})};

@@ -7,6 +7,9 @@ import {templat} from './templat.js';
 import {templatBaru} from './templat2.js';
 import * as V from './sivik.js';
 import {templatKawad,perarakan,hariBiasa} from './kawad.js';
+import {templatArak,kontinjen,pancaragam,penontonLaluan} from './arak.js';
+import {templatHimpunan,himpunan,maulid} from './himpunan.js';
+import {sediaRamai} from './ramai.js';
 import * as Q from './komersial.js';
 import {chickenNChicken} from './restoran.js';
 import {serong} from './lanskap.js';import * as L from './lanskap.js';
@@ -22,7 +25,7 @@ const TAU=Math.PI*2,kompaun=[];
 import {TEMPAT} from './tempat.js';
 export {TEMPAT};
 export function* bina(font,o={}){kompaun.length=0;
-const w=new World();w.font=font;w.hd=o.hd;w.dekat=o.dekat;w.siap=o.siap;templat(w);templatBaru(w);templatKawad(w);/* komputer: kenderaan kecemasan yang bergerak guna acuan halus yang sama seperti render */if(!w.hd&&o.dekat){const h=Object.create(w);h.hd=true;h.template=(n,f)=>{if(/^(ambulan|bomba|bombaTangga|polis|polisSuv|motorPolis)$/.test(n))w.template(n+'_halus',f)};templat(h);templatBaru(h);templatKawad(h)}A.templatLapangan(w,(n,f)=>w.template(n,f));X.templatTambah(w);X.templatTambah2(w);Y.templatTambah3(w);Z.templatHaiwan(w);const R=rng(77);
+const w=new World();w.font=font;w.hd=o.hd;w.dekat=o.dekat;w.siap=o.siap;templat(w);templatBaru(w);templatKawad(w);templatArak(w);templatHimpunan(w);sediaRamai(w);/* komputer: kenderaan kecemasan yang bergerak guna acuan halus yang sama seperti render */if(!w.hd&&o.dekat){const h=Object.create(w);h.hd=true;h.template=(n,f)=>{if(/^(ambulan|bomba|bombaTangga|polis|polisSuv|motorPolis)$/.test(n))w.template(n+'_halus',f)};templat(h);templatBaru(h);templatKawad(h)}A.templatLapangan(w,(n,f)=>w.template(n,f));X.templatTambah(w);X.templatTambah2(w);Y.templatTambah3(w);Z.templatHaiwan(w);const R=rng(77);
 const TASIK=smooth([[-130,-1210],[60,-1180],[150,-1000],[190,-760],[300,-520],[400,-260],[440,0],[420,260],[440,480],[520,760],[560,1020],[480,1260],[300,1330],[170,1180],[40,960],[-90,720],[-200,480],[-260,240],[-290,0],[-280,-260],[-230,-470],[-190,-700],[-220,-960]],22,true).slice(0,-1).map(p=>[p[0],p[1]]);
 // ---------- tanah
 w.chunk('tanah');{const h=(x,z)=>{const dx=Math.max(0,-3300-x,x-4750),dz=Math.max(0,-2000-z,z-2300),d=Math.hypot(dx,dz);if(!d)return 0;const k=Math.min(1,d/3200);const n=(a,b,s,q)=>Math.sin(a/s+q)*Math.cos(b/s*1.13+q*2.1)+.5*Math.sin(a/s*2.3+b/s*1.7+q);const lx=z<3300?-2965-Math.max(0,z)*.024:-3040-(z-3300)*.045,lm=Math.min(1,Math.max(0,(Math.abs(x-lx)-150)/420)),lmb=Math.abs(z)<9600?lm*lm*(3-2*lm):1;return lmb*Math.max(0,k*k*(3-2*k)*(190+150*n(x,z,1500,1.3)+95*n(x,z,620,4.2)+38*n(x,z,260,2.2)))+lmb*Math.min(1,d/500)*(6+5*n(x,z,300,1))};
@@ -165,7 +168,7 @@ w.chunk('selera');mn(-880,500,'kotak',38,32,84,K[2]);mn(-800,500,'susun',44,34,1
 w.at(-490,520,0,()=>B.medanSelera(w));mn(-590,275,'pintal',38,36,188,K[1]);mn(-505,275,'sirip',40,32,116,K[3]);mn(-420,275,'potong',40,36,168,K[0]);mn(-590,365,'kotak',38,34,104,K[1]);mn(-480,365,'susun',48,34,92,K[2]);w.flat('turap',[[-645,226],[-360,226],[-345,420],[-645,420]],.23,1);w.at(-480,600,0,()=>B.parkir(w,300,36,{seed:63}));w.at(-354,502,Math.PI,()=>chickenNChicken(w));
 // ---------- pentadbiran
 w.chunk('pentadbiran');w.at(-780,-880,0,()=>{B.pentadbiran(w);V.mukaMajlis(w)});for(const s of[-1,1]){w.at(-780+s*70,-560,0,()=>{});mn(-780+s*165,-1040,s>0?'kotak':'susun',44,26,s>0?48:56,s>0?'pejabatKrim':'pejabat',0,{pod:0})}
-w.chunk('persiaran');w.at(-780,-622,0,()=>V.balaiMerdeka(w));w.at(-780,-485,0,()=>{w.flat('turap',rect(396,84),.24,1);Y.medanSimen(w);w.at(0,37,0,()=>V.tigaBendera(w,48,19,.3))});for(const s of[-1,1])w.at(-780+s*139,-630,0,()=>Y.astakaVIP(w,s));w.chunk('perarakan');w.at(-780,-560,0,()=>perarakan(w));w.chunk('biasa');w.at(-780,-560,0,()=>hariBiasa(w));w.chunk('persiaran');
+w.chunk('persiaran');w.at(-780,-622,0,()=>V.balaiMerdeka(w));w.at(-780,-485,0,()=>{w.flat('turap',rect(396,84),.24,1);Y.medanSimen(w);w.at(0,37,0,()=>V.tigaBendera(w,48,19,.3))});for(const s of[-1,1])w.at(-780+s*139,-630,0,()=>Y.astakaVIP(w,s));w.arak=kontinjen(w);w.chunk('perarakan');w.at(-780,-560,0,()=>perarakan(w));w.at(-780,-485,0,()=>pancaragam(w));penontonLaluan(w,w.arak);w.chunk('palestin');w.at(-780,-560,0,()=>himpunan(w));w.chunk('selawat');w.at(-435,-820,Math.PI/2,()=>maulid(w));w.chunk('biasa');w.at(-780,-560,0,()=>hariBiasa(w));w.chunk('persiaran');
 mn(-1262,-484,'kotak',96,28,40,'pejabat',0,{pod:0});mn(-1096,-484,'susun',90,30,48,'pejabatBatu',0,{pod:0});mn(-1262,-648,'susun',92,30,52,'pejabatKrim',0,{pod:0});mn(-1096,-648,'kotak',92,28,44,'pejabat',0,{pod:0});w.flat('turap',[[-1336,-790],[-1010,-790],[-1010,-594],[-1336,-594]],.22,1);w.flat('turap',[[-1336,-526],[-1010,-526],[-1010,-445],[-1336,-445]],.22,1);w.at(-1173,-712,0,()=>B.parkir(w,290,53,{seed:64,solar:1}));w.at(-1173,-768,0,()=>B.orang(w,14,260,8,412,.3));
 w.at(-780,-1220,0,()=>{w.flat('rumput',rrect(400,220,20,5),.2);for(let i=0;i<70;i++)w.tree((R()-.5)*380,(R()-.5)*200,'pokok',1+R()*.4);w.put('tamanMain',-90,0,0,1.1,null,.25);w.put('tamanMain',90,20,1,1.1,null,.25);w.ribbon('trek',[...ell(165,82,40),ell(165,82,40)[0]],3.4,.3,{closed:1,mu:1,mark:1})});
 // dataran merdeka
