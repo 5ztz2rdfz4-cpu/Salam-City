@@ -1,4 +1,5 @@
 // Templat tambahan: kenderaan apron airport, blok apartment, gerai pasar, food truck, EV charger, motosikal dan nisan.
+import {manusia,kepala as kepalaM,badan as badanM,lengan as lenganM,kaki as kakiM,cincin,TURUN,ANGKAT,tiub} from './manusia.js';
 import {rng,rect,rrect,ell} from './kit.js';
 import {motorHalus} from './halus.js';
 import {roda} from './templat.js';
@@ -47,7 +48,7 @@ export function templatBaru(w){const T=(n,f)=>w.template(n,f),b=(m,x,y,z,W,H,D,o
     if(k<2)for(let y=0;y<(k?1:2);y++)for(const x of[-1.55,1.5]){w.box('trim',x,4.5+y*3.5,z,1.75,1.45,.1);w.box('kacaGelap',x,4.58+y*3.5,z-.03,1.59,1.29,.1);w.box('trim',x,4.5+y*3.5,z-.06,.06,1.45,.06)}
     for(let y=0;y<(k===1?1:2);y++){w.box('putih',.02+y*.1,4.1+y*3.5,z-.3,.95,.7,.42);w.box('hitam',.02+y*.1,4.18+y*3.5,z-.52,.55,.54,.03)}w.box('hijau',-.6,.1,z-.55,.6,1.05,.7);w.flat('tar',rect(6.6,2.6).map(p=>[p[0],p[1]+z-1.3]),.12)});
   // penonton duduk di tribun, menghadap +z
-  T('penonton',()=>{b('hitam',0,.0,.36,.32,.4,.14,{cap:null});b('hitam',0,.4,.2,.34,.15,.46);w.loft('baju',t=>rrect(.42-.08*t,.25,.09,1),.42,1.02,1);for(const s of[-1,1])w.beam('baju',[s*.24,.92,0],[s*.17,.6,.3],.09);w.cyl('kulit',0,1.02,0,.06,.06,.1,5);w.dome('kulit',0,1.12,0,.115,.17,6,3);w.dome('hitam',0,1.2,-.02,.125,.12,6,2)});
+  for(const[q,d]of[['',1],['_jauh',0]])T('penonton'+q,()=>w.at(0,0,-Math.PI/2,()=>{for(const s of[-1,1]){tiub(w,'seluar',[[0,.5,s*.09],[.38,.49,s*.12],[.4,.08,s*.11]],[.09,.07,.045],d?7:4);b('hitam',.44,0,s*.11,.25,.08,.09)}w.at(0,0,0,()=>{badanM(w,'baju','baju',d);for(const s of[-1,1])lenganM(w,'baju',[[0,1.388,s*.236],[.06,1.12,s*.28],[.28,.98,s*.12]],{d,pendek:1});kepalaM(w,{d})},-.36)}));
   // ---- alat senaman luar dan peserta joging
   T('senaman',()=>{w.cyl('hitam',0,0,0,.09,.09,1.5,6);w.beam('oren',[-.6,1.5,0],[.6,1.5,0],.09);b('hitam',0,.35,.5,.45,.06,.9);w.beam('oren',[-.35,.35,.1],[-.35,.9,-.3],.08);w.beam('oren',[.35,.35,.1],[.35,.9,-.3],.08)});
 }

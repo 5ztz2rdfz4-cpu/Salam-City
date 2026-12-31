@@ -1,4 +1,5 @@
 // Templat berulang: pokok, kereta, rumah, kapal terbang, orang. Kereta & kapal menghadap +x, rumah menghadap +z.
+import {manusia,kepala as kepalaM,badan as badanM,lengan as lenganM,kaki as kakiM,cincin,TURUN,ANGKAT,tiub} from './manusia.js';
 import {templatRagam} from './ragam.js';
 import {rodaHalus,bombaHalus,bombaTanggaHalus,trakAPMHalus,keretaNyata,basHalus,trelerHalus,ambulanHalus,trakSampahHalus,trakAirHalus,trakSapuHalus} from './halus.js';
 import * as THREE from 'three';
@@ -100,7 +101,7 @@ export function templat(w){
   T('penguatkuasa',()=>{if(HD)return keretaNyata(w,1,3);kereta(w,4.5,1.86,1.68,1);w.box('cityHijauCerah',-.2,.42,0,3.6,.26,1.89,{cap:null});w.box('emasCat',-.2,.7,0,3.6,.06,1.89,{cap:null});w.box('hitam',-.2,1.68,0,.26,.04,1.16);w.box('lensaKuning',-.2,1.72,0,.24,.09,1.1)});
   T('basAntara',()=>{if(HD)return basHalus(w,'cat','cityHijauCerah',{tingkat:1.05,nama:'ANTARA BANDAR',sisi:'BAS ANTARA BANDAR',warnaSisi:'cityHijauCerah',tepi:'SALAM CITY',warnaTepi:'cityHijauCerah'});w.box('cat',0,.35,0,11.8,.9,2.5);w.box('cermin',0,1.25,0,11.7,.85,2.46);w.box('cat',0,2.1,0,11.8,.42,2.5);w.box('cermin',0,2.52,0,11.7,1.25,2.46);w.box('cat',0,3.77,0,11.8,.4,2.44);w.box('cityHijauCerah',-1.5,.62,0,8.2,.5,2.54,{cap:null});w.box('cityHijauCerah',-5.2,1.2,0,1.4,.95,2.54,{cap:null});roda(w,[3.9,-3.4],1.26,.5);for(const s of[1,-1]){w.box('lampuDepan',5.9,.75,s*.85,.1,.2,.4);w.box('lampuBelakang',-5.9,.9,s*1,.1,.4,.2)}});
   T('treler',()=>{if(HD)return trelerHalus(w);w.box('navy',5.6,.6,0,2.2,2.6,2.5);w.box('cermin',6.2,1.9,0,1.05,.8,2.3);w.box('cat',-1.4,1.1,0,11.6,2.8,2.5);w.box('hitam',-1,.7,0,11,.4,1);roda(w,[5.5,2.8,-5,-6.2],1.25,.5)});
-  T('orang',()=>{w.box('hitam',-.09,0,0,.14,.82,.16,{cap:null});w.box('hitam',.11,0,.05,.14,.82,.16,{cap:null});w.loft('baju',t=>rrect(.42-.06*t,.24,.1,1),.8,1.42,1);w.box('baju',0,.9,.24,.1,.5,.09);w.box('baju',0,.9,-.24,.1,.5,.09);blob(w,'kulit',0,1.6,0,.13,1.15,5,0)});
+  for(const[q,d]of[['',1],['_jauh',0]]){T('orang'+q,()=>w.at(0,0,-Math.PI/2,()=>manusia(w,{d,langkah:.13,pendek:1,lengan:[[[0,1.388,-.236],[.05,1.13,-.268],[.15,.93,-.25]],[[0,1.388,.236],[-.07,1.14,.268],[-.04,.91,.26]]]})));T('orangTudung'+q,()=>w.at(0,0,-Math.PI/2,()=>manusia(w,{d,j:'kurung',topi:'tudung',warna:'tudungLembut'})))}
   T('payung',()=>{w.cyl('keluli',0,0,0,.04,.04,2.6,4,{cap:null});w.cyl('cat',0,2.3,0,1.6,.05,.55,8);w.cyl('kayu',0,.7,0,.5,.5,.05,8);for(let i=0;i<4;i++){const a=i*1.571+.78;w.box('hitam',Math.cos(a)*.95,0,Math.sin(a)*.95,.4,.45,.4)}});
   T('bot',()=>{w.loft('cat',t=>[[3.6+t*.8,0],[1.5,1+t*.25],[-3.4,1+t*.2],[-3.4,-1-t*.2],[1.5,-1-t*.25]],0,.9,1,{cap:'kayu'});w.box('cermin',-.4,.9,0,2.2,.9,1.5);w.box('cat',-.4,1.8,0,2.8,.1,1.8)});
   T('tren',()=>{w.loft('cat',t=>rrect(19.4,2.7-t*.2,.5,1),.5,3.5,1,{cap:'kelabu'});w.box('cermin',0,1.5,0,18.8,1.05,2.72,{cap:null});w.box('teal',0,.75,0,19.2,.35,2.74,{cap:null});w.box('hitam',0,0,0,17,.55,2)});
