@@ -176,7 +176,8 @@ def azan():return np.concatenate([aras(gema(np.concatenate([pudar(mampat(tapis(b
 @bunyi
 def mengaji():return aras(gema(np.concatenate([pudar(tapis(baca(454757),90),.03,.2),senyap(4)]),2.,.3,3800,.04),-20)
 @bunyi
-def selawat():return aras(gema(np.concatenate([pudar(tapis(baca(171928,0,82.4),70),.05,.9),senyap(1.2)]),1.5,.2,4200,.04),-18.5)
+def selawat():                           # dua majlis selawat yang dihantar pemilik bandar: Melaka Berselawat dan Bukit Bintang berselawat; kad penutup TikTok dibuang
+    a=[pudar(mampat(tapis(baca(n,p,q),70),-19),.8,1.4) for n,p,q in(('sel_melaka',0,24.4),('sel_bukit',0,54.2))];L=sum(len(x) for x in a)-int(1.2*SR);y=np.zeros(L);letak(y,a[0],0);letak(y,a[1],len(a[0])/SR-1.2);return aras(gema(np.concatenate([y,senyap(1)]),1.2,.1),-18)
 @bunyi
 def palestin():                          # tiga rakaman himpunan yang dihantar pemilik bandar; kad penutup TikTok (4 s akhir) dibuang
     a=[pudar(mampat(tapis(baca(n,p,q),70),-19),1.4,1.4) for n,p,q in(('pal_v2',2,46),('pal_v3',0,23.6),('pal_v2',60,96),('pal_v1',4,52))];L=sum(len(x) for x in a)-len(a)*int(1.2*SR);y=np.zeros(L);t=0
@@ -200,7 +201,7 @@ LINGKAR='terminal riuh pasar budak sekolah burung aviari cengkerik air jalan leb
 def simpan(n):
     y=had(B[n]());L=len(y)/SR
     if n in LINGKAR:y=np.concatenate([y,y[:int(.3*SR)]])          # ekor supaya titik gelung tak kena pelapik MP3
-    kb='48k' if n in('jetjauh','angin','lebuhraya','azan','mengaji','atc') else '64k'
+    kb='48k' if n in('jetjauh','angin','lebuhraya','azan','mengaji','atc') else '96k' if n=='selawat' else '64k'
     p=subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',kb,'-map_metadata','-1',f'{OUT}/{n}.mp3'],input=y.astype(np.float32).tobytes(),capture_output=True)
     assert not p.returncode,p.stderr
     return n,round(L,4),round(np.abs(y).max(),2),round(20*np.log10(rms(y)),1),os.path.getsize(f'{OUT}/{n}.mp3')//1024

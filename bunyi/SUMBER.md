@@ -12,7 +12,7 @@ Semua azan, bacaan Al-Quran dan selawat ialah rakaman suara manusia sebenar.
 | --- | --- | --- |
 | `azan.mp3` | "Islamic Call to Prayer (Dhuhr Adhan)", RJStefanski, https://freesound.org/s/255231/ | CC BY 3.0 |
 | `mengaji.mp3` | Surah Al-Fatihah, riwayat Hafs, dimuat naik oleh quran.Im, https://freesound.org/s/454757/ | CC0 |
-| `selawat.mp3` | Kumpulan zikir memuji Rasulullah (bahasa Turki), nesibe, https://freesound.org/s/171928/ | CC0 |
+| `selawat.mp3` | Potongan audio dua video majlis selawat di TikTok: @fairulnizam_along (Melaka Berselawat 2026) dan @ohbulanofficial (Bukit Bintang berselawat, 28 September 2023) | hak milik pemilik asal, bukan lesen terbuka |
 | `atc.mp3` | "Airband Chatter, Part 2", https://freesound.org/s/249498/ | CC0 |
 | `meriam.mp3` | "Cannon shot", SamsterBirdies, https://freesound.org/s/467883/, ditambah gema | CC0 |
 | `mac.mp3` | Lagu kawad asli dijana dengan ElevenLabs Music. Bukan lagu perarakan rasmi | milik pemilik bandar |
