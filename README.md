@@ -25,6 +25,10 @@ Kemudian buka `http://localhost:8123`.
 | `js/manusia.js` | Bentuk manusia: kepala, muka, badan, lengan, topi dan tudung untuk semua orang dalam bandar |
 | `js/ramai.js` | Orang ramai pada GPU: langkah kawad, dram, asap meriam, asap warna, lampu telefon |
 | `js/tambah.js`, `js/tambah2.js` | Loji, agro, KTM, depoh, SSF, pusat ilmu, Institut Memandu, Seri Cempaka, Salam Residence, skrin iklan |
+| `js/tambah3.js` | Balai polis dan bomba timur, taska, pejabat pos, kebun komuniti, astaka tasik, kolam takungan banjir, bonggol jalan |
+| `js/labu.js`, `data/labu.bin.gz` | Kawasan sebenar di sekeliling bandar: muka bumi, jalan, bangunan dan tasik Labu, Nilai, Seremban, Salak Tinggi |
+| `js/hujan.js` | Hujan dan percikan air |
+| `img/langit/`, `img/tek/` | Foto langit dan permukaan jalan, konkrit, rumput |
 | `js/lapangan.js`, `js/litar.js`, `js/teknologi.js`, `js/zoo.js` | Airport, litar, taman teknologi, taman keluarga |
 | `js/lanskap.js`, `js/cabut.js` | Taman, laman rumput dan semakan pokok atas jalan |
 | `js/templat.js`, `js/templat2.js` | Benda berulang: rumah, kedai, kereta, kapal terbang |
@@ -46,6 +50,13 @@ python3 tools/gambar.py jpg img/render
 ```
 
 Sudut kamera ada dalam `tools/pandangan.py`.
+
+## Sumber luar
+
+- Peta sekeliling: © [penyumbang OpenStreetMap](https://www.openstreetmap.org/copyright) dan [Overture Maps Foundation](https://overturemaps.org), lesen ODbL. `data/labu.bin.gz` ialah pangkalan data terbitan di bawah lesen yang sama, dijana oleh `tools/labu.py`.
+- Ketinggian tanah: Terrain Tiles di AWS Open Data (SRTM dan lain-lain).
+- Foto langit dan permukaan: [Poly Haven](https://polyhaven.com), CC0. Langit: kloofendal_48d_partly_cloudy, belfast_sunset, qwantani_moonrise, overcast_soil. Permukaan: clean_asphalt, leafy_grass, brushed_concrete.
+- Bunyi: lihat `bunyi/SUMBER.md`.
 
 ## Nota
 

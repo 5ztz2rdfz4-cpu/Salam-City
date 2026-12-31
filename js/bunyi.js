@@ -36,7 +36,7 @@ const Z={airport:[['terminal',1,340]],satelit:[['terminal',.75,430]],hangar:[['j
   selera:[['riuh',1,220],['pasar',.45,220]],pasaraya:[['riuh',.9,210]],pasar:[['pasar',1,270]],santai:[['pasar',.75,270],['budak',.6,270,'s'],['burung',.5,270,'s']],
   hospital:[['hospital',1,190]],universiti:[['riuh',.55,300],['burung',.7,300,'s']],sekolah:[['sekolah',1,290,'s']],dewan:[['budak',.7,190,'s'],['riuh',.5,190]],timur:[['sekolah',.5,420,'s'],['riuh',.4,420]],
   landed:[['burung',.8,300,'s'],['budak',.4,260,'s']],banglo:[['burung',.9,280,'s'],['air',.25,280]],kondo:[['budak',.5,230,'s'],['air',.3,230]],apartment:[['budak',.6,250,'s'],['riuh',.25,250]],
-  keluarga:[['aviari',1,350,'s'],['budak',.9,350,'s'],['air',.45,320]],taman:[['budak',1,330,'s'],['burung',.8,330,'s'],['air',.4,300]],stadium:[['stadium',1,300]],sukan:[['budak',.9,300,'s'],['stadium',.3,300]],litar:[['stadium',.8,560]],circle:[['air',.9,170]],gerbang:[['air',.25,200]],jambatan:[['angin',.5,300],['air',.3,300]]};
+  keluarga:[['aviari',1,350,'s'],['budak',.9,350,'s'],['air',.45,320]],astaka:[['riuh',.8,220],['air',.6,300],['burung',.4,250,'s']],takungan:[['air',.6,260],['burung',.8,300,'s']],'balai-timur':[['pejabat',.4,160]],taman:[['budak',1,330,'s'],['burung',.8,330,'s'],['air',.4,300]],stadium:[['stadium',1,300]],sukan:[['budak',.9,300,'s'],['stadium',.3,300]],litar:[['stadium',.8,560]],circle:[['air',.9,170]],gerbang:[['air',.25,200]],jambatan:[['angin',.5,300],['air',.3,300]]};
 // bunyi sekali-sekala: [bunyi, kuat, selang min s, selang max s, bila]
 const E={airport:[['ding',.5,16,34]],satelit:[['ding',.4,18,36]],central:[['ding',.5,16,32]],sekolah:[['loceng',.6,28,55,'s']],stadium:[['sorak',.9,12,26]],mall:[['ding',.25,40,70]],hospital:[['ding',.25,30,60]],ktm:[['ding',.5,18,36]],sunnah:[['kuda',.6,9,22,'s']]};
 // D: C kamera, K kawalan, T() masa, acara(), TEMPAT, jalan [[x,z,jenis]], bas, kereta, jet, udara, tren, siren, parade, lumba
@@ -61,6 +61,8 @@ export const sambung=D=>{const g=new Map(),S=(n,l=.6,k=n)=>{let s=g.get(k);if(!s
     tambah('jalan',Math.max(.13*(1-dekat),vj*(1-isi*.35),vl*(1-isi*.5)));tambah('lebuhraya',vh);
     if(!mlm)tambah('burung',.22*dekat*(1-Math.min(1,vj+vh)*.8));else tambah('cengkerik',.5*dekat*(1-Math.min(1,vj+vh)*.7)*(1-isi*.6));
     tambah('angin',.32*(1-dekat)+.05+.25*Math.max(0,Math.min(1,(c.y-60)/500))*dekat);
+    // hujan: kuat bila dekat dengan tanah, burung dan cengkerik senyap
+    if(D.hujan?.()){tambah('hujan',.30+.42*dekat);mahu.delete('burung');mahu.delete('cengkerik')}
     // perarakan: dram dan derap but di sepanjang barisan
     const ac=D.acara();let suara=0;const lantang=(n,v,x,z,r)=>{if(v>.01){tambah(n,v,((x-px)*rx+(z-pz)*rz)/r*.5);suara=Math.max(suara,v)}};
     // masjid dan surau: azan penuh dahulu, kemudian bacaan Al-Quran

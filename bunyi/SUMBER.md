@@ -2,7 +2,7 @@
 
 Rakaman asal kebanyakannya daripada Freesound berlesen CC0, diambil melalui set data FSD50K (Fonseca dkk., CC BY 4.0). Nombor rakaman ada dalam `tools/bunyi.py`. Rakaman dipotong, dicampur, diratakan aras dan disambung menjadi gelung.
 
-Siren (`siren_*.mp3`), loceng pengumuman (`ding.mp3`) dan dram dalam `kawad.mp3` disintesis dalam `tools/bunyi.py`, bukan rakaman siren agensi sebenar.
+Siren (`siren_*.mp3`), loceng pengumuman (`ding.mp3`) dan dram dalam `kawad.mp3` disintesis dalam `tools/bunyi.py`, bukan rakaman siren agensi sebenar. Hujan (`hujan.mp3`) disintesis dalam `tools/hujan.py`.
 
 ## Suara manusia dan muzik
 

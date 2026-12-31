@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 // kab: ketumpatan, tinggi lapisan, jarak; bl: kilauan, am: ambang; gred: angkat bayang, kuatkan terang, tepu, kontras
 export const GAYA={
+ siangH:{kab:[.0011,70,1500],sin:.25,bl:.10,am:1.8,ao:1,basah:1,bayang:[.95,1.0,1.06],terang:[1.0,1.0,1.0],tepu:1.12,kon:1.12,ex:1.05},
+ senjaH:{kab:[.0012,60,1200],sin:.3,bl:.15,am:1.4,ao:1,basah:1,bayang:[.92,.98,1.12],terang:[1.04,1.0,.95],tepu:1.16,kon:1.15,ex:1.1},
+ malamH:{kab:[.0011,50,900],sin:.6,bl:.16,am:1.15,ao:.95,basah:1,bayang:[.96,1.0,1.07],terang:[1.03,1.0,.96],tepu:1.14,kon:1.15,ex:1.18},
  siang:{kab:[.00012,110,1700],sin:.5,bl:.07,am:3.2,ao:1,basah:0,bayang:[1.02,1.0,.985],terang:[1.03,1.005,.965],tepu:1.30,kon:1.17,ex:1.06},
  senja:{kab:[.00055,55,1500],sin:.42,bl:.13,am:1.7,ao:1,basah:.45,bayang:[.90,.98,1.14],terang:[1.06,1.0,.93],tepu:1.30,kon:1.17,ex:1.02},
  malam:{kab:[.0005,40,900],sin:.7,bl:.13,am:1.25,ao:.95,basah:.32,bayang:[.96,1.0,1.07],terang:[1.03,1.0,.96],tepu:1.16,kon:1.16,ex:1.15}};
@@ -62,7 +65,7 @@ c=c*uE+texture2D(tB,uv).rgb*uBl;c=agx(c);float l=dot(c,vec3(.2126,.7152,.0722));
 vec2 q=uv-.5;c*=1.-dot(q,q)*.42;c+=(ign(gl_FragCoord.xy+fract(uT)*61.)-.5)*.011;gl_FragColor=vec4(c,1.);}`,{tG:{value:null},tR:{value:P.texture},tB:{value:BU[0].texture},uSun:L.u.sun,uSc:{value:new THREE.Color()},uBy:{value:new THREE.Vector3()},uTr:{value:new THREE.Vector3()},uSi:{value:1},uBl:{value:.1},uE:{value:1},uAO:{value:1},uSat:{value:1},uKon:{value:1},uT:U.masa,uGB:{value:0},uPV:{value:new THREE.Matrix4()},hp:{value:new THREE.Vector2()}},o.kabur?{KABUR:1}:{});
   let gy=GAYA.siang,W=0,H=0;const v2=new THREE.Vector2(),pv=new THREE.Matrix4(),kosong=t=>{R.setRenderTarget(t);R.setClearColor(0,0);R.clear(true,false,false)};let hidup={ao:o.ao>0,pantul:o.pantul>0};
   const saiz=()=>{R.getDrawingBufferSize(v2);if(v2.x===W&&v2.y===H)return;W=v2.x;H=v2.y;A.setSize(W,H);const h=k=>[Math.max(1,Math.ceil(W/k)),Math.max(1,Math.ceil(H/k))];for(const t of[...G,P,P2])t.setSize(...h(2));B.forEach((t,i)=>t.setSize(...h(2**(i+1))));BU.forEach((t,i)=>t.setSize(...h(2**(i+1))))};
-  return{A,hidup,gaya(n){gy=GAYA[n];U.basah.value=gy.basah},
+  return{A,hidup,gaya(n,h){gy=GAYA[n+(h?'H':'')];U.basah.value=gy.basah},
     lukis(gerak=0,ex=1){saiz();R.info.reset();R.setRenderTarget(A);R.clear();R.render(S,C);
       const t=Math.tan(C.fov*Math.PI/360);u.uC.value.set(t*C.aspect,t,C.near,C.far);u.iV.value.copy(C.matrixWorld);u.uV.value.copy(C.matrixWorldInverse);u.px.value.set(1/W,1/H);
       const a=G[0],hw=a.width,hh=a.height;pG.u.tS.value=sun.shadow.map?.texture;pG.u.uSM.value=sun.shadow.matrix;pG.u.uK.value.set(...gy.kab);pG.go(a);pB.u.tI.value=a.texture;pB.u.uD.value.set(1/hw,0);pB.go(G[1]);pB.u.tI.value=G[1].texture;pB.u.uD.value.set(0,1/hh);pB.go(a);

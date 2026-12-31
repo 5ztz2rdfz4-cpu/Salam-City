@@ -74,6 +74,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 .grid button{padding:0;text-align:left;border-radius:12px;overflow:hidden;background:var(--g2)}
 .grid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .grid span{display:block;padding:9px 12px 11px;font-size:14px;font-weight:600}
+dialog p a{color:var(--em)}
 .nota{padding:0 max(16px,3vw) 28px;margin:0;font-size:14px;color:var(--ma);max-width:75ch}
 @media(max-width:640px){body:not(.fokus) .foto img{height:72%}.kiri{flex-direction:column}.logo{height:52px;padding:6px 10px}.logo img{height:38px}header{padding:10px}.set button{padding:0 10px}.kad{margin-left:10px;width:calc(100vw - 20px);padding:12px 14px}.kad p{font-size:14px;line-height:1.42}h1{font-size:20px}.cip{padding:4px 10px}.alat{max-width:236px}}
 @media(max-height:560px){.kad p{display:none}.kad{padding:10px 14px}.pilih{margin-top:6px}}
@@ -87,7 +88,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <header><div class="kiri"><div class="logo"><img src="img/logo-salam-city.svg" alt="Salam City"></div>
 <div class="set"><button id="sorok" class="ikon" aria-label="Sorok semua butang" title="Sorok semua butang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.6 3.8 10 7a13.5 13.5 0 0 1-2.7 3.9M6.6 6.7C4.3 8.1 2.7 10.2 2 12c1.4 3.2 5 7 10 7 1.9 0 3.6-.500 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button><button id="gear" class="ikon hanya3d" aria-label="Tetapan bunyi dan resolution" title="Tetapan bunyi dan resolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="bunyi" class="ikon hanya3d" aria-pressed="true" aria-label="Bunyi bandar" title="Bunyi bandar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></div>
 <div class="alat">
-<div class="set hanya3d" role="group" aria-label="Masa"><button data-masa="siang" aria-pressed="true">Siang</button><button data-masa="senja" aria-pressed="false">Senja</button><button data-masa="malam" aria-pressed="false">Malam</button></div>
+<div class="set hanya3d" role="group" aria-label="Masa dan cuaca"><button data-masa="siang" aria-pressed="true">Siang</button><button data-masa="senja" aria-pressed="false">Senja</button><button data-masa="malam" aria-pressed="false">Malam</button><button id="hujan" aria-pressed="false">Hujan</button></div>
 <div class="set"><button id="nama" class="hanya3d" aria-pressed="false">Nama</button><button id="lawat" class="hanya3d" aria-pressed="false">Lawatan</button><button id="galeri">Galeri</button></div>
 </div></header>
 <footer><section class="kad" aria-live="polite"><h1 id="tajuk">Salam City</h1><p id="ket">Bandar moden di Labu, Negeri Sembilan. Pilih tempat di bawah untuk tengok dari dekat.</p>
@@ -95,7 +96,7 @@ body.fokus #buka.pudar:not(:focus-visible){opacity:0;pointer-events:none}
 <div class="muat" id="muat"><span id="mt">Menyiapkan model 3D</span><div class="bar"><i id="mb"></i></div></div></section>
 <nav class="cip" id="cip" aria-label="Tempat"></nav></footer>
 <button id="buka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1.4-3.2 5-7 10-7s8.6 3.8 10 7c-1.4 3.2-5 7-10 7s-8.6-3.8-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Tunjuk butang</button>
-<dialog id="tp" aria-labelledby="tt"><div class="atas"><h2 id="tt">Tetapan</h2><button id="tutupTp">Tutup</button></div><fieldset><legend>Bunyi bandar</legend><div class="kuat"><span id="kl">Kuat</span><input id="kuat" type="range" min="0" max="100" step="5" aria-labelledby="kl"></div></fieldset><p>Bunyi ikut tempat yang kau zoom. Azan, bacaan Al-Quran dan selawat ialah rakaman suara sebenar. Rakaman daripada Freesound (CC0) dan set FSD50K (CC BY 4.0), azan oleh RJStefanski (CC BY 3.0), lagu kawad dijana dengan ElevenLabs, siren disintesis. Senarai penuh dalam bunyi/SUMBER.md.</p><fieldset id="pr"><legend>Resolution 3D</legend></fieldset><p id="px"></p></dialog>
+<dialog id="tp" aria-labelledby="tt"><div class="atas"><h2 id="tt">Tetapan</h2><button id="tutupTp">Tutup</button></div><fieldset><legend>Bunyi bandar</legend><div class="kuat"><span id="kl">Kuat</span><input id="kuat" type="range" min="0" max="100" step="5" aria-labelledby="kl"></div></fieldset><p>Bunyi ikut tempat yang kau zoom. Azan, bacaan Al-Quran dan selawat ialah rakaman suara sebenar. Rakaman daripada Freesound (CC0) dan set FSD50K (CC BY 4.0), azan oleh RJStefanski (CC BY 3.0), lagu kawad dijana dengan ElevenLabs, siren disintesis. Senarai penuh dalam bunyi/SUMBER.md.</p><p>Kawasan sekeliling bandar: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">penyumbang OpenStreetMap</a> dan Overture Maps Foundation (ODbL), ketinggian daripada Terrain Tiles. Foto langit dan permukaan: Poly Haven (CC0).</p><fieldset id="pr"><legend>Resolution 3D</legend></fieldset><p id="px"></p></dialog>
 <dialog id="dg" aria-labelledby="gt"><div class="atas"><h2 id="gt">Galeri render</h2><button id="tutup">Tutup</button></div><div class="grid" id="grid"></div><p class="nota">Semua gambar dirender terus daripada model 3D bandar ini dengan Blender Cycles. Ini visual konsep, bukan pelan ukur atau pelan kelulusan.</p></dialog>
 <script type="module">
 const $=i=>document.getElementById(i),B=document.body;
@@ -111,6 +112,7 @@ const henti=()=>{A?.henti();$('lawat').setAttribute('aria-pressed',false)};
 document.addEventListener('tempat',e=>papar(e.detail));
 $('bRender').onclick=()=>{sentuh=true;henti();mod(false);simpan('salam-jaga',null)};$('b3d').onclick=()=>{sentuh=mauBunyi=true;if(!BN.senyap())BN.buka();if(A){mod(true);jaga()}else{$('mb').parentElement.hidden=false;buka3d()}};
 for(const b of document.querySelectorAll('[data-masa]'))b.onclick=()=>{A?.set(b.dataset.masa);for(const c of document.querySelectorAll('[data-masa]'))c.setAttribute('aria-pressed',c===b)};
+$('hujan').onclick=()=>{const v=$('hujan').getAttribute('aria-pressed')!=='true';$('hujan').setAttribute('aria-pressed',v);A?.cuaca(v)};
 // selawat berlangsung di dataran; perarakan dan himpunan di persiaran
 for(const b of $('acara').children)b.onclick=()=>{const a=b.dataset.acara,di={p:'persiaran',g:'persiaran',s:'dataran'}[a];A?.acara(a);for(const c of $('acara').children)c.setAttribute('aria-pressed',c===b);if(di&&di!==kini)pergi(di)};
 $('nama').onclick=()=>$('nama').setAttribute('aria-pressed',B.classList.toggle('nama'));
