@@ -67,7 +67,7 @@ export async function mula(kemas,o={}){if(o.ringan)Object.assign(Q,{jarak:.5,bay
   const trn=[];{const P={p:w.rel.p,s:[0],l:0};for(let i=1;i<P.p.length;i++)P.s.push(P.l+=Math.hypot(P.p[i][0]-P.p[i-1][0],P.p[i][1]-P.p[i-1][1]));/* dua arah, enam tren setiap satu: selang separuh supaya tak bertembung di susur airport */const nT=6,S=P.l/nT;for(let i=0;i<nT*2;i++)for(let k=0;k<4;k++){const b=i%2?1:-1,j=i>>1;trn.push({P,d:(b>0?0:w.rel.gelung+S/2)+j*S+k*20,b,o:-2.2})}}
   const mt=D.gt('tren',0,false).map(([ge,m])=>{const o=new THREE.InstancedMesh(ge,m,trn.length);trn.forEach((x,i)=>o.setColorAt(i,new THREE.Color(1,1,1)));o.frustumCulled=false;o.castShadow=true;S.add(o);return o});
   let basah=q.get('cuaca')==='hujan',HJ=null;const kt=[];for(let i=0;i<2;i++){const o=new THREE.Group();for(const[ge,m]of D.gt('pesawat',0,true))o.add(new THREE.Mesh(ge,m));for(const[ge,m]of D.gt('pesawatRoda',0,false))o.add(new THREE.Mesh(ge,m));S.add(o);kt.push(o)}const ra=-.976,rc=Math.cos(ra),rs=Math.sin(ra),lap=(a,b)=>[3100+a*rc+b*rs,150-a*rs+b*rc];
-  const RM=ramai(w,D,S,C,L,{jarak:o.ringan?.45:fon?.7:1.15,padat:o.ringan?.3:fon?.5:1});
+  const RM=ramai(w,D,S,C,L,{sel:+q.get('sel')||0,jarak:o.ringan?.45:fon?.7:1.15,padat:o.ringan?.3:fon?.5:1});
   // skrin TV: iklan bertukar serentak setiap 9 saat dengan gelongsor pendek
   const mI=bahan('iklan'),iklan=t=>{const n=Math.floor(t/9),u=Math.min(1,(t-n*9)/.7),x=((n-1+u*u*(3-2*u))%4)/4;for(const m of[mI.map,mI.emissiveMap])if(m)m.offset.x=x};
   // lintasan udara perarakan: semua kapal sekumpulan, bergerak merentas Persiaran Merdeka

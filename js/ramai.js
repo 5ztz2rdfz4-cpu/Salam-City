@@ -36,6 +36,8 @@ export function ramai(w,D,S,C,L,o){const PR=prop();const A=w.arak,uk={uD:{value:
     const kend=mod===0,t=templat(n),mk=(L0,mt,ro)=>L0.map(([g,m])=>{const q=new THREE.InstancedMesh(g,mt(m),1);q.instanceMatrix=im;q.instanceColor=ic;q.count=ac==='p'||n==='slHabib'?N:Math.ceil(N*o.padat);q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.matrixAutoUpdate=false;q.visible=false;if(ro)q.renderOrder=ro;S.add(q);return q});
     const a0=mk(t[0],m=>suntik(m,lal,mod)),a1=mk(t[1],m=>suntik(m,lal,mod)),a2=t[2]===t[1]?a1:mk(t[2],m=>suntik(m,lal,mod)),sh=mk(t[1].slice(0,1),()=>bayang(lal,mod),2);G.push({ac,a0,a1,a2,sh,n,s:-1,bn:false,kend,...info})};
   for(const u of A.U)for(const[k,a]of u.it){const[n,m]=k.split('|');buat('p',n,+m,a,1,{lal:1,d:(u.a+u.b)/2,R:Math.max(20,(u.b-u.a)/2+18)})}
+  // sel: orang yang berdiri tetap dipecah ikut petak tanah (m) supaya yang di luar pandangan tidak dilukis dan yang jauh guna bentuk ringan. Untuk rakaman video
+  if(o.sel){const K=[...w.ramai];w.ramai.clear();for(const[k,a]of K){const t=new Map();for(let i=0;i<a.length;i+=19){const c=Math.floor(a[i+12]/o.sel)+','+Math.floor(a[i+14]/o.sel);let q=t.get(c);if(!q)t.set(c,q=[]);for(let j=0;j<19;j++)q.push(a[i+j])}for(const[c,q]of t)w.ramai.set(k+'|'+c,q)}}
   for(const[k,a]of w.ramai){const[ac,n,m]=k.split('|');let x=0,z=0,y=0;const N=a.length/19;for(let i=12;i<a.length;i+=19){x+=a[i];y+=a[i+1];z+=a[i+2]}x/=N;y/=N;z/=N;let R=0;for(let i=12;i<a.length;i+=19)R=Math.max(R,Math.hypot(a[i]-x,a[i+2]-z));buat(ac,n,+m,a,0,{x,y,z,R:R+4})}
   A.U=null;w.ramai.clear();
   // asap dan kilat meriam upacara
