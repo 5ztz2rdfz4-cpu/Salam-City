@@ -6,6 +6,10 @@ export const rng=(s)=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 export const inPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 export const area=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return s/2};
 // lengkung licin melalui titik-titik
+// jambatan Persiaran Merdeka: tinggi dek di setiap x. Kedua-dua hujung mendatar di tepi jalan tepi tasik, supaya simpang di situ rata
+export const JX=[-298,434.5],tinggiJambatan=x=>{const s=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};return 8.6*Math.min(s((x+293)/112),s((429-x)/140))};
+// dek jambatan masjid: d meter dari tebing, t bahagian jambatan (0 tebing, 1 pulau yang 2.4 m lebih tinggi)
+export const dekMasjid=(d,t)=>{const s=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};return 2.4*Math.sin(t*Math.PI)+2.4*s(t)-.95*(1-s(d/15))};
 export const smooth=(pts,step=12,closed=false)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],p[2]||0,p[1])),closed,'centripetal');const n=Math.max(2,Math.round(c.getLength()/step));return c.getSpacedPoints(n).map(p=>[p.x,p.z,p.y])};
 export const inset=(poly,d)=>{const s=area(poly)>0?1:-1,n=poly.length;return poly.map((p,i)=>{const a=poly[(i+n-1)%n],b=poly[(i+1)%n];let e1=[p[0]-a[0],p[1]-a[1]],e2=[b[0]-p[0],b[1]-p[1]];const l1=Math.hypot(...e1),l2=Math.hypot(...e2);const n1=[-e1[1]/l1*s,e1[0]/l1*s],n2=[-e2[1]/l2*s,e2[0]/l2*s];const k=Math.max(.35,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])/k*d,p[1]+(n1[1]+n2[1])/k*d]})};
 export const rect=(w,d)=>[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];

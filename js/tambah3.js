@@ -74,7 +74,7 @@ export function astakaTasik(w){const W=76;fl(w,'turap',0,-1,W+22,30,.2,2);
   for(let i=0;i<=5;i++){const x=-W/2-1+i*(W+2)/5;w.cyl('putih',x,.2,-10,.36,.26,12.6,10);w.beam('putih',[x,12.6,-10],[x,13.3,6.9],.26);w.beam('keluli',[x,12.6,-10],[x,.3,-15],.09)}
   bx(w,'cityHijau',0,5.1,-9.85,38,2.3,.4);huruf(w,'tanda','ASTAKA TASIK SALAM',0,5.7,-10.1,1.25,35,Math.PI);
   // penonton
-  const r=rng(931),C=[[.9,.9,.88],[.2,.25,.4],[.6,.2,.25],[.3,.45,.4],[.75,.65,.5],[.85,.6,.3]];for(let i=0;i<150;i++){const k=Math.floor(r()*9),x=(r()-.5)*(W-4);if(Math.abs(((x+W/2)%19)-0)<1)continue;w.put(r()<.4?'orangTudung':'orang',x,2.9-k*1.25,-Math.PI/2+(r()-.5)*.7,.9,C[r()*6|0],.42+k*.52)}
+  const r=rng(931),C=[[.9,.9,.88],[.2,.25,.4],[.6,.2,.25],[.3,.45,.4],[.75,.65,.5],[.85,.6,.3]];for(let i=0;i<330;i++){const k=Math.floor(r()*9),x=(r()-.5)*(W-4);if(Math.abs(((x+W/2)%19)-0)<1)continue;w.put(r()<.4?'orangTudung':'orang',x,2.9-k*1.25,-Math.PI/2+(r()-.5)*.7,.9,C[r()*6|0],.42+k*.52)}
   // menara hakim dan pusat sukan air
   w.at(-46,6,0,()=>{for(const a of[-1,1])for(const b of[-1,1])bx(w,'putih',a*1.6,.2,b*1.6,.24,5.4,.24);bx(w,'putih',0,5.4,0,4.4,.25,4.4,{under:'kayu'});bx(w,'kacaLobi',0,5.6,0,3.8,2.3,3.8,{cap:'cityHijau'});huruf(w,'tanda','HAKIM',0,4.7,2.3,.55,3.6)});
   w.at(46,-3,0,()=>{bx(w,'kacaLobi',0,.2,0,12,3.4,9,{cap:'kayu',mark:2});bx(w,'teal',0,3.6,0,14,.5,11,{under:'kayu'});huruf(w,'tanda','PUSAT SUKAN AIR',0,4.25,5.4,.85,12.6);huruf(w,'tanda','JET SKI  |  KAYAK  |  BOT',0,3.05,4.6,.42,10);for(let i=0;i<4;i++)w.put('payung',-5+i*3.6,8,i,1,null,.24)});

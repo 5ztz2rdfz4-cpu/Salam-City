@@ -1,7 +1,7 @@
 // Perarakan Hari Kebangsaan yang bergerak: laluan gelung, templat kawad, susunan kontinjen, pancaragam di lapang simen.
 // Kedudukan setiap peserta disimpan sebagai [jarak di laluan, lateral]; js/ramai.js menggerakkannya di GPU.
 import {manusia,kepala as kepalaM,badan as badanM,lengan as lenganM,kaki as kakiM,cincin,TURUN,ANGKAT} from './manusia.js';
-import {rng,rect,rrect,ell} from './kit.js';
+import {rng,rect,rrect,ell,tinggiJambatan} from './kit.js';
 import {teksMuat} from './tanda.js';
 import {roda} from './templat.js';
 const S3=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -11,7 +11,7 @@ export function laluan(w){const LE=w.paths.find(P=>Math.abs(P.p[0][0]-330)<1&&Ma
   for(let i=0;i<n;i++){const a=K[(i-1+n)%n],b=K[i],c=K[(i+1)%n],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),s=Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]));if(s<.5){P.push(b);continue}const R=15;for(let k=0;k<=12;k++){const t=k/12,p0=[b[0]-u[0]/lu*R,b[1]-u[1]/lu*R],p2=[b[0]+v[0]/lv*R,b[1]+v[1]/lv*R],a0=(1-t)**2,a1=2*t*(1-t)*.62,a2=t*t,W=a0+a1+a2;P.push([0,1].map(j=>(p0[j]*a0+b[j]*a1+p2[j]*a2)/W))}}
   const d=[0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];d.push(d[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const L=d[P.length],N=1400,R=[];let j=0;
   // mula di tengah kaki barat supaya sambungan gelung jauh daripada Balai
-  for(let i=0;i<N;i++){const s=L*i/N;while(d[j+1]<s)j++;const a=P[j],b=P[(j+1)%P.length],t=(s-d[j])/(d[j+1]-d[j]),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,kaki=Math.abs(z+560)<9&&x<447;R.push([x,z,kaki?8.6*Math.min(S3((x+306)/150),S3((434-x)/150)):0,kaki?.5+.5*Math.min(S3((-338-x)/42),S3((x+1330)/42)):.5])}
+  for(let i=0;i<N;i++){const s=L*i/N;while(d[j+1]<s)j++;const a=P[j],b=P[(j+1)%P.length],t=(s-d[j])/(d[j+1]-d[j]),x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,kaki=Math.abs(z+560)<9&&x<447;R.push([x,z,kaki?tinggiJambatan(x):0,kaki?.5+.5*Math.min(S3((-338-x)/42),S3((x+1330)/42)):.5])}
   return{R,L,N}}
 export const diR=(A,s)=>{const f=((s%A.L+A.L)%A.L)/A.L*A.N,i=Math.floor(f)%A.N,t=f-Math.floor(f),a=A.R[i],b=A.R[(i+1)%A.N],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[a[0]+dx*t,a[1]+dz*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t,dx/l,dz/l]};
 // ---------- templat anggota kawad: kaki lurus dan tangan lurus, dihayun oleh pelorek
