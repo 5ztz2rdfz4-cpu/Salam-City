@@ -22,6 +22,7 @@ Kemudian buka `http://localhost:8123`.
 | `js/kawad.js` | Persiaran Merdeka: tetamu di beranda Balai, penonton, lintasan udara, helikopter, dan hari biasa |
 | `js/arak.js` | Perarakan 5 km yang bergerak: laluan, semua kontinjen, pancaragam dan meriam |
 | `js/himpunan.js` | Himpunan Palestin dengan kawalan simpang, dan majlis maulid & selawat dengan bazar sunnah |
+| `js/manusia.js` | Bentuk manusia: kepala, muka, badan, lengan, topi dan tudung untuk semua orang dalam bandar |
 | `js/ramai.js` | Orang ramai pada GPU: langkah kawad, dram, asap meriam, asap warna, lampu telefon |
 | `js/tambah.js`, `js/tambah2.js` | Loji, agro, KTM, depoh, SSF, pusat ilmu, Institut Memandu, Seri Cempaka, Salam Residence, skrin iklan |
 | `js/lapangan.js`, `js/litar.js`, `js/teknologi.js`, `js/zoo.js` | Airport, litar, taman teknologi, taman keluarga |
