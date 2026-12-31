@@ -1,11 +1,12 @@
 // Tumbuhan jarak dekat: pokok, renek dan bunga berhampiran kamera diganti versi berdaun halus, dan helai rumput sebenar ditanam di padang.
 import * as THREE from 'three';
 import {suluh} from './cahaya.js';
+import {kembar} from './dunia.js';
 const JD={pokok:[72,64],payungan:[80,22],palma:[80,44],hutan:[80,36],renek:[34,260],bunga:[34,220]};
 export function dekat(w,D,scene,o){const k=o.fon?.55:1,sel=48,peta=new Map();
   for(const e of D.pokok){const key=(e.x/sel|0)*4096+(e.z/sel|0);let a=peta.get(key);a||peta.set(key,a=[]);a.push(e)}
   const J={};for(const n in JD){if(!w.tpl.has(n+'_dekat'))continue;const[r,c]=JD[n],cap=Math.ceil(c*(o.fon?.5:1)),im=new THREE.InstancedBufferAttribute(new Float32Array(cap*16),16),ic=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);im.setUsage(THREE.DynamicDrawUsage);
-    J[n]={r:r*k,cap,im,ic,m:D.gt(n+'_dekat',0,true).map(([g,mt])=>{const q=new THREE.InstancedMesh(g,mt,cap);q.instanceMatrix=im;q.instanceColor=ic;q.count=0;q.castShadow=true;q.receiveShadow=true;q.frustumCulled=false;scene.add(q);return q})}}
+    J[n]={r:r*k,cap,im,ic,m:D.gt(n+'_dekat',0,true).map(([g,mt])=>{const q=new THREE.InstancedMesh(g,kembar(mt,'I'),cap);q.instanceMatrix=im;q.instanceColor=ic;q.count=0;q.castShadow=true;q.receiveShadow=true;q.frustumCulled=false;scene.add(q);return q})}}
   // helai rumput: 11 bilah melengkung setiap rumpun
   const N=o.fon?800:3000,g=new THREE.BufferGeometry();{const p=[],nr=[],c=[],ix=[];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<11;i++){const a=r()*6.283,d=r()*.42,h=.13+r()*.13,x=Math.cos(a)*d,z=Math.sin(a)*d,b=r()*6.283,cx=Math.cos(b),cz=Math.sin(b),L=.06+r()*.12,t=.009+r()*.006,k=p.length/3,T=.75+r()*.5;for(const[u,W]of[[0,1],[.5,.8],[1,.05]])for(const e of[-1,1]){p.push(x+cx*L*u*u-cz*t*W*e,h*u,z+cz*L*u*u+cx*t*W*e);nr.push(cx*.35,.94,cz*.35);const v=(.34+.66*u)*T;c.push(.2*v,.3*v,.062*v)}for(let q=0;q<2;q++){const a=k+q*2;ix.push(a,a+1,a+3,a,a+3,a+2)}}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix)}
   const bm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide});bm.customProgramCacheKey=()=>'bilah';const rm=new THREE.InstancedMesh(g,suluh(bm,''),N);rm.count=0;rm.receiveShadow=true;rm.frustumCulled=false;scene.add(rm);
