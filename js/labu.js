@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {bahan,U} from './dunia.js';
 import {BAHAN} from './bahan.js';
 const DASAR=62;// aras laut kawasan bandar, meter
-export async function muatLabu(){try{if(!('DecompressionStream' in window))return null;const r=await fetch('data/labu.bin.gz');if(!r.ok)return null;let b=new Uint8Array(await r.arrayBuffer());if(b[0]===0x1f&&b[1]===0x8b)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return urai(b.buffer)}catch{return null}}
-export function urai(B){const n=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),o=4+n,g=(k,T)=>new T(B,o+h.sek[k][0],h.sek[k][1]);
+export async function muatLabu(){try{const r=await fetch('data/labu.json');return r.ok?urai(await r.json()):null}catch{return null}}
+export function urai(h){const g=(k,T)=>T.from(h[k]);
   const d=g('tinggi',Int16Array),E=new Float32Array(d.length);for(let j=0;j<h.nz;j++){let v=0;for(let i=0;i<h.nx;i++){v+=d[j*h.nx+i];E[j*h.nx+i]=v/10}}
   // tinggi di grid, sudah dilandaikan ke aras bandar dan di sepanjang lebuh raya; kemudian interpolasi sama seperti segi tiga permukaan
   const H=new Float32Array(E.length);for(let j=0;j<h.nz;j++)for(let i=0;i<h.nx;i++){const x=h.x0+i*h.st,z=h.z0+j*h.st,dx=Math.max(0,-3300-x,x-4750),dz=Math.max(0,-2000-z,z-2300),l=Math.hypot(dx,dz);if(!l)continue;const k=Math.min(1,l/1100),e=E[j*h.nx+i]-DASAR;

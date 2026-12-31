@@ -1,8 +1,8 @@
-# Jana data/labu.bin.gz: muka bumi, jalan, bangunan dan tasik sebenar di sekeliling Salam City.
+# Jana data/labu.json: muka bumi, jalan, bangunan dan tasik sebenar di sekeliling Salam City.
 # Sumber: Overture Maps Foundation 2026-12-16.0 (OpenStreetMap dan lain-lain, ODbL) dan Terrain Tiles di AWS Open Data.
 # Masukan dalam folder semasa: labu/{segment,building,water}.parquet (kawasan 101.73-102.01 T, 2.655-2.92 U) dan elev/{x}-{y}.png (terrarium z12, x 3205-3208, y 2015-2018).
-# Jalankan: python labu.py   (perlu pyarrow, numpy, pillow), kemudian salin labu.bin.gz ke data/.
-import pyarrow.parquet as pq,struct,math,collections,json,gzip
+# Jalankan: python labu.py   (perlu pyarrow, numpy, pillow), kemudian salin labu.json ke data/.
+import pyarrow.parquet as pq,struct,math,collections,json
 from PIL import Image
 def wkb(b):
     e='<' if b[0]==1 else '>';o=1
@@ -108,10 +108,8 @@ for s in pq.read_table('labu/water.parquet').to_pylist():
     if a<4000 or not all(luar(*q) for q in p):continue
     W.append(dp(p[:len(p)//2+1],4)[:-1]+dp(p[len(p)//2:],4)[:-1])
 print('air',len(W),sum(map(len,W)))
-o=bytearray();sek={}
-def tulis(n,a):
-    while len(o)%4:o.append(0)
-    sek[n]=[len(o),len(a)];o.extend(a.tobytes())
+o={}
+def tulis(n,a):o[n]=a.tolist()
 e=np.round(E*10).astype('<i2');d=e.copy();d[:,1:]=e[:,1:]-e[:,:-1];tulis('tinggi',d.ravel())
 c=lambda v:int(max(-32000,min(32000,round(v*2))))
 jh=[];jp=[]
@@ -120,5 +118,5 @@ tulis('jalanK',np.array(jh,'<u2'));tulis('jalanP',np.array(jp,'<i2'))
 B.sort(key=lambda b:(int((b[0]+14000)//3000),int((b[1]+14000)//3000)))
 tulis('rumahP',np.array([c(v) for b in B for v in b[:2]],'<i2'));tulis('rumahS',np.array([[min(255,round(b[2]/1)),min(255,round(b[3]/1)),round(b[4]/math.pi*255),min(255,round(b[5]*1.2))] for b in B],'u1').ravel())
 tulis('airK',np.array([len(p) for p in W],'<u2'));tulis('airP',np.array([c(v) for p in W for q in p for v in q],'<i2'))
-h=json.dumps(dict(x0=X0,z0=Z0,st=ST,nx=nx,nz=nz,sek=sek)).encode();h+=b' '*(-len(h)%4)
-raw=struct.pack('<I',len(h))+h+bytes(o);z=gzip.compress(raw,9);open('labu.bin.gz','wb').write(z);print(len(raw),len(z))
+h=dict(x0=X0,z0=Z0,st=ST,nx=nx,nz=nz,**o)
+open('labu.json','w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,separators=(',',':')) for k,v in h.items())+'\n}\n')
